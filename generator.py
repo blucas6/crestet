@@ -36,8 +36,8 @@ class LevelLayout:
     '''Minimum amount of walls to place inside'''
     min_barrels: int
     '''Minimum amount of barrels on the level'''
-    lights: bool
-    '''Generate lights'''
+    lights: int
+    '''Minimum amount of lights'''
     items: int
     '''Minimum amount of items on the level'''
     runes: int
@@ -64,8 +64,6 @@ class Generator:
         '''Total levels in the game'''
         self.level_layouts: list[LevelLayout] = []
         '''List of all LevelLayout objects'''
-        self.light_amount = 0
-        '''How many lights to generate in each level'''
         self.wall_shapes = {}
         '''Wall shapes for inner wall generation'''
         self.monster_classes = []
@@ -121,7 +119,6 @@ class Generator:
 
             # set up the generator class members
             self.total_levels = data['total_levels']
-            self.light_amount = data['light_amount']
             self.wall_shapes = data['wall_shapes']
 
             # load each level config
@@ -217,8 +214,9 @@ class Generator:
             if level_layout.plants > 0:
                 self.generate_plants(levelmanager, currlevel,
                                      level_layout.plants, rng)
-            if level_layout.lights:
+            if level_layout.lights > 0:
                 self.generate_lights(levelmanager, currlevel,
+                                     level_layout.lights,
                                      level_layout.all_rooms, rng)
             # make sure player can be placed, even after placing all items down
             if z == config.PLAYERZ:
@@ -353,13 +351,13 @@ class Generator:
                 return
         Logger.warning(f'BARREL GEN MAX RETRIES')
 
-    def generate_lights(self, levelmanager:level.LevelManager, currlevel:level.Level, all_rooms, rng):
+    def generate_lights(self, levelmanager:level.LevelManager, currlevel:level.Level, light_amount, all_rooms, rng):
         '''Add lights to the level'''
         pts = copy.copy(self.all_pts)
         for theroom in all_rooms:
             for pt in theroom.pts:
                 pts.remove(pt)
-        for _ in range(self.light_amount):
+        for _ in range(light_amount):
             r,c = utility.get_random_pt(rng, pts)
             _,myentity  = utility.get_max_entity(currlevel.EntityLayer[r][c])
             valid = all([False if type(ent) == tower.Light else True for ent in currlevel.EntityLayer[r][c]])

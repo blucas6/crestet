@@ -13,7 +13,7 @@ import brain
 Logger = logging.getLogger(__name__)
 
 class Elf(e.Entity):
-    difficulty = 1
+    difficulty = 3
     pack = 2
     packtype = ['Elf']
     def __init__(self):
@@ -34,7 +34,7 @@ class Elf(e.Entity):
         self.Inventory = component.Inventory()
 
     def on_init(self, rng, levelmanager, generator):
-        for _ in range(rng.randint(5,8)):
+        for _ in range(rng.randint(15,18)):
             self.Inventory.collect(item.Arrow())
 
         if rng.randint(1,10) <= 9:

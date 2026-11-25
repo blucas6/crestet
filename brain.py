@@ -77,7 +77,7 @@ class SimpleBrain(Brain):
         fovpts = self.getFOV(currlevel, mypos, status)
 
         action = self.check_for_player(currlevel, mypos, inventory,
-                                       status, fovpts, currlevel.EntityLayer)
+                                       status, fovpts)
         if action:
             return action
 
@@ -117,7 +117,7 @@ class SimpleBrain(Brain):
         return None
 
     def check_for_player(self, currlevel, mypos, inventory, status,
-                         fovpoints, entitylayer):
+                         fovpoints):
         '''Try to find player in fov'''
         players = utility.find_entities_by_typeid(currlevel, fovpoints,
                                                   typeid.TID.PLAYER)
@@ -128,10 +128,12 @@ class SimpleBrain(Brain):
         # if the player is near, try to attack
         if playerpos:
             if self.throw_attack_possible(mypos, playerpos, inventory,
-                                          entitylayer):
+                                          currlevel.EntityLayer):
                 return self.throw_attack(mypos, playerpos)
             else:
-                return self.find_path(currlevel.EntityLayer, mypos, playerpos)
+                grid = utility.entitylayer_to_grid(currlevel.EntityLayer,
+                                                   entity.Layer.OBJECT_LAYER)
+                return self.find_path(grid, mypos, playerpos)
         return None
 
     def check_for_energy(self, energy, speed):
@@ -159,12 +161,8 @@ class SimpleBrain(Brain):
         d = self.move_towards_pt(mypos, playerpos)
         return 't' + str(d)
 
-    def find_path(self, entitylayer, mypos, dest):
+    def find_path(self, grid, mypos, dest):
         '''Finds a path using A* to the player position'''
-        # create the 1,0 grid
-        grid = [[1 if max([int(x.layer) for x in elist]) > entity.Layer.OBJECT_LAYER else 0
-                    for elist in row]
-                    for row in entitylayer]
         # set the source/dest positions to open
         grid[mypos[0]][mypos[1]] = 0
         grid[dest[0]][dest[1]] = 0
@@ -218,7 +216,7 @@ class PackBrain(SimpleBrain):
         fovpts = self.getFOV(currlevel, mypos, status)
 
         action = self.check_for_player(currlevel, mypos, inventory,
-                                   status, fovpts, currlevel.EntityLayer)
+                                   status, fovpts)
         if action:
             return action
 
@@ -241,7 +239,9 @@ class PackBrain(SimpleBrain):
             leaderpos = leaders[rng.randint(0,len(leaders)-1)]
 
         if leaderpos and not utility.is_pt_near(mypos, leaderpos):
-            return self.find_path(currlevel.EntityLayer, mypos, leaderpos)
+            grid = utility.entitylayer_to_grid(currlevel.EntityLayer,
+                                               entity.Layer.OBJECT_LAYER)
+            return self.find_path(grid, mypos, leaderpos)
         return None
 
 class TroopBrain(SimpleBrain):
@@ -253,6 +253,36 @@ class TroopBrain(SimpleBrain):
         
         self.ally = ally
 
+    def check_for_player(self, currlevel, mypos, inventory, status,
+                         fovpoints):
+        '''Try to find player in fov'''
+        players = utility.find_entities_by_typeid(currlevel, fovpoints,
+                                                  typeid.TID.PLAYER)
+        playerpos = None
+        if players:
+            playerpos = players[0]
+
+        # if the player is near, try to attack
+        if playerpos:
+            if self.throw_attack_possible(mypos, playerpos, inventory,
+                                          currlevel.EntityLayer):
+                return self.throw_attack(mypos, playerpos)
+            else:
+                grid = utility.entitylayer_to_grid(currlevel.EntityLayer,
+                                                   entity.Layer.OBJECT_LAYER)
+                allies = utility.find_entities_by_typeid(currlevel,
+                                                         fovpoints, self.ally)
+                for allypt in allies:
+                    if utility.points_aligned(playerpos, allypt):
+                        linepts = utility.get_line_between_pts(playerpos,
+                                                               allypt,
+                                                        currlevel.EntityLayer)
+                        for pt in linepts:
+                            grid[pt[0]][pt[1]] = 1
+                    
+                return self.find_path(grid, mypos, playerpos)
+        return None
+
     def check_for_allies(self, currlevel, mypos, fovpts, rng):
         allies = utility.find_entities_by_typeid(currlevel, fovpts, self.ally)
 
@@ -261,7 +291,9 @@ class TroopBrain(SimpleBrain):
             allypos = allies[rng.randint(0,len(allies)-1)]
 
         if allypos and utility.dist(mypos, allypos) > 4:
-            return self.find_path(currlevel.EntityLayer, mypos, allypos)
+            grid = utility.entitylayer_to_grid(currlevel.EntityLayer,
+                                               entity.Layer.OBJECT_LAYER)
+            return self.find_path(grid, mypos, allypos)
         return None
 
     def get_action(self, currlevel, mypos, energy, rng, speed,
@@ -275,7 +307,7 @@ class TroopBrain(SimpleBrain):
         fovpts = self.getFOV(currlevel, mypos, status)
 
         action = self.check_for_player(currlevel, mypos, inventory,
-                                       status, fovpts, currlevel.EntityLayer)
+                                       status, fovpts)
         if action:
             return action
 
@@ -292,21 +324,26 @@ class TroopBrain(SimpleBrain):
     def throw_attack_possible(self, mypos, playerpos, inventory, entitylayer):
         if not inventory.has_ammo():
             return False
-        drow = mypos[0] - playerpos[0]
-        dcol = mypos[1] - playerpos[1]
-        if not (abs(drow) == 0 or abs(dcol) == 0 or abs(drow) == abs(dcol)):
+
+        if not utility.points_aligned(playerpos, mypos):
+            Logger.info(f'throw unaligned {playerpos} {mypos}')
             return False
+
+        dr = playerpos[0] - mypos[0]
+        dc = playerpos[1] - mypos[1]
         
-        dr = 0
-        dc = 0
-        if drow > 0:
+        if dr > 0:
             dr = 1
-        elif drow < 0:
+        elif dr < 0:
             dr = -1
-        if dcol > 0:
+        else:
+            dr = 0
+        if dc > 0:
             dc = 1
-        elif dcol < 0:
+        elif dc < 0:
             dc = -1
+        else:
+            dc = 0
 
         valid = True
         posr = mypos[0]
@@ -316,6 +353,7 @@ class TroopBrain(SimpleBrain):
             posc += dc
             for ent in entitylayer[posr][posc]:
                 if ent.typeid == self.ally:
+                    Logger.info(f'throw not attack possible pt: {posr},{posc} {ent} = {self.ally}')
                     valid = False
                     break
         return valid

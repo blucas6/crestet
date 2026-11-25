@@ -97,7 +97,6 @@ class Combat:
                                    delays=delays,
                                    fg=projectile.fg)
         animator.queueUp(levelmanager, anim)
-        Logger.info(f'throwing object')
         return success, objr,objc
 
     def attack_range(self, parent, levelmanager, animator, messager, projectile, direction_key, rng, start_row, start_col, z, generator):

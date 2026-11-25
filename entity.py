@@ -445,12 +445,12 @@ class Entity:
 
     def handle_inventory(self, levelmanager, messager, animator, event, rng, generator):
         '''Talks to the inventory component'''
-        self.Logger.info(f'{self.Inventory}')
+        Logger.info(f'{self.Inventory}')
         if self.energy >= self.Inventory.cost:
             self.energy -= self.Inventory.cost
             self.Inventory.action(self, levelmanager, messager, event, animator,
                                   self.row, self.col, self.z, rng, generator)
-            self.Logger.info(f'{self.Inventory}')
+            Logger.info(f'{self.Inventory}')
 
     def handle_charging(self, levelmanager, animator, messager, menumanager, statemachine, event, rng, generator):
         '''Talks to the charge component'''
