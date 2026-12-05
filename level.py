@@ -139,10 +139,9 @@ class LevelManager:
         self.Messager: message.Messager = None
         '''Connection to message queue from game'''
     
-    def init(self, messager, levelrows, levelcols):
+    def init(self, levelrows, levelcols):
         self.levelrows = levelrows
         self.levelcols = levelcols
-        self.Messager = messager
         self.Levels = []
         self.Player = player.Player()
         self.Player.init()
@@ -204,7 +203,7 @@ class LevelManager:
             idx = len(level.EntityLayer[r][c])-1
             entity.set_pos(r, c, level.z, idx)
             # trigger the on placed hook because entity was placed
-            entity.on_placed(self, self.Messager)
+            entity.on_placed(self, messager)
             # trigger the on top hook because entity was placed on top of other entities
             for ent in level.EntityLayer[r][c]:
                 if ent.id != entity.id:
