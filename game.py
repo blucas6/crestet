@@ -52,7 +52,7 @@ class Game:
         '''Holds all information for displaying menus'''
         self.Animator = animation.Animator()
         '''Holds the animation queue'''
-        self.Messager = message.Messager()
+        self.Messenger = message.Messenger()
         '''Connection to the message queue instance'''
         self.Generator = generator.Generator()
         '''Sets up all levels from the config'''
@@ -106,9 +106,9 @@ class Game:
             Logger.info(f'  Total Levels: {self.LevelManager.totallevels}')
 
             # level manager
-            self.LevelManager.init(self.Messager,
-                                   levelrows=config.LEVELROWS,
-                                   levelcols=config.LEVELCOLS)
+            self.LevelManager.init(config.LEVELROWS,
+                                   config.LEVELCOLS,
+                                   self.Messenger)
             # load generator with object classes
             self.Generator.load_classes()
             # load generator and run the generation
@@ -121,7 +121,7 @@ class Game:
             lvl = leveling.curr_level
             xp = leveling.xp
             nextlv = leveling.nextlv
-            self.MenuManager.init(self.Messager,
+            self.MenuManager.init(self.Messenger,
                                   self.messageblocking,
                                   self.turn, lvl, xp, nextlv)
 
@@ -176,7 +176,7 @@ class Game:
 
             # update the player before the rest of the game
             energy = self.LevelManager.update_player(
-                    self.Display, self.Animator, self.Messager,
+                    self.Display, self.Animator,
                     self.MenuManager, self.StateMachine, event, self.RNG,
                     self.Generator)
 
@@ -226,10 +226,10 @@ class Game:
         if not self.StateMachine.GameState == state.GameState.END:
             if self.win():
                 self.StateMachine.new_state('endgame')
-                self.Messager.add_text('You won!')
+                self.Messenger.add_text('You won!')
             elif self.lose():
                 self.StateMachine.new_state('endgame')
-                self.Messager.add_text('You died!')
+                self.Messenger.add_text('You died!')
 
         # increment the turn
         self.turn += 1
@@ -239,7 +239,7 @@ class Game:
             self.StateMachine.callback(self.StateMachine, self.MenuManager, event)
         else:
             # update all entities
-            self.LevelManager.update_all(self.Display, self.Animator, self.Messager, self.MenuManager, self.StateMachine, energy, self.turn, self.Generator, self.RNG)
+            self.LevelManager.update_all(self.Display, self.Animator, self.MenuManager, self.StateMachine, energy, self.turn, self.Generator, self.RNG)
 
             # end the player charge, get back into playing mode
             if (self.StateMachine.GameState == state.GameState.RUNNING and
@@ -335,7 +335,7 @@ class Game:
     def messages(self):
         '''Deal with messages in the queue'''
         self.MenuManager.MessageMenu.update(self.LevelManager.Player.Brain.fovpoints, self.LevelManager.currentz, self.LevelManager.Player.status)
-        if self.Messager.MsgQueue:
+        if self.Messenger.MsgQueue:
             # still more messages to process, msg queue should never be full if
             # non blocking mode is on
             self.StateMachine.new_state('msgQFull')
@@ -361,7 +361,7 @@ class Game:
                 msg += ent.name
                 if ix != len(map)-1:
                     msg += ','
-            self.Messager.add_text(msg)
+            self.Messenger.add_text(msg)
         return state.Event.BLANK, event
 
     def view_event(self, event):
@@ -373,7 +373,7 @@ class Game:
         elif event == '>':
             if self.viewing_level - 1 >= 0:
                 self.viewing_level -= 1
-        self.Messager.add_text(f'Viewing Level: {self.viewing_level+1}')
+        self.Messenger.add_text(f'Viewing Level: {self.viewing_level+1}')
         return state.Event.BLANK, event
     
     def motion_event(self, event):
@@ -386,7 +386,7 @@ class Game:
             self.StateMachine.new_state('done')
             # expects a direction
             if not event.isdigit() or event == '5':
-                self.Messager.add_text('Invalid direction!')
+                self.Messenger.add_text('Invalid direction!')
                 return state.Event.CLEAR,event
             # valid direction increment turn
             # return the combined event
@@ -404,13 +404,13 @@ class Game:
             try:
                 applyinfo = self.LevelManager.Player.Inventory.get_apply_info(event)
             except Exception as e:
-                self.Messager.add_text('Invalid inventory key!')
+                self.Messenger.add_text('Invalid inventory key!')
                 self.StateMachine.new_state('done')
                 return state.Event.CLEAR,event
 
             # direction request
             if applyinfo == component.ApplyInfo.DIRECTION:
-                self.Messager.add_text('Direction?')
+                self.Messenger.add_text('Direction?')
                 self.previousevent += event
                 return state.Event.CLEAR,event
 
@@ -421,7 +421,7 @@ class Game:
             applyinfo = self.LevelManager.Player.Inventory.get_apply_info(self.previousevent[1])
             if (applyinfo == component.ApplyInfo.DIRECTION and 
                 (not event.isdigit() or event == '5')):
-                self.Messager.add_text('Invalid direction!')
+                self.Messenger.add_text('Invalid direction!')
                 return state.Event.CLEAR,event
             else:
                 # additional info event from apply received
@@ -437,24 +437,24 @@ class Game:
             # throw
             if event == 't':
                 if not self.LevelManager.Player.Inventory.has_ammo():
-                    self.Messager.add_text('No ammo.')
+                    self.Messenger.add_text('No ammo.')
                     return state.Event.CLEAR,event
                 else:
-                    self.Messager.add_text('Direction?')
+                    self.Messenger.add_text('Direction?')
             # equip
             elif event == 'e':
-                self.Messager.add_text('Equip what?')
+                self.Messenger.add_text('Equip what?')
             # unequip
             elif event == 'u':
-                self.Messager.add_text('Unequip what?')
+                self.Messenger.add_text('Unequip what?')
             # apply
             elif event == 'a':
-                self.Messager.add_text('Apply what?')
+                self.Messenger.add_text('Apply what?')
             # drop 
             elif event == 'd':
-                self.Messager.add_text('Drop what?')
+                self.Messenger.add_text('Drop what?')
             else:
-                self.Messager.add_text('Direction?')
+                self.Messenger.add_text('Direction?')
             self.StateMachine.new_state('motion')
             self.previousevent = event
             return state.Event.CLEAR,event
@@ -508,13 +508,13 @@ class Game:
                 self.Display.cursor_on = True
                 prow, pcol = (self.LevelManager.Player.row, self.LevelManager.Player.col)
                 self.Display.cursor_position = [prow,pcol]
-                self.Messager.add_text('-- Observation Tool --')
+                self.Messenger.add_text('-- Observation Tool --')
             return state.Event.BLANK,event
         elif event == 'v':
             # START VIEW MODE
             self.StateMachine.new_state('viewing')
             if self.StateMachine.GameState == state.GameState.VIEWING:
-                self.Messager.add_text('-- View Mode --')
+                self.Messenger.add_text('-- View Mode --')
                 self.viewing_level = self.LevelManager.Player.z
             return state.Event.BLANK,event
         elif self.StateMachine.GameState == state.GameState.MOTION:
