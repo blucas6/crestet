@@ -109,7 +109,8 @@ class Game:
             self.LevelManager.init(config.LEVELROWS,
                                    config.LEVELCOLS,
                                    self.Messenger,
-                                   self.Generator)
+                                   self.Generator,
+                                   self.Display)
             # load generator with object classes
             self.Generator.load_classes()
             # load generator and run the generation
@@ -176,8 +177,7 @@ class Game:
             self.previousevent = event
 
             # update the player before the rest of the game
-            energy = self.LevelManager.update_player(self.Display,
-                                                     self.Animator,
+            energy = self.LevelManager.update_player(self.Animator,
                                                      self.MenuManager,
                                                      self.StateMachine,
                                                      event,
@@ -242,7 +242,7 @@ class Game:
             self.StateMachine.callback(self.StateMachine, self.MenuManager, event)
         else:
             # update all entities
-            self.LevelManager.update_all(self.Display,
+            self.LevelManager.update_all(
                                          self.Animator,
                                          self.MenuManager,
                                          self.StateMachine,
