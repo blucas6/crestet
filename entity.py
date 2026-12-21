@@ -202,7 +202,7 @@ class Entity:
             self.Inventory.autopickup(levelmanager, entitylist)
 
 
-    def on_top(self, entity, levelmanager, rng, generator):
+    def on_top(self, entity, levelmanager, rng):
         '''
         Hook gets called when another entity is placed in the same square
         
@@ -246,7 +246,10 @@ class Entity:
             self.status_effect_upkeep(status_effect)
             if status_effect == StatusEffect.POISON and hasattr(self, 'Health'):
                 if self.Health.change_health(-1):
-                    self.death(levelmanager, animator, messager, rng, generator)
+                    self.death(levelmanager,
+                               animator,
+                               messager,
+                               rng)
                 frames = []
                 frames.append([
                     [self.glyph],
@@ -276,7 +279,7 @@ class Entity:
 
     def move(self, levelmanager, pos, rng, generator):
         '''Entity moves to a new position'''
-        if levelmanager.move_entity(self, pos, rng, generator):
+        if levelmanager.move_entity(self, pos, rng):
             self.energy -= self.speed
             return MoveAction.MOVED
         else:
@@ -335,7 +338,7 @@ class Entity:
                 return MoveAction.ATTACKED
             # check if entity can be pushed
             nrow,ncol = utility.get_new_pos((row,col), key)
-            if levelmanager.move_entity(entity, (nrow,ncol), rng, generator):
+            if levelmanager.move_entity(entity, (nrow,ncol), rng):
                 # if pushed, then move
                 self.move(levelmanager, (row,col), rng, generator)
                 return MoveAction.PUSHED
@@ -380,7 +383,7 @@ class Entity:
                             self.row, self.col, self.z,
                             generator)
     
-    def death(self, levelmanager, animator, message, rng, generator):
+    def death(self, levelmanager, animator, message, rng):
         '''Entities can add to this method to trigger on death actions'''
 
         # record that entity is removed from level
@@ -390,14 +393,14 @@ class Entity:
         if hasattr(self, 'Inventory'):
             for item in self.Inventory.get_all_items():
                 if item:
-                    levelmanager.place_entity(self.z, item, self.pos(), rng, generator)
+                    levelmanager.place_entity(self.z, item, self.pos(), rng)
 
         # drop corpse
         if hasattr(self, 'Body'):
-            self.Body.drop_corpse(levelmanager, self.pos(), rng, generator)
+            self.Body.drop_corpse(levelmanager, self.pos(), rng)
 
         elif hasattr(self, 'Breakable'):
-            self.Breakable.smash(levelmanager, self.pos(), rng, generator)
+            self.Breakable.smash(levelmanager, self.pos(), rng)
 
 
     def moveZ(self, levelmanager, animator, messager, incrementz, rng, generator):
@@ -433,9 +436,10 @@ class Entity:
                         return
                     # success
                     else:
-                        if levelmanager.move_entity_z(self, newz,
+                        if levelmanager.move_entity_z(self,
+                                                      newz,
                                                       [self.row,self.col],
-                                                      generator, rng):
+                                                      rng):
                             messager.add_stair_message(levelmanager.currentz,
                                                        self, incrementz)
                             self.energy -= self.speed

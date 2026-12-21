@@ -80,7 +80,7 @@ class Combat:
             objr, objc = r, c
 
         # place the object in it's final spot
-        levelmanager.place_entity(z, projectile, (objr,objc), rng, generator)
+        levelmanager.place_entity(z, projectile, (objr,objc), rng)
 
         # create the animation
         grid,pts = utility.get_path_pts(entitylayer, start_row, start_col, objr, objc)
@@ -201,7 +201,10 @@ class Combat:
 
             # check for kill
             if victim.Health.change_health(-damage):
-                victim.death(levelmanager, animator, messager, rng, generator)
+                victim.death(levelmanager,
+                             animator,
+                             messager,
+                             rng)
                 messager.add_kill_message(levelmanager.currentz, parent, victim)
                 # gain xp
                 if hasattr(parent, 'Leveling') and hasattr(victim, 'xp'):
@@ -213,7 +216,7 @@ class Combat:
 
             # check for break
             if victim.Breakable.change_dmg(damage):
-                victim.death(levelmanager, animator, messager, rng, generator)
+                victim.death(levelmanager, animator, messager, rng)
                 messager.add_break_message(levelmanager.currentz, parent, victim)
 
 class Breakable:
@@ -240,9 +243,9 @@ class Breakable:
             return True
         return False
 
-    def smash(self, levelmanager, pos, rng, generator):
+    def smash(self, levelmanager, pos, rng):
         '''Equivalent to body components dropping corpses'''
-        levelmanager.place_entity(pos[2], self.smashed_item, (pos[0],pos[1]), rng, generator)
+        levelmanager.place_entity(pos[2], self.smashed_item, (pos[0],pos[1]), rng)
 
 
 class Leveling:
@@ -568,7 +571,7 @@ class Inventory:
         elif self.offHand and self.offHand.id == entity.id:
             self.offHand = None
 
-        levelmanager.place_entity(parent.z, entity, (parent.row,parent.col), rng, generator)
+        levelmanager.place_entity(parent.z, entity, (parent.row,parent.col), rng)
 
     
     def pickup(self, parent, levelmanager):
@@ -1002,11 +1005,11 @@ class Body:
         self.chance = chance
         '''Chance of item drop'''
 
-    def drop_corpse(self, levelmanager, pos, rng, generator):
+    def drop_corpse(self, levelmanager, pos, rng):
         '''Drop the corpse or an item'''
         if rng.randint(0, 100) <= self.chance:
-            levelmanager.place_entity(pos[2], self.corpse, (pos[0],pos[1]), rng, generator)
+            levelmanager.place_entity(pos[2], self.corpse, (pos[0],pos[1]), rng)
         elif self.item:
-            levelmanager.place_entity(pos[2], self.item, (pos[0],pos[1]), rng, generator)
+            levelmanager.place_entity(pos[2], self.item, (pos[0],pos[1]), rng)
 
 

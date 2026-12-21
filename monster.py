@@ -339,11 +339,11 @@ class Jelly(e.Entity):
         self.xp = 2
         self.Combat = component.Combat()
 
-    def death(self, levelmanager, animator, messager, rng, generator):
+    def death(self, levelmanager, animator, messager, rng):
         '''
         Generate the explosion on death
         '''
-        super().death(levelmanager, animator, messager, rng, generator)
+        super().death(levelmanager, animator, messager, rng)
         messager.add_burst_message(levelmanager.currentz, self)
         # queue animation
         frames = []
