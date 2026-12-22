@@ -30,6 +30,7 @@ class Chest(entity.Entity):
                          size=entity.Size.MEDIUM,
                          fg=color.COLOR.YELLOW)
         self.bag = []
+        self.max_value = 0
         '''Bag is a list of items the chest contains'''
 
     def update_state(self):
@@ -39,10 +40,11 @@ class Chest(entity.Entity):
         else:
             self.fg = color.COLOR.GREY
 
-    def on_init(self, levelmanager, generator, rng, animator, messenger):
+    def on_init(self, levelmanager, generator, rng, animator, messenger, menumanager, statemachine):
         '''Fill chest with items'''
-        super().on_init(levelmanager, generator, rng, animator, messenger)
-        self.bag = generator.get_chest_items(rng, self.z+1)
+        super().on_init(levelmanager, generator, rng, animator, messenger, menumanager, statemachine)
+        Logger.info(f'Chest initialization')
+        self.bag = self.Generator.get_chest_items(rng, self.max_value)
         self.update_state()
 
     def on_top(self, entity):
@@ -53,7 +55,7 @@ class Chest(entity.Entity):
         if self.bag:
             if entity.Inventory.has_key():
                 key = entity.Inventory.get_key()
-                currlevel = levelmanager.Levels[self.z]
+                currlevel = self.LevelManager.Levels[self.z]
                 for pt in utility.generate_surrounding_pts(self.RNG):
                     if not self.bag:
                         Logger.info(f'chest empty')
@@ -61,11 +63,11 @@ class Chest(entity.Entity):
                     chest_item = self.bag[-1]
                     r = pt[0] + self.row
                     c = pt[1] + self.col
-                    if not levelmanager.is_entity_pos_valid(currlevel, chest_item, (r,c)):
+                    if not self.LevelManager.is_entity_pos_valid(currlevel, chest_item, (r,c)):
                         continue
                     maxlayer = utility.get_max_layer(currlevel.EntityLayer[r][c])
                     if maxlayer < entity.layer.STAIR_LAYER:
-                        if levelmanager.add_to_level(chest_item, (r,c), currlevel.z):
+                        if self.LevelManager.add_to_level(chest_item, (r,c), currlevel.z):
                             Logger.info(f'chest placed {chest_item}')
                             self.bag.pop()
             self.update_state()
@@ -162,7 +164,9 @@ class Room:
 
         idx = rng.randint(0, len(self.furniture_pts)-1)
         chest_pos = self.furniture_pts[idx]
-        levelmanager.add_to_level(Chest(), chest_pos, currlevel.z)
+        chest = Chest()
+        chest.max_value = currlevel.z + 1
+        levelmanager.add_to_level(chest, chest_pos, currlevel.z)
         self.furniture_pts.pop(idx)
 
 

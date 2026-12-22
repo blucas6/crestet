@@ -171,8 +171,10 @@ class LevelManager:
         self.Player.on_init(self,
                             self.Generator,
                             self.RNG,
-                            animator,
-                            messenger)
+                            self.Animator,
+                            self.Messenger,
+                            self.MenuManager,
+                            self.StateMachine)
 
     def place_player(self, playerpos, playerz):
         '''
@@ -189,7 +191,9 @@ class LevelManager:
                        self.Generator,
                        self.RNG,
                        self.Animator, 
-                       self.Messenger)
+                       self.Messenger,
+                       self.MenuManager,
+                       self.StateMachine)
         success = self.place_entity(z, entity, pos, overwrite)
         if success:
             self.Levels[z].add_entity_record(entity, self, self.RNG)
@@ -235,7 +239,7 @@ class LevelManager:
             idx = len(level.EntityLayer[r][c])-1
             entity.set_pos(r, c, level.z, idx)
             # trigger the on placed hook because entity was placed
-            entity.on_placed(self.Messenger)
+            entity.on_placed()
             # trigger the on top hook because entity was placed on top of other entities
             for ent in level.EntityLayer[r][c]:
                 if ent.id != entity.id:
@@ -340,14 +344,10 @@ class LevelManager:
         '''Updates the player and returns the energy used'''
         Logger.info(f'-------- TURN UPDATE ({self.Player.turn + 1}) ---------')
         self.Player.energy = 100
-        self.Player.update_status(self.Messenger, self.Animator)
+        self.Player.update_status()
         self.Player.update_state()
         Logger.info(f'Player status: {self.Player.status}')
-        self.Player.do_action(self.Animator,
-                              self.Messenger,
-                              self.MenuManager,
-                              self.StateMachine,
-                              event)
+        self.Player.do_action(event)
         self.Player.turn += 1
 
         # update the level the player is on
@@ -385,11 +385,8 @@ class LevelManager:
             return True
         energystart = entity.energy
         entity.update_state()
-        entity.update_status(self.Messenger, self.Animator)
-        entity.take_turn(self.Animator,
-                         self.Messenger,
-                         self.MenuManager,
-                         self.StateMachine)
+        entity.update_status()
+        entity.take_turn()
         # play animations from the turn
         self.Display.play_animations(self.Animator,
                                      self.currentz,

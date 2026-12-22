@@ -25,10 +25,8 @@ class SnowRune(entity.Entity):
     def on_apply(self,
                  cmd,
                  parent,
-                 messager,
-                 animator,
                  row, col, z):
-        messager.add_notif(self.LevelManager.currentz,
+        self.Messager.add_notif(self.LevelManager.currentz,
                            'Ice freezes the air!', parent.pos())
 
         entitylayer = self.LevelManager.Levels[z].EntityLayer
@@ -58,13 +56,13 @@ class SnowRune(entity.Entity):
             if hasattr(parent, 'Combat'):
                 parent.Combat.deal_damage(parent,
                                           self.LevelManager,
-                                          animator,
-                                          messager,
+                                          self.Animator,
+                                          self.Messager,
                                           victim,
                                           self.ItemTraits.apply_damage,
                                           component.DamageType.SNOW,
                                           self.RNG)
-            victim.apply_status(messager, entity.StatusEffect.FROZEN)
+            victim.apply_status(entity.StatusEffect.FROZEN)
         return True
 
 class EmberRune(entity.Entity):
@@ -82,10 +80,8 @@ class EmberRune(entity.Entity):
     def on_apply(self,
                  cmd,
                  parent,
-                 messager,
-                 animator,
                  row, col, z):
-        messager.add_notif(self.LevelManager.currentz, 'Flames shoot out!', parent.pos())
+        self.Messager.add_notif(self.LevelManager.currentz, 'Flames shoot out!', parent.pos())
 
         entitylayer = self.LevelManager.Levels[z].EntityLayer
         objr,objc = utility.find_last_position(cmd[0], row, col, entitylayer)
@@ -114,8 +110,8 @@ class EmberRune(entity.Entity):
             if hasattr(parent, 'Combat'):
                 parent.Combat.deal_damage(parent,
                                           self.LevelManager,
-                                          animator,
-                                          messager,
+                                          self.Animator,
+                                          self.Messager,
                                           victim,
                                           self.ItemTraits.apply_damage,
                                           component.DamageType.FIRE,

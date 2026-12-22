@@ -112,8 +112,8 @@ class Light(entity.Entity):
         self.light = True
         '''Controls whether the light is on'''
 
-    def on_init(self, levelmanager, generator, rng, animator, messenger):
-        super().on_init(levelmanager, generator, rng, animator, messenger)
+    def on_init(self, levelmanager, generator, rng, animator, messenger, menumanager, statemachine):
+        super().on_init(levelmanager, generator, rng, animator, messenger, menumanager, statemachine)
         self.update_state()
 
     def update_state(self):

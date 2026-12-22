@@ -103,7 +103,7 @@ class Combat:
         animator.queueUp(levelmanager, anim)
         return success, objr,objc
 
-    def attack_range(self, parent, levelmanager, animator, messager, projectile, direction_key, rng, start_row, start_col, z, generator):
+    def attack_range(self, parent, levelmanager, animator, messenger, projectile, direction_key, rng, start_row, start_col, z, generator):
         '''Start a ranged attack by throwing a projectile'''
 
         # throw the projectile
@@ -122,7 +122,7 @@ class Combat:
             attacktraits.it_action = it_action
 
         # send the message
-        messager.add_fire_message(parent.z, parent, projectile, you_action, it_action)
+        messenger.add_fire_message(parent.z, parent, projectile, you_action, it_action)
 
         # send the damage
         if success == AttackResult.SUCCESS:
@@ -140,27 +140,27 @@ class Combat:
             # apply damage
             for victim in levelmanager.Levels[z].EntityLayer[objr][objc]:
                 if hasattr(victim, 'Health') or hasattr(victim, 'Breakable'):
-                    messager.add_projectile_message(victim.z, projectile, victim)
+                    messenger.add_projectile_message(victim.z, projectile, victim)
                 self.deal_damage(parent,
                                  levelmanager,
                                  animator,
-                                 messager,
+                                 messenger,
                                  victim,
                                  attacktraits.damage,
                                  attacktraits.dmgtype,
                                  rng)
 
-    def attack_melee(self, parent, levelmanager, animator, messager, victim, rng, generator):
+    def attack_melee(self, parent, levelmanager, animator, messenger, victim, rng, generator):
         '''Attack the entity passed in'''
 
         # CHARGE
         if hasattr(parent, 'Charge') and parent.Charge.charging:
             damage, dmgtype = parent.Charge.end()
-            messager.add_attack_message(parent.z, parent, victim, 'charge', 'charges')
+            messenger.add_attack_message(parent.z, parent, victim, 'charge', 'charges')
             self.deal_damage(parent,
                              levelmanager,
                              animator,
-                             messager,
+                             messenger,
                              victim,
                              damage,
                              dmgtype,
@@ -172,30 +172,30 @@ class Combat:
             # MAINHAND
             attacktraits = parent.Inventory.roll_mainHand_attack(rng, self.base_melee_accuracy)
             if attacktraits.result != AttackResult.INVALID:
-                self.handle_melee_attack(parent, levelmanager, animator, messager,
+                self.handle_melee_attack(parent, levelmanager, animator, messenger,
                                          victim, attacktraits, rng, generator)
                 # OFFHAND
                 attacktraits = parent.Inventory.roll_offHand_attack(rng, self.base_melee_accuracy)
-                self.handle_melee_attack(parent, levelmanager, animator, messager,
+                self.handle_melee_attack(parent, levelmanager, animator, messenger,
                                          victim, attacktraits, rng, generator)
             else:
                 # ABILITY
                 attacktraits = parent.Inventory.roll_ability_attack(rng, self.base_melee_accuracy)
-                self.handle_melee_attack(parent, levelmanager, animator, messager,
+                self.handle_melee_attack(parent, levelmanager, animator, messenger,
                                          victim, attacktraits, rng, generator)
 
-    def handle_melee_attack(self, parent, levelmanager, animator, messager, victim, atraits, rng, generator):
+    def handle_melee_attack(self, parent, levelmanager, animator, messenger, victim, atraits, rng, generator):
         '''Deal with a melee attack based on the attack traits'''
         # SUCCESS
         if atraits.result == AttackResult.SUCCESS:
             # damage
-            messager.add_attack_message(parent.z, parent, victim,
+            messenger.add_attack_message(parent.z, parent, victim,
                                 atraits.you_action, atraits.it_action)
             Logger.info(f'Attack Melee: {parent} {victim} MainHand dmg:{atraits.damage}')
             self.deal_damage(parent,
                              levelmanager,
                              animator,
-                             messager,
+                             messenger,
                              victim,
                              atraits.damage,
                              atraits.dmgtype,
@@ -205,20 +205,18 @@ class Combat:
             if atraits.item:
                 atraits.item.on_apply('',
                                       parent,
-                                      messager,
-                                      animator,
                                       victim.row,
                                       victim.col,
                                       victim.z)
         # MISS
         else:
-            messager.add_miss_message(parent.z, parent, victim)
+            messenger.add_miss_message(parent.z, parent, victim)
 
     def deal_damage(self,
                     parent,
                     levelmanager,
                     animator,
-                    messager,
+                    messenger,
                     victim,
                     damage,
                     damage_type,
@@ -236,11 +234,11 @@ class Combat:
 
             # check for kill
             if victim.Health.change_health(-damage):
-                victim.death(animator, messager)
-                messager.add_kill_message(levelmanager.currentz, parent, victim)
+                victim.death()
+                messenger.add_kill_message(levelmanager.currentz, parent, victim)
                 # gain xp
                 if hasattr(parent, 'Leveling') and hasattr(victim, 'xp'):
-                    parent.Leveling.gain_xp(victim.xp, parent, messager, levelmanager)
+                    parent.Leveling.gain_xp(victim.xp, parent, messenger, levelmanager)
 
         # or victim must be breakable
         elif hasattr(victim, 'Breakable'):
@@ -248,8 +246,8 @@ class Combat:
 
             # check for break
             if victim.Breakable.change_dmg(damage):
-                victim.death(animator, messager)
-                messager.add_break_message(levelmanager.currentz, parent, victim)
+                victim.death()
+                messenger.add_break_message(levelmanager.currentz, parent, victim)
 
 class Breakable:
     '''Objects that can break (instead of dying)'''
@@ -292,10 +290,10 @@ class Leveling:
         self.scale_factor = 2
         '''How much the next level will increase by'''
 
-    def level_up(self, parent_entity, messager, levelmanager):
+    def level_up(self, parent_entity, messenger, levelmanager):
         '''Activates when the entity goes to the next level'''
         self.curr_level += 1
-        messager.add_level_up_message(levelmanager.currentz, parent_entity)
+        messenger.add_level_up_message(levelmanager.currentz, parent_entity)
         # increase max health
         if hasattr(parent_entity, 'Health'):
             parent_entity.Health.maxhealth += 1
@@ -303,13 +301,13 @@ class Leveling:
         if hasattr(parent_entity, 'Health'):
             parent_entity.Health.restore_max_health()
 
-    def gain_xp(self, xp, parent_entity, messager, levelmanager):
+    def gain_xp(self, xp, parent_entity, messenger, levelmanager):
         '''Send experience points to the component'''
         self.xp += xp
         while self.xp >= self.nextlv:
             self.xp -= self.nextlv
             self.nextlv *= self.scale_factor
-            self.level_up(parent_entity, messager, levelmanager)
+            self.level_up(parent_entity, messenger, levelmanager)
 
 class Interact:
     def __init__(self):
@@ -331,11 +329,11 @@ class Edible:
         self.parent_entity = parent_entity
         self.nutrition = nutrition
     
-    def get_eaten(self, levelmanager, messager, entity_eater):
+    def get_eaten(self, levelmanager, messenger, entity_eater):
         '''Called when another entity eats this entity'''
         if hasattr(entity_eater, 'Health'):
             entity_eater.Health.change_health(self.nutrition)
-            messager.add_eat_message(levelmanager.currentz, entity_eater, self.parent_entity)
+            messenger.add_eat_message(levelmanager.currentz, entity_eater, self.parent_entity)
             if not hasattr(self.parent_entity, 'PlantStage'):
                 levelmanager.remove_entity(self.parent_entity)
 
@@ -615,7 +613,7 @@ class Inventory:
                 levelmanager.remove_entity(ent)
                 break
 
-    def action(self, parent, levelmanager, messager, event, animator, row, col, z, rng, generator):
+    def action(self, parent, levelmanager, messenger, event, animator, row, col, z, rng, generator):
         '''Handle an inventory action'''
         action = event[0]
         if len(event) > 1:
@@ -623,7 +621,7 @@ class Inventory:
             cmd = event[2:]
             entity,valid = self.get_entity_from_key(key)
             if entity is None or not valid:
-                messager.add_text('Invalid inventory key!')
+                messenger.add_text('Invalid inventory key!')
                 return
             # Equip
             if action == 'e':
@@ -636,7 +634,7 @@ class Inventory:
             # Apply
             elif action == 'a':
                 Logger.info(f'Applying: {entity}')
-                self.apply(entity, cmd, parent, levelmanager, messager,
+                self.apply(entity, cmd, parent, levelmanager, messenger,
                            animator, row, col, z, rng, generator)
             # Drop
             elif action == 'd':
@@ -648,16 +646,14 @@ class Inventory:
                 Logger.info(f'Pick up')
                 self.pickup(parent, levelmanager)
 
-    def apply(self, entity, cmd, parent, levelmanager, messager,
+    def apply(self, entity, cmd, parent, levelmanager, messenger,
               animator, row, col, z, rng, generator):
         '''Trigger the apply on an entity'''
         remove = entity.on_apply(cmd,
                                  parent,
-                                 messager,
-                                 animator,
                                  row, col, z)
         if remove is None:
-            messager.add_text('Nothing happens')
+            messenger.add_text('Nothing happens')
         elif remove:
             self.contents = [item for item in self.contents if item.id != entity.id]
 
