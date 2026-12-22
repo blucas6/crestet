@@ -33,15 +33,15 @@ class Elf(e.Entity):
         self.Combat = component.Combat()
         self.Inventory = component.Inventory()
 
-    def on_init(self, levelmanager, generator, rng):
-        super().on_init(levelmanager, generator, rng)
+    def on_init(self, levelmanager, generator, rng, animator, messenger):
+        super().on_init(levelmanager, generator, rng, animator, messenger)
         for _ in range(rng.randint(15,18)):
             arrow = item.Arrow()
-            arrow.on_init(levelmanager, generator, rng)
-            self.Inventory.collect(item.Arrow())
+            arrow.on_init(levelmanager, generator, rng, animator, messenger)
+            self.Inventory.collect(arrow)
         if rng.randint(1,10) <= 9:
             bow = item.Bow()
-            bow.on_init(levelmanager, generator, rng)
+            bow.on_init(levelmanager, generator, rng, animator, messenger)
             self.Inventory.equip(bow)
 
 class GoblinLeader(e.Entity):
@@ -64,11 +64,11 @@ class GoblinLeader(e.Entity):
         self.Combat = component.Combat()
         self.Inventory = component.Inventory()
 
-    def on_init(self, levelmanager, generator, rng):
-        super().on_init(levelmanager, generator, rng)
+    def on_init(self, levelmanager, generator, rng, animator, messenger):
+        super().on_init(levelmanager, generator, rng, animator, messenger)
         if self.RNG.randint(0,1):
             ssword = item.ShortSword()
-            ssword.on_init(levelmanager, generator, rng)
+            ssword.on_init(levelmanager, generator, rng, animator, messenger)
             self.Inventory.equip(ssword)
 
 class Snail(e.Entity):
@@ -88,12 +88,16 @@ class Snail(e.Entity):
         self.speed = e.Speed.CRAWLING
         self.Combat = component.Combat()
         self.Inventory = component.Inventory()
-        self.Body = component.Body(item.Corpse(), self.fg, self.name, item.SnailShell(), 50)
+        self.Body = component.Body(item.Corpse(),
+                                   self.fg,
+                                   self.name,
+                                   item.SnailShell(),
+                                   50)
 
-    def on_init(self, levelmanager, generator, rng):
-        super().on_init(levelmanager, generator, rng)
+    def on_init(self, levelmanager, generator, rng, animator, messenger):
+        super().on_init(levelmanager, generator, rng, animator, messenger)
         lick = ability.Lick()
-        lick.on_init(levelmanager, generator, rng)
+        lick.on_init(levelmanager, generator, rng, animator, messenger)
         self.Inventory.equip(lick)
 
 class Lynx(e.Entity):
@@ -115,10 +119,10 @@ class Lynx(e.Entity):
         self.Inventory = component.Inventory()
         self.Body = component.Body(item.Corpse(), self.fg, self.name)
 
-    def on_init(self, levelmanager, generator, rng):
-        super().on_init(levelmanager, generator, rng)
+    def on_init(self, levelmanager, generator, rng, animator, messenger):
+        super().on_init(levelmanager, generator, rng, animator, messenger)
         claw = ability.Claw()
-        claw.on_init(levelmanager, generator, rng)
+        claw.on_init(levelmanager, generator, rng, animator, messenger)
         self.Inventory.equip(claw)
 
 class Raven(e.Entity):
@@ -141,10 +145,10 @@ class Raven(e.Entity):
 
         self.Body = component.Body(item.Corpse(), self.fg, self.name)
 
-    def on_init(self, levelmanager, generator, rng):
-        super().on_init(levelmanager, generator, rng)
+    def on_init(self, levelmanager, generator, rng, animator, messenger):
+        super().on_init(levelmanager, generator, rng, animator, messenger)
         peck = ability.Peck()
-        peck.on_init(levelmanager, generator, rng)
+        peck.on_init(levelmanager, generator, rng, animator, messenger)
         self.Inventory.equip(peck)
 
 class Goblin(e.Entity):
@@ -170,25 +174,25 @@ class Goblin(e.Entity):
         self.xp = config.GOBLIN_XP
         self.Body = component.Body(item.Corpse(), self.fg, self.name)
 
-    def on_init(self, levelmanager, generator, rng):
-        super().on_init(levelmanager, generator, rng)
+    def on_init(self, levelmanager, generator, rng, animator, messenger):
+        super().on_init(levelmanager, generator, rng, animator, messenger)
         bite = ability.Bite()
-        bite.on_init(levelmanager, generator, rng)
+        bite.on_init(levelmanager, generator, rng, animator, messenger)
         self.Inventory.equip(bite)
         darts = rng.randint(3, 7)
         for _ in range(darts):
             dart = item.Dart()
-            dart.on_init(levelmanager, generator, rng)
+            dart.on_init(levelmanager, generator, rng, animator, messenger)
             self.Inventory.collect(dart)
         
         if rng.randint(0,10) < 3:
             gambeson = item.Gambeson()
-            gambeson.on_init(levelmanager, generator, rng)
+            gambeson.on_init(levelmanager, generator, rng, animator, messenger)
             self.Inventory.equip(gambeson)
 
         if rng.randint(0,10) < 7:
             blowpipe = item.BlowPipe()
-            blowpipe.on_init(levelmanager, generator, rng)
+            blowpipe.on_init(levelmanager, generator, rng, animator, messenger)
             self.Inventory.equip(blowpipe)
 
 class Human(e.Entity):
@@ -226,10 +230,10 @@ class Newt(e.Entity):
         self.Combat = component.Combat()
         self.Body = component.Body(item.Corpse(), self.fg, self.name)
 
-    def on_init(self, levelmanager, generator, rng):
-        super().on_init(levelmanager, generator, rng)
+    def on_init(self, levelmanager, generator, rng, animator, messenger):
+        super().on_init(levelmanager, generator, rng, animator, messenger)
         bite = ability.Bite()
-        bite.on_init(levelmanager, generator, rng)
+        bite.on_init(levelmanager, generator, rng, animator, messenger)
         self.Inventory.equip(bite)
 
 class Jelly(e.Entity):

@@ -39,9 +39,9 @@ class Chest(entity.Entity):
         else:
             self.fg = color.COLOR.GREY
 
-    def on_init(self, levelmanager, generator, rng):
+    def on_init(self, levelmanager, generator, rng, animator, messenger):
         '''Fill chest with items'''
-        super().on_init(levelmanager, generator, rng)
+        super().on_init(levelmanager, generator, rng, animator, messenger)
         self.bag = generator.get_chest_items(rng, self.z+1)
         self.update_state()
 

@@ -42,10 +42,10 @@ class Player(e.Entity):
         self.Combat = component.Combat()
         self.Body = component.Body(item.Corpse(), self.fg, self.name)
 
-    def on_init(self, levelmanager, generator, rng):
-        super().on_init(levelmanager, generator, rng)
+    def on_init(self, levelmanager, generator, rng, animator, messenger):
+        super().on_init(levelmanager, generator, rng, animator, messenger)
         fist = ability.Fist()
-        fist.on_init(levelmanager, generator, rng)
+        fist.on_init(levelmanager, generator, rng, animator, messenger)
         self.Inventory.equip(fist)
 
     def update_mental_map(self, curr_level):

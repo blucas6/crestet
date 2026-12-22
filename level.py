@@ -168,7 +168,11 @@ class LevelManager:
         self.RNG = rng
         self.Levels = []
         self.Player = player.Player()
-        self.Player.on_init(self, self.Generator, self.RNG)
+        self.Player.on_init(self,
+                            self.Generator,
+                            self.RNG,
+                            animator,
+                            messenger)
 
     def place_player(self, playerpos, playerz):
         '''
@@ -181,7 +185,11 @@ class LevelManager:
 
     def add_to_level(self, entity, pos, z, overwrite=False):
         '''Adds an entity to the level and calls the init hook'''
-        entity.on_init(self, self.Generator, self.RNG)
+        entity.on_init(self,
+                       self.Generator,
+                       self.RNG,
+                       self.Animator, 
+                       self.Messenger)
         success = self.place_entity(z, entity, pos, overwrite)
         if success:
             self.Levels[z].add_entity_record(entity, self, self.RNG)

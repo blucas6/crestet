@@ -46,8 +46,8 @@ class Plant(entity.Entity):
         self.sprout_glyph = '.'
         '''Sprout glyph'''
 
-    def on_init(self, levelmanager, generator, rng):
-        super().on_init(levelmanager, generator, rng)
+    def on_init(self, levelmanager, generator, rng, animator, messenger):
+        super().on_init(levelmanager, generator, rng, animator, messenger)
         '''When a plant is placed on the level'''
         self.nutrients = self.RNG.randint(0, self.fruit)
         self.growth_glyph = self.growth_glyphs[self.RNG.randint(0,len(self.growth_glyphs))-1]

@@ -135,7 +135,16 @@ class Entity:
         self.LevelManager = None
         self.RNG = None
         self.Generator = None
+        self.Animator = None
+        self.Messenger = None
         Logger.debug(f'Creating new entity: {self} {self.pos()}')
+
+    def on_init(self, levelmanager, generator, rng, animator, messenger):
+        self.LevelManager = levelmanager
+        self.Generator = generator
+        self.RNG = rng
+        self.Animator = animator
+        self.Messenger = messenger
 
     def __repr__(self):
         return f'[{self.typeid}|{self.name}|{self.id}|({self.row},{self.col},{self.z},{self.idx})]'
@@ -225,11 +234,6 @@ class Entity:
                  row, col, z):
         '''Default attempt to apply an entity'''
         pass
-
-    def on_init(self, levelmanager, generator, rng):
-        self.LevelManager = levelmanager
-        self.Generator = generator
-        self.RNG = rng
 
     def apply_status(self, messager, status_effect):
         '''Add a status effect to the entity'''
