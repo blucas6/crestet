@@ -10,7 +10,7 @@ class Notif:
         self.unseen = unseen
         self.pos = pos
 
-class Messager:
+class Messenger:
     '''
     Message queue to hold messages generated in game
     '''

@@ -13,7 +13,7 @@ import brain
 Logger = logging.getLogger(__name__)
 
 class Elf(e.Entity):
-    difficulty = 1
+    difficulty = 3
     pack = 2
     packtype = ['Elf']
     def __init__(self):
@@ -33,12 +33,17 @@ class Elf(e.Entity):
         self.Combat = component.Combat()
         self.Inventory = component.Inventory()
 
-    def on_init(self, rng, levelmanager, generator):
-        for _ in range(rng.randint(5,8)):
-            self.Inventory.collect(item.Arrow())
-
+    def on_init(self, levelmanager, generator, rng, animator, messenger, menumanager, statemachine):
+        args = [levelmanager, generator, rng, animator, messenger, menumanager, statemachine]
+        super().on_init(*args)
+        for _ in range(rng.randint(15,18)):
+            arrow = item.Arrow()
+            arrow.on_init(*args)
+            self.Inventory.collect(arrow)
         if rng.randint(1,10) <= 9:
-            self.Inventory.equip(item.Bow())
+            bow = item.Bow()
+            bow.on_init(*args)
+            self.Inventory.equip(bow)
 
 class GoblinLeader(e.Entity):
     difficulty = 4
@@ -60,30 +65,13 @@ class GoblinLeader(e.Entity):
         self.Combat = component.Combat()
         self.Inventory = component.Inventory()
 
-    def take_turn(self, levelmanager, animator, messager, menumanager, statemachine, rng, generator):
-        '''Uses brain to select an action'''
-        self.do_action(
-            levelmanager,
-            animator,
-            messager,
-            menumanager,
-            statemachine,
-            self.Brain.get_action(
-                levelmanager.Levels[self.z],
-                [self.row,self.col],
-                self.energy,
-                rng,
-                self.speed,
-                self.status,
-                self.Inventory
-            ),
-            rng,
-            generator
-        )
-
-    def on_init(self, rng, levelmanager, generator):
-        if rng.randint(0,1):
-            self.Inventory.equip(item.ShortSword())
+    def on_init(self, levelmanager, generator, rng, animator, messenger, menumanager, statemachine):
+        args = [levelmanager, generator, rng, animator, messenger, menumanager, statemachine]
+        super().on_init(*args)
+        if self.RNG.randint(0,1):
+            ssword = item.ShortSword()
+            ssword.on_init(*args)
+            self.Inventory.equip(ssword)
 
 class Snail(e.Entity):
     difficulty = 4
@@ -102,29 +90,18 @@ class Snail(e.Entity):
         self.speed = e.Speed.CRAWLING
         self.Combat = component.Combat()
         self.Inventory = component.Inventory()
-        self.Inventory.equip(ability.Lick())
-        self.Body = component.Body(item.Corpse(), self.fg, self.name, item.SnailShell(), 50)
+        self.Body = component.Body(item.Corpse(),
+                                   self.fg,
+                                   self.name,
+                                   item.SnailShell(),
+                                   50)
 
-    def take_turn(self, levelmanager, animator, messager, menumanager, statemachine, rng, generator):
-        '''Uses brain to select an action'''
-        self.do_action(
-            levelmanager,
-            animator,
-            messager,
-            menumanager,
-            statemachine,
-            self.Brain.get_action(
-                levelmanager.Levels[self.z],
-                [self.row,self.col],
-                self.energy,
-                rng,
-                self.speed,
-                self.status,
-                self.Inventory
-            ),
-            rng,
-            generator
-        )
+    def on_init(self, levelmanager, generator, rng, animator, messenger, menumanager, statemachine):
+        args = [levelmanager, generator, rng, animator, messenger, menumanager, statemachine]
+        super().on_init(*args)
+        lick = ability.Lick()
+        lick.on_init(*args)
+        self.Inventory.equip(lick)
 
 class Lynx(e.Entity):
     difficulty = 4
@@ -143,29 +120,14 @@ class Lynx(e.Entity):
         self.speed = e.Speed.AVERAGE
         self.Combat = component.Combat()
         self.Inventory = component.Inventory()
-        self.Inventory.equip(ability.Claw())
         self.Body = component.Body(item.Corpse(), self.fg, self.name)
 
-    def take_turn(self, levelmanager, animator, messager, menumanager, statemachine, rng, generator):
-        '''Uses brain to select an action'''
-        self.do_action(
-            levelmanager,
-            animator,
-            messager,
-            menumanager,
-            statemachine,
-            self.Brain.get_action(
-                levelmanager.Levels[self.z],
-                [self.row,self.col],
-                self.energy,
-                rng,
-                self.speed,
-                self.status,
-                self.Inventory
-            ),
-            rng,
-            generator
-        )
+    def on_init(self, levelmanager, generator, rng, animator, messenger, menumanager, statemachine):
+        args = [levelmanager, generator, rng, animator, messenger, menumanager, statemachine]
+        super().on_init(*args)
+        claw = ability.Claw()
+        claw.on_init(*args)
+        self.Inventory.equip(claw)
 
 class Raven(e.Entity):
     difficulty = 3
@@ -185,29 +147,14 @@ class Raven(e.Entity):
         self.speed = e.Speed.MEDIUM
         self.xp = config.RAVEN_XP
 
-        self.Inventory.equip(ability.Peck())
         self.Body = component.Body(item.Corpse(), self.fg, self.name)
 
-    def take_turn(self, levelmanager, animator, messager, menumanager, statemachine, rng, generator):
-        '''Uses brain to select an action'''
-        self.do_action(
-            levelmanager,
-            animator,
-            messager,
-            menumanager,
-            statemachine,
-            self.Brain.get_action(
-                levelmanager.Levels[self.z],
-                [self.row,self.col],
-                self.energy,
-                rng,
-                self.speed,
-                self.status,
-                self.Inventory
-            ),
-            rng,
-            generator
-        )
+    def on_init(self, levelmanager, generator, rng, animator, messenger, menumanager, statemachine):
+        args = [levelmanager, generator, rng, animator, messenger, menumanager, statemachine]
+        super().on_init(*args)
+        peck = ability.Peck()
+        peck.on_init(*args)
+        self.Inventory.equip(peck)
 
 class Goblin(e.Entity):
     '''
@@ -226,45 +173,33 @@ class Goblin(e.Entity):
         self.Brain = brain.PackBrain(sightrange=self.eyes,
                                      blockinglayer=e.Layer.MONSTER_LAYER,
                                      pack_leader=typeid.TID.GOBLINLEADER)
-
         self.Combat = component.Combat()
         self.Inventory = component.Inventory(autopickuplist=['Dart'])
-        self.Inventory.equip(ability.Bite())
         self.speed = e.Speed.SLOW
         self.xp = config.GOBLIN_XP
         self.Body = component.Body(item.Corpse(), self.fg, self.name)
 
-    def on_init(self, rng, levelmanager, generator):
+    def on_init(self, levelmanager, generator, rng, animator, messenger, menumanager, statemachine):
+        args = [levelmanager, generator, rng, animator, messenger, menumanager, statemachine]
+        super().on_init(*args)
+        bite = ability.Bite()
+        bite.on_init(*args)
+        self.Inventory.equip(bite)
         darts = rng.randint(3, 7)
         for _ in range(darts):
-            self.Inventory.collect(item.Dart())
+            dart = item.Dart()
+            dart.on_init(*args)
+            self.Inventory.collect(dart)
         
         if rng.randint(0,10) < 3:
-            self.Inventory.equip(item.Gambeson())
+            gambeson = item.Gambeson()
+            gambeson.on_init(*args)
+            self.Inventory.equip(gambeson)
 
         if rng.randint(0,10) < 7:
-            self.Inventory.equip(item.BlowPipe())
-
-    def take_turn(self, levelmanager, animator, messager, menumanager, statemachine, rng, generator):
-        '''Uses brain to select an action'''
-        self.do_action(
-            levelmanager,
-            animator,
-            messager,
-            menumanager,
-            statemachine,
-            self.Brain.get_action(
-                levelmanager.Levels[self.z],
-                [self.row,self.col],
-                self.energy,
-                rng,
-                self.speed,
-                self.status,
-                self.Inventory
-            ),
-            rng,
-            generator
-        )
+            blowpipe = item.BlowPipe()
+            blowpipe.on_init(*args)
+            self.Inventory.equip(blowpipe)
 
 class Human(e.Entity):
     '''
@@ -299,28 +234,14 @@ class Newt(e.Entity):
         self.speed = e.Speed.VERY_SLOW
         self.xp = config.NEWT_XP
         self.Combat = component.Combat()
-        self.Inventory.equip(ability.Bite())
         self.Body = component.Body(item.Corpse(), self.fg, self.name)
 
-    def take_turn(self, levelmanager, animator, messager, menumanager, statemachine, rng, generator):
-        '''Uses brain to select an action'''
-        self.do_action(
-            levelmanager,
-            animator,
-            messager,
-            menumanager,
-            statemachine,
-            self.Brain.get_action(
-                levelmanager.Levels[self.z],
-                [self.row,self.col],
-                self.energy,
-                rng,
-                self.speed,
-                self.status
-            ),
-            rng,
-            generator
-        )
+    def on_init(self, levelmanager, generator, rng, animator, messenger, menumanager, statemachine):
+        args = [levelmanager, generator, rng, animator, messenger, menumanager, statemachine]
+        super().on_init(*args)
+        bite = ability.Bite()
+        bite.on_init(*args)
+        self.Inventory.equip(bite)
 
 class Jelly(e.Entity):
     '''
@@ -339,12 +260,12 @@ class Jelly(e.Entity):
         self.xp = 2
         self.Combat = component.Combat()
 
-    def death(self, levelmanager, animator, messager, rng, generator):
+    def death(self):
         '''
         Generate the explosion on death
         '''
-        super().death(levelmanager, animator, messager, rng, generator)
-        messager.add_burst_message(levelmanager.currentz, self)
+        super().death()
+        self.Messenger.add_burst_message(self.LevelManager.currentz, self)
         # queue animation
         frames = []
         frames.append([
@@ -364,19 +285,22 @@ class Jelly(e.Entity):
             frames=frames, 
             delays=delays,
             fg=color.COLOR.BLUE)
-        animator.queueUp(levelmanager, anim)
+        self.Animator.queueUp(self.LevelManager, anim)
         # spread damage
         points = utility.get_one_layer_pts((self.row,self.col),
-                                           levelmanager.levelrows,
-                                           levelmanager.levelcols)
+                                           self.LevelManager.levelrows,
+                                           self.LevelManager.levelcols)
         for point in points:
             ptrow = point[0]
             ptcol = point[1]
             # don't damage yourself
             if (ptrow,ptcol) == (self.row,self.col):
                 continue
-            for victim in levelmanager.Levels[self.z].EntityLayer[ptrow][ptcol]:
-                self.Combat.deal_damage(
-                    self, levelmanager, animator, messager, victim,
-                    self.splashdamage, component.DamageType.BLAST, rng, generator)
+            for victim in self.LevelManager.Levels[self.z].EntityLayer[ptrow][ptcol]:
+                self.Combat.deal_damage(self,
+                                        self.LevelManager,
+                                        self.Messenger,
+                                        victim,
+                                        self.splashdamage,
+                                        component.DamageType.BLAST)
 

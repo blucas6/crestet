@@ -31,7 +31,7 @@ class TestSuite(unittest.TestCase):
     '''
     Crestet Unit Test Suite
     '''
-    display = False
+    displayon = False
     '''Run the unit tests with the display'''
     turn_delay = 0.3
     '''Turn delay for running with a display'''
@@ -55,6 +55,7 @@ class TestSuite(unittest.TestCase):
             data = json.load(jfile)
 
         data['total_levels'] = 2
+        data['keys'] = False
         data['0']['floor'] = True
         data['0']['outer_walls'] = True
         data['0']['upstair'] = False
@@ -88,8 +89,24 @@ class TestSuite(unittest.TestCase):
 
         # load the environment
         TestSuite.environment = environment.Environment(
-            seed='', display=TestSuite.display, timing=False)
+            seed='', display=TestSuite.displayon, timing=False)
         TestSuite.environment.start()
+        TestSuite.Game = TestSuite.environment.Game
+        TestSuite.LevelManager = TestSuite.Game.LevelManager
+        TestSuite.Generator = TestSuite.Game.Generator
+        TestSuite.RNG = TestSuite.Game.RNG
+        TestSuite.Animator = TestSuite.Game.Animator
+        TestSuite.Messenger = TestSuite.Game.Messenger
+        TestSuite.MenuManager = TestSuite.Game.MenuManager
+        TestSuite.StateMachine = TestSuite.Game.StateMachine
+        TestSuite.Display = TestSuite.Game.Display
+        TestSuite.Args = [TestSuite.LevelManager,
+                          TestSuite.Generator,
+                          TestSuite.RNG,
+                          TestSuite.Animator,
+                          TestSuite.Messenger,
+                          TestSuite.MenuManager,
+                          TestSuite.StateMachine]
 
         if not TestSuite.environment.Game.running:
             print('FAILED to start the environment')
@@ -106,23 +123,23 @@ class TestSuite(unittest.TestCase):
         Logger.info('')
         Logger.info(f'EXECUTING: {self._testMethodName}')
         TestSuite.environment.reset(new_seed=True)
-        messager = TestSuite.environment.Game.Messager
-        messager.add_text(f'{self._testMethodName}')
+        TestSuite.Messenger.add_text(f'{self._testMethodName}')
 
     def loop(self, action=''):
         '''Runs a single loop of the game, with rendering'''
-        if self.display:
+        if self.displayon:
             TestSuite.environment.render()
             time.sleep(self.turn_delay)
-        TestSuite.environment.Game.game_loop(str(action))
-        if self.display:
+        TestSuite.Game.game_loop(str(action))
+        if self.displayon:
             TestSuite.environment.render()
             time.sleep(self.turn_delay)
 
     def test_place_player_valid(self):
         '''Checks that entities are placed correctly'''
-        player = TestSuite.environment.Game.LevelManager.Player
-        entitylayer = TestSuite.environment.Game.LevelManager.Levels[0].EntityLayer
+        player = TestSuite.LevelManager.Player
+        entitylayer = TestSuite.LevelManager.Levels[0].EntityLayer
+
         self.assertEqual(player.pos(), [1, 1, 0, 1])
         self.assertIn(player, entitylayer[1][1])
         self.assertEqual(tower.Floor().name, entitylayer[1][1][0].name)
@@ -130,34 +147,31 @@ class TestSuite(unittest.TestCase):
 
     def test_place_entity_invalid_wall(self):
         '''Checks that entities cannot be placed in walls'''
-        entitylayer = TestSuite.environment.Game.LevelManager.Levels[0].EntityLayer
-        levelmanager = TestSuite.environment.Game.LevelManager
-        rng = TestSuite.environment.Game.RNG
-        generator = TestSuite.environment.Game.Generator
+        entitylayer = TestSuite.LevelManager.Levels[0].EntityLayer
+
         wll = wall.Sandstone()
-        levelmanager.place_entity(0, wll, (0,0), rng, generator)
+        TestSuite.LevelManager.add_to_level(wll, (0,0), 0)
         self.assertTrue(TestSuite.environment.Game.running)
         self.assertNotIn(wll, entitylayer[0][0])
-        self.assertEqual(1, len(levelmanager.Levels[0].EntityLayer[0][0]))
+        self.assertEqual(1, len(TestSuite.LevelManager.Levels[0].EntityLayer[0][0]))
 
     def test_place_entity_invalid_level(self):
         '''Checks that entities cannot be placed in levels that don't exist'''
-        entitylayer = TestSuite.environment.Game.LevelManager.Levels[0].EntityLayer
-        levelmanager = TestSuite.environment.Game.LevelManager
-        rng = TestSuite.environment.Game.RNG
-        generator = TestSuite.environment.Game.Generator
+        entitylayer = TestSuite.LevelManager.Levels[0].EntityLayer
+
         wll = wall.Sandstone()
-        self.assertEqual(2, len(levelmanager.Levels))
-        levelmanager.place_entity(5, wll, (0,0), rng, generator)
-        self.assertEqual(2, len(levelmanager.Levels))
+        self.assertEqual(2, len(TestSuite.LevelManager.Levels))
+        TestSuite.LevelManager.add_to_level(wll, (0,0), 5)
+        self.assertEqual(2, len(TestSuite.LevelManager.Levels))
         self.assertTrue(TestSuite.environment.Game.running)
         self.assertNotIn(wll, entitylayer[0][0])
-        self.assertEqual(1, len(levelmanager.Levels[0].EntityLayer[0][0]))
+        self.assertEqual(1, len(TestSuite.LevelManager.Levels[0].EntityLayer[0][0]))
 
     def test_move_valid(self):
         '''Checks that the player can move correctly'''
-        player = TestSuite.environment.Game.LevelManager.Player
-        entitylayer = TestSuite.environment.Game.LevelManager.Levels[0].EntityLayer
+        player = TestSuite.LevelManager.Player
+        entitylayer = TestSuite.LevelManager.Levels[0].EntityLayer
+
         for _ in range(4):
             self.loop('6')
         self.assertEqual(player.pos(), [1, 5, 0, 1])
@@ -165,22 +179,20 @@ class TestSuite(unittest.TestCase):
 
     def test_move_invalid(self):
         '''Checks that the player cannot move into a wall'''
-        player = TestSuite.environment.Game.LevelManager.Player
-        entitylayer = TestSuite.environment.Game.LevelManager.Levels[0].EntityLayer
+        player = TestSuite.LevelManager.Player
+        entitylayer = TestSuite.LevelManager.Levels[0].EntityLayer
+
         self.loop('4')
         self.assertEqual(player.pos(), [1, 1, 0, 1])
         self.assertIn(player, entitylayer[1][1])
 
     def test_push_barrel_valid(self):
         '''Checks that the player can move a barrel'''
-        player = TestSuite.environment.Game.LevelManager.Player
-        levelmanager = TestSuite.environment.Game.LevelManager
-        entitylayer = TestSuite.environment.Game.LevelManager.Levels[0].EntityLayer
-        rng = TestSuite.environment.Game.RNG
-        generator = TestSuite.environment.Game.Generator
+        player = TestSuite.LevelManager.Player
+        entitylayer = TestSuite.LevelManager.Levels[0].EntityLayer
 
         barrel = tower.Barrel()
-        levelmanager.place_entity(0, barrel, (1,2), rng, generator)
+        TestSuite.LevelManager.add_to_level(barrel, (1,2), 0)
         for _ in range(4):
             self.loop('6')
         self.assertEqual(player.pos(), [1, 5, 0, 1])
@@ -192,15 +204,12 @@ class TestSuite(unittest.TestCase):
 
     def test_push_barrel_invalid(self):
         '''Checks that the player cannot move the barrel into a wall'''
-        player = TestSuite.environment.Game.LevelManager.Player
-        levelmanager = TestSuite.environment.Game.LevelManager
-        entitylayer = TestSuite.environment.Game.LevelManager.Levels[0].EntityLayer
-        rng = TestSuite.environment.Game.RNG
-        generator = TestSuite.environment.Game.Generator
-
+        player = TestSuite.LevelManager.Player
+        entitylayer = TestSuite.LevelManager.Levels[0].EntityLayer
+        
         self.loop('6')
         barrel = tower.Barrel()
-        levelmanager.place_entity(0, barrel, (1,1), rng, generator)
+        TestSuite.LevelManager.add_to_level(barrel, (1,1), 0)
         self.loop('4')
         self.assertTrue(TestSuite.environment.Game.running)
         self.assertEqual(player.pos(), [1, 2, 0, 1])
@@ -212,9 +221,11 @@ class TestSuite(unittest.TestCase):
 
     def test_throw_valid(self):
         '''Checks that the player can throw an object'''
-        player = TestSuite.environment.Game.LevelManager.Player
-        entitylayer = TestSuite.environment.Game.LevelManager.Levels[0].EntityLayer
+        player = TestSuite.LevelManager.Player
+        entitylayer = TestSuite.LevelManager.Levels[0].EntityLayer
+
         dart = item.Dart()
+        dart.on_init(*TestSuite.Args)
         player.Inventory.equip(dart)
         self.loop('6')
         self.loop('t4')
@@ -224,8 +235,11 @@ class TestSuite(unittest.TestCase):
 
     def test_throw_invalid(self):
         '''Checks that the player cannot throw an object if not equipped'''
-        entitylayer = TestSuite.environment.Game.LevelManager.Levels[0].EntityLayer
+        entitylayer = TestSuite.LevelManager.Levels[0].EntityLayer
+
         dart = item.Dart()
+        dart.on_init(*TestSuite.Args)
+
         self.loop('6')
         self.loop('t4')
         self.assertNotEqual(dart.pos(), [1, 1, 0, 1])
@@ -234,13 +248,10 @@ class TestSuite(unittest.TestCase):
 
     def test_light_layer(self):
         '''Checks that the lights add to the light layer'''
-        levelmanager = TestSuite.environment.Game.LevelManager
-        lightlayer = TestSuite.environment.Game.LevelManager.Levels[0].LightLayer
-        rng = TestSuite.environment.Game.RNG
-        generator = TestSuite.environment.Game.Generator
+        lightlayer = TestSuite.LevelManager.Levels[0].LightLayer
 
         light = tower.Light()
-        levelmanager.place_entity(0, light, (3,3), rng, generator)
+        TestSuite.LevelManager.add_to_level(light, (3,3), 0)
         self.loop('.')
         pts = utility.get_one_layer_pts((3,3), len(lightlayer), len(lightlayer[0]))
         for pt in pts:
@@ -248,13 +259,10 @@ class TestSuite(unittest.TestCase):
 
     def test_light_off(self):
         '''Checks that the lights can be turned off'''
-        levelmanager = TestSuite.environment.Game.LevelManager
-        lightlayer = TestSuite.environment.Game.LevelManager.Levels[0].LightLayer
-        rng = TestSuite.environment.Game.RNG
-        generator = TestSuite.environment.Game.Generator
+        lightlayer = TestSuite.LevelManager.Levels[0].LightLayer
 
         light = tower.Light()
-        levelmanager.place_entity(0, light, (3,3), rng, generator)
+        TestSuite.LevelManager.add_to_level(light, (3,3), 0)
         self.loop('3')
         self.loop('3')
         pts = utility.get_one_layer_pts((3,3), len(lightlayer), len(lightlayer[0]))
@@ -263,213 +271,163 @@ class TestSuite(unittest.TestCase):
 
     def test_barrel_break(self):
         '''Checks that a barrel can be broken'''
-        player = TestSuite.environment.Game.LevelManager.Player
-        entitylayer = TestSuite.environment.Game.LevelManager.Levels[0].EntityLayer
-        levelmanager = TestSuite.environment.Game.LevelManager
-        rng = TestSuite.environment.Game.RNG
-        generator = TestSuite.environment.Game.Generator
+        player = TestSuite.LevelManager.Player
+        entitylayer = TestSuite.LevelManager.Levels[0].EntityLayer
 
         player.Combat.base_melee_accuracy = 100
         barrel = tower.Barrel()
-        levelmanager.place_entity(0, barrel, (1,2), rng, generator)
+        TestSuite.LevelManager.add_to_level(barrel, (1,2), 0)
         self.loop('F6')
         self.assertEqual(item.Wood().name, entitylayer[1][2][1].name)
 
     def test_fov_barrel_memory(self):
         '''Checks that barrels can be remembered'''
-        player = TestSuite.environment.Game.LevelManager.Player
-        lightlayer = TestSuite.environment.Game.LevelManager.Levels[0].LightLayer
-        menumanager = TestSuite.environment.Game.MenuManager
-        display = TestSuite.environment.Game.Display
-        levelmanager = TestSuite.environment.Game.LevelManager
+        player = TestSuite.LevelManager.Player
+        lightlayer = TestSuite.LevelManager.Levels[0].LightLayer
+
         player.Brain.sightrange = 2
         player.Brain.fovmemory = brain.FOVMemory.OBJECTS_BARRELS
-        rng = TestSuite.environment.Game.RNG
-        generator = TestSuite.environment.Game.Generator
-
         row = 1
         col = 4
-        r,c = display.level_to_screen_pos(row, col)
-        levelmanager.place_entity(0, tower.Barrel(), (row,col), rng, generator)
+        r,c = TestSuite.Display.level_to_screen_pos(row, col)
+        TestSuite.LevelManager.add_to_level(tower.Barrel(), (row,col), 0) 
         self.loop('.')
-        self.assertEqual(display.unknownglyph, display.screenbuffer[r][c])
+        self.assertEqual(TestSuite.Display.unknownglyph,
+                         TestSuite.Display.screenbuffer[r][c])
         for _ in range(2):
             self.loop('6')
         for _ in range(2):
             self.loop('4')
-        self.assertEqual('0', display.screenbuffer[r][c])
+        self.assertEqual('0', TestSuite.Display.screenbuffer[r][c])
 
     def test_fov_hidden_object(self):
         '''Checks that the FOV will not reveal hidden objects'''
-        player = TestSuite.environment.Game.LevelManager.Player
-        lightlayer = TestSuite.environment.Game.LevelManager.Levels[0].LightLayer
-        menumanager = TestSuite.environment.Game.MenuManager
-        display = TestSuite.environment.Game.Display
-        levelmanager = TestSuite.environment.Game.LevelManager
-        player.Brain.sightrange = 2
-        rng = TestSuite.environment.Game.RNG
-        generator = TestSuite.environment.Game.Generator
+        player = TestSuite.LevelManager.Player
+        lightlayer = TestSuite.LevelManager.Levels[0].LightLayer
 
+        player.Brain.sightrange = 2
         row = 1
         col = 4
-        levelmanager.place_entity(0, item.Dart(), (row,col), rng, generator)
-        levelmanager.place_entity(0, tower.Barrel(), (row,col), rng, generator)
+        TestSuite.LevelManager.add_to_level(item.Dart(), (row,col), 0)
+        TestSuite.LevelManager.add_to_level(tower.Barrel(), (row,col), 0)
         self.loop('.')
         for _ in range(2):
             self.loop('6')
         for _ in range(2):
             self.loop('4')
-        r,c = display.level_to_screen_pos(row, col)
-        self.assertEqual(display.unknownglyph, display.screenbuffer[r][c])
+        r,c = TestSuite.Display.level_to_screen_pos(row, col)
+        self.assertEqual(TestSuite.Display.unknownglyph,
+                         TestSuite.Display.screenbuffer[r][c])
 
     def test_fov_blind_barrel(self):
         '''Checks that barrels will be hidden when blinded'''
-        player = TestSuite.environment.Game.LevelManager.Player
-        lightlayer = TestSuite.environment.Game.LevelManager.Levels[0].LightLayer
-        menumanager = TestSuite.environment.Game.MenuManager
-        display = TestSuite.environment.Game.Display
-        levelmanager = TestSuite.environment.Game.LevelManager
-        messager = TestSuite.environment.Game.Messager
-        rng = TestSuite.environment.Game.RNG
-        generator = TestSuite.environment.Game.Generator
+        player = TestSuite.LevelManager.Player
+        lightlayer = TestSuite.LevelManager.Levels[0].LightLayer
 
         row = 1
         col = 4
-        r,c = display.level_to_screen_pos(row, col)
-        levelmanager.place_entity(0, tower.Barrel(), (row,col), rng, generator)
+        r,c = TestSuite.Display.level_to_screen_pos(row, col)
+        TestSuite.LevelManager.add_to_level(tower.Barrel(), (row,col), 0)
         self.loop('.')
-        self.assertEqual('0', display.screenbuffer[r][c])
-        player.apply_status(messager, entity.StatusEffect.BLIND, levelmanager)
+        self.assertEqual('0', TestSuite.Display.screenbuffer[r][c])
+        player.apply_status(entity.StatusEffect.BLIND)
         self.loop('.')
-        self.assertEqual(' ', display.screenbuffer[r][c])
+        self.assertEqual(' ', TestSuite.Display.screenbuffer[r][c])
 
     def test_fov_blind_object_memory(self):
         '''Checks that objects will be remembered when blinded'''
-        player = TestSuite.environment.Game.LevelManager.Player
-        lightlayer = TestSuite.environment.Game.LevelManager.Levels[0].LightLayer
-        menumanager = TestSuite.environment.Game.MenuManager
-        display = TestSuite.environment.Game.Display
-        levelmanager = TestSuite.environment.Game.LevelManager
-        messager = TestSuite.environment.Game.Messager
-        rng = TestSuite.environment.Game.RNG
-        generator = TestSuite.environment.Game.Generator
+        player = TestSuite.LevelManager.Player
+        lightlayer = TestSuite.LevelManager.Levels[0].LightLayer
 
         row = 1
         col = 4
-        r,c = display.level_to_screen_pos(row, col)
-        levelmanager.place_entity(0, item.Dart(), (row,col), rng, generator)
+        r,c = TestSuite.Display.level_to_screen_pos(row, col)
+        TestSuite.LevelManager.add_to_level(item.Dart(), (row,col), 0)
         self.loop('.')
-        self.assertEqual(')', display.screenbuffer[r][c])
-        player.apply_status(messager, entity.StatusEffect.BLIND, levelmanager)
+        self.assertEqual(')', TestSuite.Display.screenbuffer[r][c])
+        player.apply_status(entity.StatusEffect.BLIND)
         self.loop('.')
-        self.assertEqual(')', display.screenbuffer[r][c])
+        self.assertEqual(')', TestSuite.Display.screenbuffer[r][c])
 
     def test_above_level_message(self):
         '''Checks that a message created above the current level is not added to the message queue'''
-        player = TestSuite.environment.Game.LevelManager.Player
-        levelmanager = TestSuite.environment.Game.LevelManager
-        messager = TestSuite.environment.Game.Messager
-        animator = TestSuite.environment.Game.Animator
-        rng = TestSuite.environment.Game.RNG
-        generator = TestSuite.environment.Game.Generator
+        player = TestSuite.LevelManager.Player
 
         row = 1
         col = 1
         mon = monster.Jelly()
-        levelmanager.place_entity(1, mon, (row,col), rng, generator)
+        TestSuite.LevelManager.add_to_level(mon, (row,col), 1)
         self.loop('6')
-        self.assertEqual(len(messager.MsgQueue), 0)
-        mon.death(levelmanager, animator, messager, rng, generator)
-        self.assertEqual(len(messager.MsgQueue), 0)
+        self.assertEqual(len(TestSuite.Messenger.MsgQueue), 0)
+        mon.death()
+        self.assertEqual(len(TestSuite.Messenger.MsgQueue), 0)
         self.loop('6')
-        self.assertEqual(len(messager.MsgQueue), 0)
+        self.assertEqual(len(TestSuite.Messenger.MsgQueue), 0)
 
     def test_inside_fov_message(self):
         '''Checks message is published for inside FOV messages'''
         player = TestSuite.environment.Game.LevelManager.Player
-        levelmanager = TestSuite.environment.Game.LevelManager
-        animator = TestSuite.environment.Game.Animator
-        messager = TestSuite.environment.Game.Messager
-        messagemenu = TestSuite.environment.Game.MenuManager.MessageMenu
-        rng = TestSuite.environment.Game.RNG
-        generator = TestSuite.environment.Game.Generator
 
         seen = 'The Jelly explodes!'
         mon = monster.Jelly()
-        levelmanager.place_entity(0, mon, (4,7), rng, generator)
+        TestSuite.LevelManager.add_to_level(mon, (4,7), 0)
         self.loop('6')
-        mon.death(levelmanager, animator, messager, rng, generator)
-        self.assertEqual(len(messager.MsgQueue), 1)
+        mon.death()
+        self.assertEqual(len(TestSuite.Messenger.MsgQueue), 1)
         self.loop('6')
-        self.assertEqual(messagemenu.msg, seen)
-        self.assertEqual(len(messager.MsgQueue), 0)
+        self.assertEqual(TestSuite.MenuManager.MessageMenu.msg, seen)
+        self.assertEqual(len(TestSuite.Messenger.MsgQueue), 0)
 
     def test_outside_fov_message(self):
         '''Checks alternate message is published for outside FOV messages'''
-        player = TestSuite.environment.Game.LevelManager.Player
-        levelmanager = TestSuite.environment.Game.LevelManager
-        animator = TestSuite.environment.Game.Animator
-        messager = TestSuite.environment.Game.Messager
-        messagemenu = TestSuite.environment.Game.MenuManager.MessageMenu
-        rng = TestSuite.environment.Game.RNG
-        generator = TestSuite.environment.Game.Generator
+        player = TestSuite.LevelManager.Player
 
         unseen = 'You hear a burst!'
         mon = monster.Jelly()
-        levelmanager.place_entity(0, mon, (4,7), rng, generator)
-        levelmanager.place_entity(0, wall.Sandstone(), (1,3), rng, generator)
-        levelmanager.place_entity(0, wall.Sandstone(), (2,3), rng, generator)
-        levelmanager.place_entity(0, wall.Sandstone(), (3,3), rng, generator)
-        levelmanager.place_entity(0, wall.Sandstone(), (4,3), rng, generator)
-        levelmanager.place_entity(0, wall.Sandstone(), (4,2), rng, generator)
-        levelmanager.place_entity(0, wall.Sandstone(), (4,1), rng, generator)
+        TestSuite.LevelManager.add_to_level(mon, (4,7), 0)
+        TestSuite.LevelManager.add_to_level(wall.Sandstone(), (1,3), 0)
+        TestSuite.LevelManager.add_to_level(wall.Sandstone(), (2,3), 0)
+        TestSuite.LevelManager.add_to_level(wall.Sandstone(), (3,3), 0)
+        TestSuite.LevelManager.add_to_level(wall.Sandstone(), (4,3), 0)
+        TestSuite.LevelManager.add_to_level(wall.Sandstone(), (4,2), 0)
+        TestSuite.LevelManager.add_to_level(wall.Sandstone(), (4,1), 0)
         self.loop('6')
-        mon.death(levelmanager, animator, messager, rng, generator)
-        self.assertEqual(len(messager.MsgQueue), 1)
+        mon.death()
+        self.assertEqual(len(TestSuite.Messenger.MsgQueue), 1)
         self.loop('6')
-        self.assertEqual(messagemenu.msg, unseen)
-        self.assertEqual(len(messager.MsgQueue), 0)
+        self.assertEqual(TestSuite.MenuManager.MessageMenu.msg, unseen)
+        self.assertEqual(len(TestSuite.Messenger.MsgQueue), 0)
 
     def test_blind_message(self):
         '''Checks alternate is published while blind'''
         player = TestSuite.environment.Game.LevelManager.Player
-        levelmanager = TestSuite.environment.Game.LevelManager
-        animator = TestSuite.environment.Game.Animator
-        messager = TestSuite.environment.Game.Messager
-        messagemenu = TestSuite.environment.Game.MenuManager.MessageMenu
-        rng = TestSuite.environment.Game.RNG
-        generator = TestSuite.environment.Game.Generator
 
         unseen = 'You hear a burst!'
         mon = monster.Jelly()
-        levelmanager.place_entity(0, mon, (4,7), rng, generator)
-        player.apply_status(messager, entity.StatusEffect.BLIND, levelmanager)
+        TestSuite.LevelManager.add_to_level(mon, (4,7), 0)
+        player.apply_status(entity.StatusEffect.BLIND)
         self.loop('6')
-        mon.death(levelmanager, animator, messager, rng, generator)
-        self.assertEqual(len(messager.MsgQueue), 1)
+        mon.death()
+        self.assertEqual(len(TestSuite.Messenger.MsgQueue), 1)
         self.loop('6')
-        self.assertEqual(messagemenu.msg, unseen)
-        self.assertEqual(len(messager.MsgQueue), 0)
+        self.assertEqual(TestSuite.MenuManager.MessageMenu.msg, unseen)
+        self.assertEqual(len(TestSuite.Messenger.MsgQueue), 0)
 
     def test_animation_valid(self):
         '''Checks that animations are produced correctly'''
-        levelmanager = TestSuite.environment.Game.LevelManager
         player = TestSuite.environment.Game.LevelManager.Player
-        animator = TestSuite.environment.Game.Animator
-        display = TestSuite.environment.Game.Display
-        messager = TestSuite.environment.Game.Messager
-        rng = TestSuite.environment.Game.RNG
-        generator = TestSuite.environment.Game.Generator
 
         origin = [4,7]
         mon = monster.Jelly()
-        levelmanager.place_entity(0, mon, origin, rng, generator)
+        TestSuite.LevelManager.add_to_level(mon, origin, 0)
         self.loop('6')
-        mon.death(levelmanager, animator, messager, rng, generator)
-        lframes, lcolors, tdelays = display.get_animation_frames(animator,
-                                                levelmanager.currentz,
-                                                player.Brain.fovpoints)
-        pos = display.level_to_screen_pos(*origin)
+        mon.death()
+        lframes, lcolors, tdelays = TestSuite.Display.get_animation_frames(
+                TestSuite.Animator,
+                TestSuite.LevelManager.currentz,
+                player.Brain.fovpoints
+        )
+        pos = TestSuite.Display.level_to_screen_pos(*origin)
         frame = lframes[1]
         explosion = [
             row[pos[1]-1:pos[1]+2] for row in frame[pos[0]-1:pos[0]+2]
@@ -484,47 +442,38 @@ class TestSuite(unittest.TestCase):
 
     def test_animation_above_level(self):
         '''Checks that outside current level animations are rejected'''
-        levelmanager = TestSuite.environment.Game.LevelManager
         player = TestSuite.environment.Game.LevelManager.Player
-        animator = TestSuite.environment.Game.Animator
-        display = TestSuite.environment.Game.Display
-        messager = TestSuite.environment.Game.Messager
-        rng = TestSuite.environment.Game.RNG
-        generator = TestSuite.environment.Game.Generator
 
         origin = [4,7]
         mon = monster.Jelly()
-        levelmanager.place_entity(1, mon, origin, rng, generator)
+        TestSuite.LevelManager.add_to_level(mon, origin, 1)
         self.loop('6')
-        mon.death(levelmanager, animator, messager, rng, generator)
-        lframes, lcolors, tdelays = display.get_animation_frames(animator,
-                                                levelmanager.currentz,
-                                                player.Brain.fovpoints)
-        pos = display.level_to_screen_pos(*origin)
+        mon.death()
+        lframes, lcolors, tdelays = TestSuite.Display.get_animation_frames(
+                TestSuite.Animator,
+                TestSuite.LevelManager.currentz,
+                player.Brain.fovpoints
+        )
+        pos = TestSuite.Display.level_to_screen_pos(*origin)
         self.loop('4')
         self.assertEqual([], lframes)
 
     def test_animation_fov(self):
         '''Checks that animations only get displayed inside FOV'''
-        levelmanager = TestSuite.environment.Game.LevelManager
-        animator = TestSuite.environment.Game.Animator
-        display = TestSuite.environment.Game.Display
-        messager = TestSuite.environment.Game.Messager
         player = TestSuite.environment.Game.LevelManager.Player
-        rng = TestSuite.environment.Game.RNG
-        player.Brain.sightrange = 3
-        rng = TestSuite.environment.Game.RNG
-        generator = TestSuite.environment.Game.Generator
 
+        player.Brain.sightrange = 3
         origin = [3,4]
         mon = monster.Jelly()
-        levelmanager.place_entity(0, mon, origin, rng, generator)
+        TestSuite.LevelManager.add_to_level(mon, origin, 0)
         self.loop('4')
-        mon.death(levelmanager, animator, messager, rng, generator)
-        lframes, lcolors, tdelays = display.get_animation_frames(animator,
-                                                levelmanager.currentz,
-                                                player.Brain.fovpoints)
-        pos = display.level_to_screen_pos(*origin)
+        mon.death()
+        lframes, lcolors, tdelays = TestSuite.Display.get_animation_frames(
+                TestSuite.Animator,
+                TestSuite.LevelManager.currentz,
+                player.Brain.fovpoints
+        )
+        pos = TestSuite.Display.level_to_screen_pos(*origin)
         frame = lframes[1]
         explosion = [
             row[pos[1]-1:pos[1]+2] for row in frame[pos[0]-1:pos[0]+2]
@@ -544,7 +493,7 @@ if __name__ == '__main__':
                         help='Turns the display on\n'\
                                 'Display is off by default')
     args,unknown = parser.parse_known_args()
-    TestSuite.display = args.display
+    TestSuite.displayon = args.display
     # reset args to not interfere with unittest args
     sys.argv = [sys.argv[0]] + unknown
     unittest.main()

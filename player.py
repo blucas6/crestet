@@ -42,15 +42,17 @@ class Player(e.Entity):
         self.Combat = component.Combat()
         self.Body = component.Body(item.Corpse(), self.fg, self.name)
 
-    def init(self):
-        '''Initialize player data'''
-        self.Inventory.equip(ability.Fist())
+    def on_init(self, levelmanager, generator, rng, animator, messenger, menumanager, statemachine):
+        args = [levelmanager, generator, rng, animator, messenger, menumanager, statemachine]
+        super().on_init(*args)
+        fist = ability.Fist()
+        fist.on_init(*args)
+        self.Inventory.equip(fist)
 
     def update_mental_map(self, curr_level):
         '''Update the mental map of the player'''
         self.Brain.update_mental_map(curr_level, self.row, self.col, self.status)
 
-    def take_turn(self, levelmanager, animator, messager, menumanager,
-          statemachine, rng, generator):
+    def take_turn(self):
         pass
 

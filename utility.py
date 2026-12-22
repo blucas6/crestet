@@ -139,3 +139,35 @@ def dist(pta, ptb):
         (pta[0]-ptb[0])*(pta[0]-ptb[0]) + (pta[1]-ptb[1])*(pta[1]-ptb[1])
     )
 
+def points_aligned(pta, ptb):
+    drow = pta[0] - ptb[0]
+    dcol = pta[1] - ptb[1]
+    if drow == 0 or dcol == 0 or abs(drow) == abs(dcol):
+        return True
+    return False
+
+def get_line_between_pts(pta, ptb, entitylayer):
+    line = []
+    dr = pta[0] - ptb[0]
+    dc = pta[1] - ptb[1]
+    
+    if dr > 0:
+        dr = 1
+    elif dr < 0:
+        dr = -1
+    else:
+        dr = 0
+    if dc > 0:
+        dc = 1
+    elif dc < 0:
+        dc = -1
+    else:
+        dc = 0
+
+    posr = ptb[0]
+    posc = ptb[1]
+    while inbounds(entitylayer, posr+dr, posc+dc):
+        posr += dr
+        posc += dc
+        line.append((posr, posc))
+    return line
