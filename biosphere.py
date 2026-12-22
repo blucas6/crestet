@@ -46,12 +46,13 @@ class Plant(entity.Entity):
         self.sprout_glyph = '.'
         '''Sprout glyph'''
 
-    def on_init(self, rng, levelmanager, generator):
+    def on_init(self, levelmanager, generator, rng):
+        super().on_init(levelmanager, generator, rng)
         '''When a plant is placed on the level'''
-        self.nutrients = rng.randint(0, self.fruit)
-        self.growth_glyph = self.growth_glyphs[rng.randint(0,len(self.growth_glyphs))-1]
-        self.sprout_glyph = self.sprout_glyphs[rng.randint(0,len(self.sprout_glyphs))-1]
-        self.advance(rng)
+        self.nutrients = self.RNG.randint(0, self.fruit)
+        self.growth_glyph = self.growth_glyphs[self.RNG.randint(0,len(self.growth_glyphs))-1]
+        self.sprout_glyph = self.sprout_glyphs[self.RNG.randint(0,len(self.sprout_glyphs))-1]
+        self.advance()
 
     def on_top(self, *_):
         '''When a plant is stepped on'''
@@ -60,9 +61,9 @@ class Plant(entity.Entity):
             self.nutrients = self.sprout
             self.change_to(PlantStage.SPROUT)
 
-    def update_state(self, levelmanager, rng):
+    def update_state(self):
         '''Update hook'''
-        self.advance(rng)
+        self.advance()
 
     def change_to(self, plantstage):
         '''Change to a different stage'''
@@ -101,7 +102,7 @@ class Plant(entity.Entity):
         if self.nutrients > self.sprout:
             return PlantStage.SPROUT
 
-    def advance(self, rng, amount=1):
+    def advance(self, amount=1):
         '''Add nutrients and check to change stage'''
         self.nutrients += amount
 
@@ -109,7 +110,8 @@ class Plant(entity.Entity):
         if self.PlantStage != stage:
             if stage != PlantStage.FRUIT:
                 self.change_to(stage)
-            elif rng.randint(1,50) == 1:
+            elif self.RNG.randint(1,50) == 1:
                 self.change_to(stage)
             else:
                 self.nutrients -= amount
+

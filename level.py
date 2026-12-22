@@ -14,7 +14,7 @@ Logger = logging.getLogger(__name__)
 class LevelDifficulty:
     '''Keep track of level difficulty'''
     def __init__(self, z) -> None:
-        self.max = int(1 + z + z/2)
+        self.max = int(1 + (z+1) + (z+1)/2)
         '''Level max difficulty'''
         self.current = 0
         '''Level current difficulty'''
@@ -143,35 +143,51 @@ class LevelManager:
         '''Connection to message queue from game'''
         self.Generator = None
         self.Display = None
+        self.Animator = None
+        self.MenuManager = None
+        self.StateMachine = None
+        self.RNG = None
     
-    def init(self, levelrows, levelcols, messenger, generator, display):
+    def init(self,
+             levelrows, levelcols,
+             messenger,
+             generator,
+             display,
+             animator,
+             menumanager,
+             statemachine,
+             rng):
         self.levelrows = levelrows
         self.levelcols = levelcols
         self.Messenger = messenger
         self.Generator = generator
         self.Display = display
+        self.Animator = animator
+        self.MenuManager = menumanager
+        self.StateMachine = statemachine
+        self.RNG = rng
         self.Levels = []
         self.Player = player.Player()
-        self.Player.init()
+        self.Player.on_init(self, self.Generator, self.RNG)
 
-    def place_player(self, playerpos, playerz, rng):
+    def place_player(self, playerpos, playerz):
         '''
         Place the player on the level
 
         Setting the currentz tells the displayer what level to view
         '''
-        self.place_entity(playerz, self.Player, playerpos, rng)
+        self.add_to_level(self.Player, playerpos, playerz)
         self.currentz = playerz
 
-    def add_to_level(self, entity, pos, z, rng, overwrite=False):
+    def add_to_level(self, entity, pos, z, overwrite=False):
         '''Adds an entity to the level and calls the init hook'''
-        success = self.place_entity(z, entity, pos, rng, overwrite)
-        entity.on_init(rng, self, self.Generator)
+        entity.on_init(self, self.Generator, self.RNG)
+        success = self.place_entity(z, entity, pos, overwrite)
         if success:
-            self.Levels[z].add_entity_record(entity, self, rng)
+            self.Levels[z].add_entity_record(entity, self, self.RNG)
         return success
 
-    def place_entity(self, z, entity, pos, rng, overwrite=False):
+    def place_entity(self, z, entity, pos, overwrite=False):
         '''Place an entity into the level'''
 
         if not entity:
@@ -191,7 +207,7 @@ class LevelManager:
         c = pos[1]
 
         # if overwriting, reset the index 
-        if overwrite:
+        if overwrite == True:
             level.EntityLayer[r][c] = [entity]
             entity.set_pos(r, c, level.z, 0)
         # if adding, append to the end
@@ -211,11 +227,11 @@ class LevelManager:
             idx = len(level.EntityLayer[r][c])-1
             entity.set_pos(r, c, level.z, idx)
             # trigger the on placed hook because entity was placed
-            entity.on_placed(self, self.Messenger)
+            entity.on_placed(self.Messenger)
             # trigger the on top hook because entity was placed on top of other entities
             for ent in level.EntityLayer[r][c]:
                 if ent.id != entity.id:
-                    ent.on_top(entity, self, rng)
+                    ent.on_top(entity)
         Logger.debug(f'Entity {entity} placed at {level.EntityLayer[r][c]}')
         return True
 
@@ -256,7 +272,7 @@ class LevelManager:
             return self.Levels[self.currentz]
         return None
 
-    def update_level(self, level, energy, animator, menumanager, statemachine, currentturn, rng):
+    def update_level(self, level, energy, currentturn):
         '''Updates all entities on a single level with a given amount of energy'''
         if not level:
             return
@@ -273,22 +289,17 @@ class LevelManager:
                     entity.energy += energy
 
         # update loop
-        self.level_update_loop(level,
-                               animator,
-                               menumanager,
-                               statemachine,
-                               currentturn,
-                               rng)
+        self.level_update_loop(level, currentturn)
 
         # level upkeep
         level.upkeep(self,
                      self.Messenger,
                      self.Player.pos(),
                      self.Player.Brain.fovpoints,
-                     rng,
-                     animator)
+                     self.RNG,
+                     self.Animator)
 
-    def level_update_loop(self, level, animator, menumanager, statemachine, currentturn, rng):
+    def level_update_loop(self, level, currentturn):
         '''Run the update loop'''
         done_turn = False
         while not done_turn:
@@ -308,12 +319,8 @@ class LevelManager:
                             Logger.error(f'ERROR: {entitylist}')
                             Logger.error(f'ERROR: idx:{index}')
                             raise
-                        done = self.update_entity(animator,
-                                                  menumanager,
-                                                  statemachine,
-                                                  entity,
-                                                  currentturn,
-                                                  rng)
+                        done = self.update_entity(entity,
+                                                  currentturn)
                         # some entities need more turns
                         if not done: done_turn = False
                         # entity list changed, restart the index
@@ -322,21 +329,32 @@ class LevelManager:
                         else:
                             index += 1
 
-    def update_player(self, animator, menumanager, statemachine, event, rng):
+    def update_player(self, event):
         '''Updates the player and returns the energy used'''
         Logger.info(f'-------- TURN UPDATE ({self.Player.turn + 1}) ---------')
         self.Player.energy = 100
-        self.Player.update_status(self, self.Messenger, animator, rng, self.Generator)
-        self.Player.update_state(self, rng)
+        self.Player.update_status(self.Messenger,
+                                  self.Animator,
+                                  self.RNG,
+                                  self.Generator)
+        self.Player.update_state()
         Logger.info(f'Player status: {self.Player.status}')
-        self.Player.do_action(self, animator, self.Messenger, menumanager, statemachine, event, rng, self.Generator)
+        self.Player.do_action(self.Animator,
+                              self.Messenger,
+                              self.MenuManager,
+                              self.StateMachine,
+                              event,
+                              self.RNG,
+                              self.Generator)
         self.Player.turn += 1
 
         # update the level the player is on
         self.currentz = self.Player.z
 
         # play animations from the turn
-        self.Display.play_animations(animator, self.currentz, self.Player.Brain.fovpoints)
+        self.Display.play_animations(self.Animator,
+                                     self.currentz,
+                                     self.Player.Brain.fovpoints)
 
         # calculate how much energy the player used
         energy = 100 - self.Player.energy
@@ -345,7 +363,7 @@ class LevelManager:
             energy = self.Player.speed
         return energy
 
-    def update_all(self, animator, menumanager, statemachine, energy, currentturn, rng):
+    def update_all(self, energy, currentturn):
         '''Go through all entities and update them'''
 
         timing.Timing.start('Game Loop')
@@ -355,24 +373,30 @@ class LevelManager:
         for level in self.Levels:
             self.update_level(level,
                               energy,
-                              animator,
-                              menumanager,
-                              statemachine,
-                              currentturn,
-                              rng)
+                              currentturn)
 
         timing.Timing.end()
 
-    def update_entity(self, animator, menumanager, statemachine, entity, currentturn, rng):
+    def update_entity(self, entity, currentturn):
         '''Update a single entity'''
         if entity.turn > currentturn:
             return True
         energystart = entity.energy
-        entity.update_state(self, rng)
-        entity.update_status(self, self.Messenger, animator, rng, self.Generator)
-        entity.take_turn(self, animator, self.Messenger, menumanager, statemachine, rng, self.Generator) 
+        entity.update_state()
+        entity.update_status(self.Messenger,
+                             self.Animator,
+                             self.RNG,
+                             self.Generator)
+        entity.take_turn(self.Animator,
+                         self.Messenger,
+                         self.MenuManager,
+                         self.StateMachine,
+                         self.RNG,
+                         self.Generator) 
         # play animations from the turn
-        self.Display.play_animations(animator, self.currentz, self.Player.Brain.fovpoints)
+        self.Display.play_animations(self.Animator,
+                                     self.currentz,
+                                     self.Player.Brain.fovpoints)
 
         # increment turn only when done with all actions
         energyend = entity.energy
@@ -390,7 +414,7 @@ class LevelManager:
             return True
         return False
 
-    def move_entity(self, entity, pos, rng):
+    def move_entity(self, entity, pos):
         '''Moves an entity from one place to a new position if valid'''
 
         level = self.Levels[entity.z]
@@ -403,11 +427,11 @@ class LevelManager:
         entity = self.remove_entity(entity)
 
         # add entity to new position
-        self.place_entity(level.z, entity, pos, rng)
+        self.place_entity(level.z, entity, pos)
 
         return True
     
-    def move_entity_z(self, entity, newz, newpos, rng):
+    def move_entity_z(self, entity, newz, newpos):
         '''Moves an entity to a new z level'''
 
         if newz >= len(self.Levels) or newz < 0:
@@ -428,9 +452,9 @@ class LevelManager:
         if entity.typeid == typeid.TID.PLAYER:
             self.currentz = newlevel.z 
 
-        self.place_entity(newlevel.z, entity, newpos, rng)
+        self.place_entity(newlevel.z, entity, newpos)
 
-        newlevel.add_entity_record(entity, self, rng)
+        newlevel.add_entity_record(entity, self, self.RNG)
 
         entity.on_zchange(newlevel)
 

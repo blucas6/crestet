@@ -60,10 +60,6 @@ class Barrel(entity.Entity):
                          size=entity.Size.LARGE,
                          fg=color.COLOR.YELLOW)
         self.Breakable = component.Breakable(max_dmg=1, smashed_item=item.Wood())
-    
-    def death(self, levelmanager, animator, messager, rng):
-        '''Break the barrel'''
-        super().death(levelmanager, animator, messager, rng)
 
 class Floor(entity.Entity):
     '''Floor entity'''
@@ -116,20 +112,22 @@ class Light(entity.Entity):
         self.light = True
         '''Controls whether the light is on'''
 
-    def on_init(self, rng, levelmanager, generator):
-        self.update_state(levelmanager, rng)
+    def on_init(self, levelmanager, generator, rng):
+        super().on_init(levelmanager, generator, rng)
+        self.update_state()
 
-    def update_state(self, levelmanager, rng):
+    def update_state(self):
         '''Update the map based on the light state'''
-        if self.light and levelmanager.Levels:
+        if self.light and self.LevelManager.Levels:
             points = utility.get_one_layer_pts((self.row,self.col),
-                                               levelmanager.levelrows, levelmanager.levelcols)
+                                               self.LevelManager.levelrows,
+                                               self.LevelManager.levelcols)
             for pt in points:
-                levelmanager.Levels[self.z].LightLayer[pt[0]][pt[1]] = 1
+                self.LevelManager.Levels[self.z].LightLayer[pt[0]][pt[1]] = 1
     
-    def on_top(self, entity, levelmanager, rng):
+    def on_top(self, entity):
         '''Trigger the light on or off'''
         self.light = not self.light
-        self.update_state(levelmanager, None)
+        self.update_state()
 
     

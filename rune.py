@@ -22,11 +22,17 @@ class SnowRune(entity.Entity):
                                                apply_damage=1)
         self.ApplyInfo = component.ApplyInfo.DIRECTION
 
-    def on_apply(self, cmd, parent, levelmanager, messager, animator,
-                 row, col, z, rng, generator):
-        messager.add_notif(levelmanager.currentz, 'Ice freezes the air!', parent.pos())
+    def on_apply(self,
+                 cmd,
+                 parent,
+                 messager,
+                 animator,
+                 row, col, z,
+                 generator):
+        messager.add_notif(self.LevelManager.currentz,
+                           'Ice freezes the air!', parent.pos())
 
-        entitylayer = levelmanager.Levels[z].EntityLayer
+        entitylayer = self.LevelManager.Levels[z].EntityLayer
         objr,objc = utility.find_last_position(cmd[0], row, col, entitylayer)
 
         grid,pts = utility.get_path_pts(entitylayer, row, col, objr, objc)
@@ -46,15 +52,20 @@ class SnowRune(entity.Entity):
                                    frames=frames,
                                    delays=delays,
                                    fg=color.COLOR.BLUE)
-        animator.queueUp(levelmanager, anim)
+        animator.queueUp(self.LevelManager, anim)
 
         # deal damage
         for victim in entitylayer[objr][objc]:
             if hasattr(parent, 'Combat'):
-                parent.Combat.deal_damage(parent, levelmanager, animator, messager,
-                              victim, self.ItemTraits.apply_damage,
-                              component.DamageType.SNOW, rng, generator)
-            victim.apply_status(messager, entity.StatusEffect.FROZEN, levelmanager)
+                parent.Combat.deal_damage(parent,
+                                          self.LevelManager,
+                                          animator,
+                                          messager,
+                                          victim,
+                                          self.ItemTraits.apply_damage,
+                                          component.DamageType.SNOW,
+                                          self.RNG)
+            victim.apply_status(messager, entity.StatusEffect.FROZEN)
         return True
 
 class EmberRune(entity.Entity):
@@ -69,11 +80,16 @@ class EmberRune(entity.Entity):
                                                apply_damage=2)
         self.ApplyInfo = component.ApplyInfo.DIRECTION
 
-    def on_apply(self, cmd, parent, levelmanager, messager, animator,
-                 row, col, z, rng, generator):
-        messager.add_notif(levelmanager.currentz, 'Flames shoot out!', parent.pos())
+    def on_apply(self,
+                 cmd,
+                 parent,
+                 messager,
+                 animator,
+                 row, col, z,
+                 generator):
+        messager.add_notif(self.LevelManager.currentz, 'Flames shoot out!', parent.pos())
 
-        entitylayer = levelmanager.Levels[z].EntityLayer
+        entitylayer = self.LevelManager.Levels[z].EntityLayer
         objr,objc = utility.find_last_position(cmd[0], row, col, entitylayer)
 
         grid,pts = utility.get_path_pts(entitylayer, row, col, objr, objc)
@@ -93,14 +109,19 @@ class EmberRune(entity.Entity):
                                    frames=frames,
                                    delays=delays,
                                    fg=color.COLOR.RED)
-        animator.queueUp(levelmanager, anim)
+        animator.queueUp(self.LevelManager, anim)
 
         # deal damage
         for victim in entitylayer[objr][objc]:
             if hasattr(parent, 'Combat'):
-                parent.Combat.deal_damage(parent, levelmanager, animator, messager,
-                            victim, self.ItemTraits.apply_damage,
-                            component.DamageType.FIRE, rng, generator)
+                parent.Combat.deal_damage(parent,
+                                          self.LevelManager,
+                                          animator,
+                                          messager,
+                                          victim,
+                                          self.ItemTraits.apply_damage,
+                                          component.DamageType.FIRE,
+                                          self.RNG)
         return True
 
 

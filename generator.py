@@ -205,6 +205,7 @@ class Generator:
                                       level_layout.min_barrels,
                                       level_layout.all_rooms, rng)
             if level_layout.mons:
+                Logger.info(f'Generating mons z:{z}')
                 self.generate_mons(levelmanager,
                                    currlevel, 0,
                                    currlevel.LevelDifficulty.max, rng)
@@ -226,7 +227,6 @@ class Generator:
                 levelmanager.add_to_level(tower.Floor(),
                                           config.PLAYERPOS,
                                           currlevel.z,
-                                          rng,
                                           overwrite=True)
         Logger.info(f'----- FINISHED LEVEL GENERATION -----')
 
@@ -237,7 +237,6 @@ class Generator:
                 levelmanager.add_to_level(tower.Floor(),
                                           [r,c],
                                           currlevel.z,
-                                          rng,
                                           overwrite=True)
 
     def generate_outer_walls(self, levelmanager: level.LevelManager, currlevel: level.Level, rng):
@@ -249,7 +248,6 @@ class Generator:
                     levelmanager.add_to_level(wall_piece,
                                               [r,c],
                                               currlevel.z,
-                                              rng,
                                               overwrite=True)
 
     def generate_upstair(self, levelmanager: level.LevelManager, currlevel: level.Level, all_rooms, rng):
@@ -262,7 +260,6 @@ class Generator:
         levelmanager.add_to_level(tower.StairUp(),
                                   [r,c],
                                   currlevel.z,
-                                  rng,
                                   overwrite=True)
         Logger.info(f'Placed UPSTAIR z:{currlevel.z}: {(r,c)}')
         return (r,c)
@@ -276,7 +273,6 @@ class Generator:
         levelmanager.add_to_level(tower.StairDown(),
                                   levellayout.downstair_pos,
                                   currlevel.z,
-                                  rng,
                                   overwrite=True)
         return levellayout.downstair_pos
 
@@ -299,7 +295,6 @@ class Generator:
                     levelmanager.add_to_level(tower.Floor(),
                                               pt,
                                               currlevel.z,
-                                              rng,
                                               overwrite=True)
 
     def generate_walls(self, levelmanager:level.LevelManager, currlevel:level.Level, minwalls, all_rooms, rng):
@@ -335,10 +330,7 @@ class Generator:
                     if not levelmanager.is_entity_pos_valid(currlevel, wall_piece, place_at):
                         continue
 
-                    if levelmanager.add_to_level(wall_piece,
-                                                 place_at,
-                                                 currlevel.z,
-                                                 rng):
+                    if levelmanager.add_to_level(wall_piece, place_at, currlevel.z):
                         wallsplaced += 1
                         if wallsplaced >= minwalls:
                             return
@@ -370,8 +362,7 @@ class Generator:
                         continue
                     if levelmanager.add_to_level(barrel,
                                                  place_at,
-                                                 currlevel.z,
-                                                 rng):
+                                                 currlevel.z):
                         barrels_placed += 1
             if barrels_placed >= min_barrels:
                 return
@@ -389,20 +380,11 @@ class Generator:
             valid = all([False if type(ent) == tower.Light else True for ent in currlevel.EntityLayer[r][c]])
             if myentity.layer < entity.Layer.WALL_LAYER and valid:
                 light = tower.Light()
-                levelmanager.add_to_level(light,
-                                          (r,c),
-                                          currlevel.z,
-                                          rng)
+                levelmanager.add_to_level(light, (r,c), currlevel.z)
 
     def generate_mons(self, levelmanager: level.LevelManager, currlevel: level.Level, starting_difficulty, level_difficulty, rng):
         '''Add monsters to the level'''
 
-        '''
-        for _ in range(1):
-            r = rng.randint(1,self.levelrows-1)
-            c = rng.randint(1,self.levelcols-1)
-            levelmanager.place_entity(currlevel.z, monster.Human(), (r,c))
-        '''
         all_mons = [m for m in self.monster_classes if m.difficulty <= level_difficulty]
         attempt = 0
         while starting_difficulty < level_difficulty and attempt < config.MAX_RETRIES:
@@ -413,10 +395,7 @@ class Generator:
             new_mon = all_mons[n]()
             if not levelmanager.is_entity_pos_valid(currlevel, new_mon, (r,c)):
                 continue
-            if levelmanager.add_to_level(new_mon,
-                                         (r,c),
-                                         currlevel.z,
-                                         rng):
+            if levelmanager.add_to_level(new_mon, (r,c), currlevel.z):
                 starting_difficulty += new_mon.difficulty
                 Logger.info(f'Adding new mon to level: {new_mon}')
                 self.generate_pack_mons(levelmanager, currlevel, all_mons[n], (r,c), rng)
@@ -453,10 +432,7 @@ class Generator:
                 Logger.info(f'Pack mons trying point: ({r},{c})')
                 if not levelmanager.is_entity_pos_valid(currlevel, new_mon, (r,c)):
                     continue
-                if levelmanager.add_to_level(new_mon,
-                                             (r,c),
-                                             currlevel.z,
-                                             rng):
+                if levelmanager.add_to_level(new_mon, (r,c), currlevel.z):
                     Logger.info(f'Adding pack mon to level: {new_mon}')
                     break
             if attempt >= config.MAX_RETRIES:
@@ -471,7 +447,7 @@ class Generator:
                attempt < config.MAX_RETRIES and
                generated_amount < fixed_amount):
             attempt += 1
-            Logger.info(f'Attempt mons gen: {attempt} difficulty: {starting_difficulty} ({level_difficulty})')
+            Logger.info(f'Attempt fixed mons gen: {attempt} difficulty: {starting_difficulty} ({level_difficulty})')
             pt = utility.get_random_pt(rng, self.all_pts, invalidpts=fovpoints)
             r = pt[0]
             c = pt[1]
@@ -479,10 +455,7 @@ class Generator:
             new_mon = all_mons[n]()
             if not levelmanager.is_entity_pos_valid(currlevel, new_mon, (r,c)):
                 continue
-            if levelmanager.add_to_level(new_mon,
-                                         (r,c),
-                                         currlevel.z,
-                                         rng):
+            if levelmanager.add_to_level(new_mon, (r,c), currlevel.z):
                 starting_difficulty += new_mon.difficulty
                 generated_amount += 1
                 Logger.info(f'Adding new mon to level: {new_mon}')
@@ -500,10 +473,7 @@ class Generator:
             new_item = self.spawn_items[n]()
             if not levelmanager.is_entity_pos_valid(currlevel, new_item, (r,c)):
                 continue
-            if levelmanager.add_to_level(new_item,
-                                         (r,c),
-                                         currlevel.z,
-                                         rng):
+            if levelmanager.add_to_level(new_item, (r,c), currlevel.z):
                 item_amount -= 1
 
     def generate_runes(self, levelmanager: level.LevelManager, currlevel: level.Level, rune_amount, rng):
@@ -514,10 +484,7 @@ class Generator:
             new_rune = self.rune_classes[n]()
             if not levelmanager.is_entity_pos_valid(currlevel, new_rune, (r,c)):
                 continue
-            if levelmanager.add_to_level(new_rune,
-                                         (r,c),
-                                         currlevel.z,
-                                         rng):
+            if levelmanager.add_to_level(new_rune, (r,c), currlevel.z):
                 rune_amount -= 1
 
     def generate_key(self, levelmanager, currlevel, rng, animator, key_amount=1):
@@ -532,10 +499,7 @@ class Generator:
             key = room.Key()
             if not levelmanager.is_entity_pos_valid(currlevel, key, (r,c)):
                 continue
-            if levelmanager.add_to_level(key,
-                                         (r,c),
-                                         currlevel.z,
-                                         rng):
+            if levelmanager.add_to_level(key, (r,c), currlevel.z):
                 key_amount -= 1
                 frames = []
                 delays = []
@@ -587,10 +551,7 @@ class Generator:
                         plant = biosphere.Plant()
                         if not levelmanager.is_entity_pos_valid(currlevel, plant, pos2):
                             continue
-                        if levelmanager.add_to_level(plant,
-                                                     pos2,
-                                                     currlevel.z,
-                                                     rng):
+                        if levelmanager.add_to_level(plant, pos2, currlevel.z):
                             plants += 1
                         if plants >= plant_amount:
                             return

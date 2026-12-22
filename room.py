@@ -32,19 +32,20 @@ class Chest(entity.Entity):
         self.bag = []
         '''Bag is a list of items the chest contains'''
 
-    def update_state(self, levelmanager, rng):
+    def update_state(self):
         '''Update the chest color'''
         if self.bag:
             self.fg = color.COLOR.YELLOW
         else:
             self.fg = color.COLOR.GREY
 
-    def on_init(self, rng, levelmanager, generator):
+    def on_init(self, levelmanager, generator, rng):
         '''Fill chest with items'''
+        super().on_init(levelmanager, generator, rng)
         self.bag = generator.get_chest_items(rng, self.z+1)
-        self.update_state(levelmanager, rng)
+        self.update_state()
 
-    def on_top(self, entity, levelmanager, rng):
+    def on_top(self, entity):
         '''Spill items if the entity carries a key'''
         if not hasattr(entity, 'Inventory'):
             return
@@ -53,7 +54,7 @@ class Chest(entity.Entity):
             if entity.Inventory.has_key():
                 key = entity.Inventory.get_key()
                 currlevel = levelmanager.Levels[self.z]
-                for pt in utility.generate_surrounding_pts(rng):
+                for pt in utility.generate_surrounding_pts(self.RNG):
                     if not self.bag:
                         Logger.info(f'chest empty')
                         break
@@ -64,10 +65,10 @@ class Chest(entity.Entity):
                         continue
                     maxlayer = utility.get_max_layer(currlevel.EntityLayer[r][c])
                     if maxlayer < entity.layer.STAIR_LAYER:
-                        if levelmanager.add_to_level(chest_item, (r,c), currlevel.z, rng):
+                        if levelmanager.add_to_level(chest_item, (r,c), currlevel.z):
                             Logger.info(f'chest placed {chest_item}')
                             self.bag.pop()
-            self.update_state(levelmanager, rng)
+            self.update_state()
 
 class Bed(entity.Entity):
     def __init__(self):
@@ -131,7 +132,7 @@ class Room:
                     pos = [self.origin[0] + rw, self.origin[1] + cl]
                     if not levelmanager.is_entity_pos_valid(currlevel, wall.Limestone(), pos):
                         continue
-                    if levelmanager.add_to_level(wall.Limestone(), pos, currlevel.z, rng):
+                    if levelmanager.add_to_level(wall.Limestone(), pos, currlevel.z):
                         if cl > 0 and cl < self.col_size:
                             outer_walls.append(pos)
             else:
@@ -140,28 +141,28 @@ class Room:
                     if cl == 0 or cl == self.col_size:
                         if not levelmanager.is_entity_pos_valid(currlevel, wall.Limestone(), pos):
                             continue
-                        if levelmanager.add_to_level(wall.Limestone(), pos, currlevel.z, rng):
+                        if levelmanager.add_to_level(wall.Limestone(), pos, currlevel.z):
                             outer_walls.append(pos)
                     else:
-                        levelmanager.add_to_level(tower.StoneFloor(), pos, currlevel.z, rng, overwrite=True)
+                        levelmanager.add_to_level(tower.StoneFloor(), pos, currlevel.z, overwrite=True)
 
         self.door_pos = outer_walls[rng.randint(0, len(outer_walls)-1)]
-        levelmanager.add_to_level(tower.StoneFloor(), self.door_pos, currlevel.z, rng, overwrite=True)
-        levelmanager.add_to_level(tower.Door(), self.door_pos, currlevel.z, rng)
+        levelmanager.add_to_level(tower.StoneFloor(), self.door_pos, currlevel.z, overwrite=True)
+        levelmanager.add_to_level(tower.Door(), self.door_pos, currlevel.z)
 
         idx = rng.randint(0, len(self.furniture_pts)-1)
         bed_pos = self.furniture_pts[idx]
-        levelmanager.add_to_level(Bed(), bed_pos, currlevel.z, rng)
+        levelmanager.add_to_level(Bed(), bed_pos, currlevel.z)
         self.furniture_pts.pop(idx)
 
         idx = rng.randint(0, len(self.furniture_pts)-1)
         dresser_pos = self.furniture_pts[idx]
-        levelmanager.add_to_level(Dresser(), dresser_pos, currlevel.z, rng)
+        levelmanager.add_to_level(Dresser(), dresser_pos, currlevel.z)
         self.furniture_pts.pop(idx)
 
         idx = rng.randint(0, len(self.furniture_pts)-1)
         chest_pos = self.furniture_pts[idx]
-        levelmanager.add_to_level(Chest(), chest_pos, currlevel.z, rng)
+        levelmanager.add_to_level(Chest(), chest_pos, currlevel.z)
         self.furniture_pts.pop(idx)
 
 

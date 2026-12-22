@@ -110,7 +110,11 @@ class Game:
                                    config.LEVELCOLS,
                                    self.Messenger,
                                    self.Generator,
-                                   self.Display)
+                                   self.Display,
+                                   self.Animator,
+                                   self.MenuManager,
+                                   self.StateMachine,
+                                   self.RNG)
             # load generator with object classes
             self.Generator.load_classes()
             # load generator and run the generation
@@ -137,7 +141,7 @@ class Game:
             self.update_menus()
 
             # add player to the map
-            self.LevelManager.place_player(config.PLAYERPOS, config.PLAYERZ, self.RNG)
+            self.LevelManager.place_player(config.PLAYERPOS, config.PLAYERZ)
             # update player FOV
             self.LevelManager.Player.update_mental_map(
                     self.LevelManager.get_curr_level()
@@ -177,11 +181,7 @@ class Game:
             self.previousevent = event
 
             # update the player before the rest of the game
-            energy = self.LevelManager.update_player(self.Animator,
-                                                     self.MenuManager,
-                                                     self.StateMachine,
-                                                     event,
-                                                     self.RNG)
+            energy = self.LevelManager.update_player(event)
 
             # render player move
             self.display_out()
@@ -242,13 +242,7 @@ class Game:
             self.StateMachine.callback(self.StateMachine, self.MenuManager, event)
         else:
             # update all entities
-            self.LevelManager.update_all(
-                                         self.Animator,
-                                         self.MenuManager,
-                                         self.StateMachine,
-                                         energy,
-                                         self.turn,
-                                         self.RNG)
+            self.LevelManager.update_all(energy, self.turn)
 
             # end the player charge, get back into playing mode
             if (self.StateMachine.GameState == state.GameState.RUNNING and
