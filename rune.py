@@ -56,12 +56,10 @@ class SnowRune(entity.Entity):
             if hasattr(parent, 'Combat'):
                 parent.Combat.deal_damage(parent,
                                           self.LevelManager,
-                                          self.Animator,
                                           self.Messenger,
                                           victim,
                                           self.ItemTraits.apply_damage,
-                                          component.DamageType.SNOW,
-                                          self.RNG)
+                                          component.DamageType.SNOW)
             victim.apply_status(entity.StatusEffect.FROZEN)
         return True
 
@@ -110,12 +108,10 @@ class EmberRune(entity.Entity):
             if hasattr(parent, 'Combat'):
                 parent.Combat.deal_damage(parent,
                                           self.LevelManager,
-                                          self.Animator,
                                           self.Messenger,
                                           victim,
                                           self.ItemTraits.apply_damage,
-                                          component.DamageType.FIRE,
-                                          self.RNG)
+                                          component.DamageType.FIRE)
         return True
 
 

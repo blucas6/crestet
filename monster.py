@@ -299,10 +299,8 @@ class Jelly(e.Entity):
             for victim in self.LevelManager.Levels[self.z].EntityLayer[ptrow][ptcol]:
                 self.Combat.deal_damage(self,
                                         self.LevelManager,
-                                        self.Animator,
                                         self.Messenger,
                                         victim,
                                         self.splashdamage,
-                                        component.DamageType.BLAST,
-                                        self.RNG)
+                                        component.DamageType.BLAST)
 

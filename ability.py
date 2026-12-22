@@ -18,10 +18,7 @@ class Lick(entity.Entity):
                                                melee_you_action='lick',
                                                melee_it_action='licks')
 
-    def on_apply(self,
-                 cmd,
-                 parent,
-                 row, col, z):
+    def on_apply(self, cmd, parent, row, col, z):
         entitylayer = levelmanager.Levels[z].EntityLayer
         for ent in entitylayer[row][col]:
             ent.apply_status(entity.StatusEffect.POISON)
@@ -78,10 +75,7 @@ class Peck(entity.Entity):
                                                melee_you_action='peck',
                                                melee_it_action='pecks')
 
-    def on_apply(self,
-                 cmd,
-                 parent,
-                 row, col, z):
+    def on_apply(self, cmd, parent, row, col, z):
         '''Abilities get applied on damage'''
         entitylayer = levelmanager.Levels[z].EntityLayer
         for ent in entitylayer[row][col]:

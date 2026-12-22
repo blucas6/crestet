@@ -45,7 +45,14 @@ class Combat:
                 return 1
         return damage
 
-    def throw(self, levelmanager, parent, animator, projectile, direction_key, rng, start_row, start_col, z, generator):
+    def throw(self,
+              levelmanager,
+              parent,
+              animator,
+              projectile,
+              direction_key,
+              rng,
+              start_row, start_col, z):
         '''
         Send an object flying through the air, if the accuracy check succeeds, stop the
         object at a target otherwise keep going until something blocks the trajectory
@@ -103,13 +110,25 @@ class Combat:
         animator.queueUp(levelmanager, anim)
         return success, objr,objc
 
-    def attack_range(self, parent, levelmanager, animator, messenger, projectile, direction_key, rng, start_row, start_col, z, generator):
+    def attack_range(self,
+                     parent,
+                     levelmanager,
+                     animator,
+                     messenger,
+                     projectile,
+                     direction_key,
+                     rng,
+                     start_row, start_col, z):
         '''Start a ranged attack by throwing a projectile'''
 
         # throw the projectile
-        success, objr, objc = self.throw(levelmanager, parent, animator, projectile,
-                                         direction_key, rng, start_row, start_col, z,
-                                         generator)
+        success, objr, objc = self.throw(levelmanager,
+                                         parent,
+                                         animator,
+                                         projectile,
+                                         direction_key,
+                                         rng,
+                                         start_row, start_col, z)
 
         # load the traits
         attacktraits = AttackTraits(result=success,
@@ -143,14 +162,12 @@ class Combat:
                     messenger.add_projectile_message(victim.z, projectile, victim)
                 self.deal_damage(parent,
                                  levelmanager,
-                                 animator,
                                  messenger,
                                  victim,
                                  attacktraits.damage,
-                                 attacktraits.dmgtype,
-                                 rng)
+                                 attacktraits.dmgtype)
 
-    def attack_melee(self, parent, levelmanager, animator, messenger, victim, rng, generator):
+    def attack_melee(self, parent, levelmanager, messenger, victim, rng):
         '''Attack the entity passed in'''
 
         # CHARGE
@@ -159,32 +176,45 @@ class Combat:
             messenger.add_attack_message(parent.z, parent, victim, 'charge', 'charges')
             self.deal_damage(parent,
                              levelmanager,
-                             animator,
                              messenger,
                              victim,
                              damage,
-                             dmgtype,
-                             rng)
+                             dmgtype)
 
         # INVENTORY
         elif hasattr(parent, 'Inventory'):
 
             # MAINHAND
-            attacktraits = parent.Inventory.roll_mainHand_attack(rng, self.base_melee_accuracy)
+            attacktraits = parent.Inventory.roll_mainHand_attack(rng,
+                                                     self.base_melee_accuracy)
             if attacktraits.result != AttackResult.INVALID:
-                self.handle_melee_attack(parent, levelmanager, animator, messenger,
-                                         victim, attacktraits, rng, generator)
+                self.handle_melee_attack(parent,
+                                         levelmanager,
+                                         messenger,
+                                         victim,
+                                         attacktraits,
+                                         rng)
                 # OFFHAND
-                attacktraits = parent.Inventory.roll_offHand_attack(rng, self.base_melee_accuracy)
-                self.handle_melee_attack(parent, levelmanager, animator, messenger,
-                                         victim, attacktraits, rng, generator)
+                attacktraits = parent.Inventory.roll_offHand_attack(rng,
+                                                        self.base_melee_accuracy)
+                self.handle_melee_attack(parent,
+                                         levelmanager,
+                                         messenger,
+                                         victim,
+                                         attacktraits,
+                                         rng)
             else:
                 # ABILITY
-                attacktraits = parent.Inventory.roll_ability_attack(rng, self.base_melee_accuracy)
-                self.handle_melee_attack(parent, levelmanager, animator, messenger,
-                                         victim, attacktraits, rng, generator)
+                attacktraits = parent.Inventory.roll_ability_attack(rng,
+                                                        self.base_melee_accuracy)
+                self.handle_melee_attack(parent,
+                                         levelmanager,
+                                         messenger,
+                                         victim,
+                                         attacktraits,
+                                         rng)
 
-    def handle_melee_attack(self, parent, levelmanager, animator, messenger, victim, atraits, rng, generator):
+    def handle_melee_attack(self, parent, levelmanager, messenger, victim, atraits, rng):
         '''Deal with a melee attack based on the attack traits'''
         # SUCCESS
         if atraits.result == AttackResult.SUCCESS:
@@ -194,16 +224,18 @@ class Combat:
             Logger.info(f'Attack Melee: {parent} {victim} MainHand dmg:{atraits.damage}')
             self.deal_damage(parent,
                              levelmanager,
-                             animator,
                              messenger,
                              victim,
                              atraits.damage,
-                             atraits.dmgtype,
-                             rng)
+                             atraits.dmgtype)
             Logger.info(f'APPLY: {atraits.item}')
             # effect
             if atraits.item:
-                atraits.item.on_apply('', parent, victim.row, victim.col, victim.z)
+                atraits.item.on_apply('',
+                                      parent,
+                                      victim.row,
+                                      victim.col,
+                                      victim.z)
         # MISS
         else:
             messenger.add_miss_message(parent.z, parent, victim)
@@ -211,12 +243,10 @@ class Combat:
     def deal_damage(self,
                     parent,
                     levelmanager,
-                    animator,
                     messenger,
                     victim,
                     damage,
-                    damage_type,
-                    rng):
+                    damage_type):
         '''Send damage to an entity and specify the damage type'''
 
         # victim must have a health bar to take damage and for a 'miss'
@@ -269,7 +299,7 @@ class Breakable:
             return True
         return False
 
-    def smash(self, levelmanager, pos, rng):
+    def smash(self, levelmanager, pos):
         '''Equivalent to body components dropping corpses'''
         levelmanager.add_to_level(self.smashed_item, (pos[0],pos[1]), pos[2])
 

@@ -340,11 +340,9 @@ class Entity:
                 self.energy -= self.speed
                 self.Combat.attack_melee(self,
                                          self.LevelManager,
-                                         self.Animator,
                                          self.Messenger,
                                          entity,
-                                         self.RNG,
-                                         self.Generator)
+                                         self.RNG)
                 return MoveAction.ATTACKED
             else:
                 return MoveAction.INVALID
@@ -401,8 +399,7 @@ class Entity:
                             fired_entity,
                             event[1],
                             self.RNG,
-                            self.row, self.col, self.z,
-                            self.Generator)
+                            self.row, self.col, self.z)
     
     def death(self):
         '''Entities can add to this method to trigger on death actions'''
@@ -421,7 +418,7 @@ class Entity:
             self.Body.drop_corpse(self.LevelManager, self.pos(), self.RNG)
 
         elif hasattr(self, 'Breakable'):
-            self.Breakable.smash(self.LevelManager, self.pos(), self.RNG)
+            self.Breakable.smash(self.LevelManager, self.pos())
 
 
     def moveZ(self, incrementz):
@@ -455,11 +452,9 @@ class Entity:
                         self.energy -= self.speed
                         self.Combat.attack_melee(self,
                                                  self.LevelManager,
-                                                 self.Animator,
                                                  self.Messenger,
                                                  an_entity,
-                                                 self.RNG,
-                                                 self.Generator)
+                                                 self.RNG)
                         return
                     # success
                     else:
@@ -514,11 +509,9 @@ class Entity:
             self.energy -= self.speed
             self.Combat.attack_melee(self,
                                      self.LevelManager,
-                                     self.Animator,
                                      self.Messenger,
                                      entity,
-                                     self.RNG,
-                                     self.Generator)
+                                     self.RNG)
             return MoveAction.ATTACKED
         return MoveAction.INVALID
 

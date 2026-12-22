@@ -76,8 +76,7 @@ class SimpleBrain(Brain):
 
         fovpts = self.getFOV(currlevel, mypos, status)
 
-        action = self.check_for_player(currlevel, mypos, inventory,
-                                       status, fovpts)
+        action = self.check_for_player(currlevel, mypos, inventory, status, fovpts)
         if action:
             return action
 
@@ -116,8 +115,7 @@ class SimpleBrain(Brain):
             self.state = BrainState.MOVE
         return None
 
-    def check_for_player(self, currlevel, mypos, inventory, status,
-                         fovpoints):
+    def check_for_player(self, currlevel, mypos, inventory, status, fovpoints):
         '''Try to find player in fov'''
         players = utility.find_entities_by_typeid(currlevel, fovpoints,
                                                   typeid.TID.PLAYER)
@@ -127,8 +125,7 @@ class SimpleBrain(Brain):
 
         # if the player is near, try to attack
         if playerpos:
-            if self.throw_attack_possible(mypos, playerpos, inventory,
-                                          currlevel.EntityLayer):
+            if self.throw_attack_possible(mypos, playerpos, inventory, currlevel.EntityLayer):
                 return self.throw_attack(mypos, playerpos)
             else:
                 grid = utility.entitylayer_to_grid(currlevel.EntityLayer,
@@ -215,8 +212,7 @@ class PackBrain(SimpleBrain):
 
         fovpts = self.getFOV(currlevel, mypos, status)
 
-        action = self.check_for_player(currlevel, mypos, inventory,
-                                   status, fovpts)
+        action = self.check_for_player(currlevel, mypos, inventory, status, fovpts)
         if action:
             return action
 
@@ -253,8 +249,7 @@ class TroopBrain(SimpleBrain):
         
         self.ally = ally
 
-    def check_for_player(self, currlevel, mypos, inventory, status,
-                         fovpoints):
+    def check_for_player(self, currlevel, mypos, inventory, status, fovpoints):
         '''Try to find player in fov'''
         players = utility.find_entities_by_typeid(currlevel, fovpoints,
                                                   typeid.TID.PLAYER)
@@ -264,8 +259,7 @@ class TroopBrain(SimpleBrain):
 
         # if the player is near, try to attack
         if playerpos:
-            if self.throw_attack_possible(mypos, playerpos, inventory,
-                                          currlevel.EntityLayer):
+            if self.throw_attack_possible(mypos, playerpos, inventory, currlevel.EntityLayer):
                 return self.throw_attack(mypos, playerpos)
             else:
                 grid = utility.entitylayer_to_grid(currlevel.EntityLayer,
@@ -306,8 +300,7 @@ class TroopBrain(SimpleBrain):
 
         fovpts = self.getFOV(currlevel, mypos, status)
 
-        action = self.check_for_player(currlevel, mypos, inventory,
-                                       status, fovpts)
+        action = self.check_for_player(currlevel, mypos, inventory, status, fovpts)
         if action:
             return action
 
