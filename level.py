@@ -319,8 +319,7 @@ class LevelManager:
                             Logger.error(f'ERROR: {entitylist}')
                             Logger.error(f'ERROR: idx:{index}')
                             raise
-                        done = self.update_entity(entity,
-                                                  currentturn)
+                        done = self.update_entity(entity, currentturn)
                         # some entities need more turns
                         if not done: done_turn = False
                         # entity list changed, restart the index
@@ -333,19 +332,14 @@ class LevelManager:
         '''Updates the player and returns the energy used'''
         Logger.info(f'-------- TURN UPDATE ({self.Player.turn + 1}) ---------')
         self.Player.energy = 100
-        self.Player.update_status(self.Messenger,
-                                  self.Animator,
-                                  self.RNG,
-                                  self.Generator)
+        self.Player.update_status(self.Messenger, self.Animator)
         self.Player.update_state()
         Logger.info(f'Player status: {self.Player.status}')
         self.Player.do_action(self.Animator,
                               self.Messenger,
                               self.MenuManager,
                               self.StateMachine,
-                              event,
-                              self.RNG,
-                              self.Generator)
+                              event)
         self.Player.turn += 1
 
         # update the level the player is on
@@ -383,16 +377,11 @@ class LevelManager:
             return True
         energystart = entity.energy
         entity.update_state()
-        entity.update_status(self.Messenger,
-                             self.Animator,
-                             self.RNG,
-                             self.Generator)
+        entity.update_status(self.Messenger, self.Animator)
         entity.take_turn(self.Animator,
                          self.Messenger,
                          self.MenuManager,
-                         self.StateMachine,
-                         self.RNG,
-                         self.Generator) 
+                         self.StateMachine)
         # play animations from the turn
         self.Display.play_animations(self.Animator,
                                      self.currentz,

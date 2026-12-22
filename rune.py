@@ -27,8 +27,7 @@ class SnowRune(entity.Entity):
                  parent,
                  messager,
                  animator,
-                 row, col, z,
-                 generator):
+                 row, col, z):
         messager.add_notif(self.LevelManager.currentz,
                            'Ice freezes the air!', parent.pos())
 
@@ -85,8 +84,7 @@ class EmberRune(entity.Entity):
                  parent,
                  messager,
                  animator,
-                 row, col, z,
-                 generator):
+                 row, col, z):
         messager.add_notif(self.LevelManager.currentz, 'Flames shoot out!', parent.pos())
 
         entitylayer = self.LevelManager.Levels[z].EntityLayer

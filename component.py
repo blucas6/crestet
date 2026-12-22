@@ -209,8 +209,7 @@ class Combat:
                                       animator,
                                       victim.row,
                                       victim.col,
-                                      victim.z,
-                                      generator)
+                                      victim.z)
         # MISS
         else:
             messager.add_miss_message(parent.z, parent, victim)
@@ -656,8 +655,7 @@ class Inventory:
                                  parent,
                                  messager,
                                  animator,
-                                 row, col, z,
-                                 generator)
+                                 row, col, z)
         if remove is None:
             messager.add_text('Nothing happens')
         elif remove:

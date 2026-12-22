@@ -52,6 +52,6 @@ class Player(e.Entity):
         '''Update the mental map of the player'''
         self.Brain.update_mental_map(curr_level, self.row, self.col, self.status)
 
-    def take_turn(self, animator, messager, menumanager, statemachine, rng, generator):
+    def take_turn(self, animator, messager, menumanager, statemachine):
         pass
 

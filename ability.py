@@ -23,8 +23,7 @@ class Lick(entity.Entity):
                  parent,
                  messager,
                  animator,
-                 row, col, z,
-                 generator):
+                 row, col, z):
         entitylayer = levelmanager.Levels[z].EntityLayer
         for ent in entitylayer[row][col]:
             ent.apply_status(messager, entity.StatusEffect.POISON)
@@ -86,8 +85,7 @@ class Peck(entity.Entity):
                  parent,
                  messager,
                  animator,
-                 row, col, z,
-                 generator):
+                 row, col, z):
         '''Abilities get applied on damage'''
         entitylayer = levelmanager.Levels[z].EntityLayer
         for ent in entitylayer[row][col]:

@@ -133,6 +133,8 @@ class Entity:
         self.status = {}
         '''Map of current status effects and their respective cooldowns counters'''
         self.LevelManager = None
+        self.RNG = None
+        self.Generator = None
         Logger.debug(f'Creating new entity: {self} {self.pos()}')
 
     def __repr__(self):
@@ -153,7 +155,7 @@ class Entity:
         if index != -1:
             self.idx = index
 
-    def take_turn(self, animator, messager, menumanager, statemachine, rng, generator):
+    def take_turn(self, animator, messager, menumanager, statemachine):
         '''
         Starting point of an entity's turn
         Default behavior is to dump all energy and do nothing
@@ -171,13 +173,11 @@ class Entity:
                     self.LevelManager.Levels[self.z],
                     [self.row,self.col],
                     self.energy,
-                    rng,
+                    self.RNG,
                     self.speed,
                     self.status,
                     self.Inventory
                 ),
-                rng,
-                generator
             )
         else:
             self.energy = 0
@@ -222,8 +222,7 @@ class Entity:
                  parent,
                  messager,
                  animator,
-                 row, col, z,
-                 generator):
+                 row, col, z):
         '''Default attempt to apply an entity'''
         pass
 
@@ -250,7 +249,7 @@ class Entity:
         if newbg is not None:
             self.bg = newbg
 
-    def update_status(self, messager, animator, rng, generator):
+    def update_status(self, messager, animator):
         '''Triggers every turn, updates each status effect'''
         for status_effect in self.status.keys():
             self.status_effect_upkeep(status_effect)
@@ -284,7 +283,7 @@ class Entity:
         '''Gets called after initialization'''
         pass
 
-    def move(self, pos, rng, generator):
+    def move(self, pos):
         '''Entity moves to a new position'''
         if self.LevelManager.move_entity(self, pos):
             self.energy -= self.speed
@@ -292,7 +291,7 @@ class Entity:
         else:
             return MoveAction.INVALID
 
-    def movement(self, animator, messager, menumanager, statemachine, key, rng, generator):
+    def movement(self, animator, messager, menumanager, statemachine, key):
         '''
         Handle the movement action
         Returns the result of the movement request
@@ -335,8 +334,8 @@ class Entity:
                                          animator,
                                          messager,
                                          entity,
-                                         rng,
-                                         generator)
+                                         self.RNG,
+                                         self.Generator)
                 return MoveAction.ATTACKED
             else:
                 return MoveAction.INVALID
@@ -347,9 +346,7 @@ class Entity:
             if hasattr(self, 'Charge') and self.Charge.charging:
                 if not self.fight(animator,
                                   messager,
-                                  key,
-                                  rng,
-                                  generator):
+                                  key):
                     Logger.error('Invalid charge?')
                 self.Charge.end()
                 return MoveAction.ATTACKED
@@ -357,7 +354,7 @@ class Entity:
             nrow,ncol = utility.get_new_pos((row,col), key)
             if self.LevelManager.move_entity(entity, (nrow,ncol)):
                 # if pushed, then move
-                self.move((row,col), rng, generator)
+                self.move((row,col))
                 return MoveAction.PUSHED
             else:
                 return MoveAction.INVALID
@@ -371,9 +368,9 @@ class Entity:
             return MoveAction.PUSHED
 
         # otherwise just move normally
-        return self.move((row,col), rng, generator)
+        return self.move((row,col))
 
-    def fire(self, animator, messager, event, rng, generator):
+    def fire(self, animator, messager, event):
         '''Checks the inventory for the quiver item and starts the ranged attack'''
         # need inventory and combat component
         if not hasattr(self, 'Inventory') or not hasattr(self, 'Combat'):
@@ -396,9 +393,9 @@ class Entity:
                             messager,
                             fired_entity,
                             event[1],
-                            rng,
+                            self.RNG,
                             self.row, self.col, self.z,
-                            generator)
+                            self.Generator)
     
     def death(self, animator, message):
         '''Entities can add to this method to trigger on death actions'''
@@ -420,7 +417,7 @@ class Entity:
             self.Breakable.smash(self.LevelManager, self.pos(), self.RNG)
 
 
-    def moveZ(self, animator, messager, incrementz, rng, generator):
+    def moveZ(self, animator, messager, incrementz):
         '''Move an to another z level'''
         if self.energy < self.speed:
             return
@@ -454,8 +451,8 @@ class Entity:
                                                  animator,
                                                  messager,
                                                  an_entity,
-                                                 rng,
-                                                 generator)
+                                                 self.RNG,
+                                                 self.Generator)
                         return
                     # success
                     else:
@@ -469,16 +466,24 @@ class Entity:
         messager.add_stair_fail_message(self.LevelManager.currentz,
                                         self, incrementz)
 
-    def handle_inventory(self, messager, animator, event, rng, generator):
+    def handle_inventory(self, messager, animator, event):
         '''Talks to the inventory component'''
         Logger.info(f'{self.Inventory}')
         if self.energy >= self.Inventory.cost:
             self.energy -= self.Inventory.cost
-            self.Inventory.action(self, self.LevelManager, messager, event, animator,
-                                  self.row, self.col, self.z, rng, generator)
+            self.Inventory.action(self,
+                                  self.LevelManager,
+                                  messager,
+                                  event,
+                                  animator,
+                                  self.row,
+                                  self.col,
+                                  self.z,
+                                  self.RNG,
+                                  self.Generator)
             Logger.info(f'{self.Inventory}')
 
-    def handle_charging(self, animator, messager, menumanager, statemachine, event, rng, generator):
+    def handle_charging(self, animator, messager, menumanager, statemachine, event):
         '''Talks to the charge component'''
         Logger.info('HANDLE CHARGING')
         # start the charge
@@ -488,9 +493,7 @@ class Entity:
                                messager,
                                menumanager,
                                statemachine,
-                               self.Charge.direction,
-                               rng,
-                               generator)
+                               self.Charge.direction)
         if result == MoveAction.INVALID:
             self.Charge.end()
         elif result == MoveAction.INTERACT:
@@ -498,7 +501,7 @@ class Entity:
         elif result == MoveAction.MOVED:
             self.Charge.distance += 1
 
-    def fight(self, animator, messager, key, rng, generator):
+    def fight(self, animator, messager, key):
         '''Purposely attack in a direction'''
         # find next position
         row,col = utility.get_new_pos((self.row,self.col), key)
@@ -514,8 +517,8 @@ class Entity:
                                      animator,
                                      messager,
                                      entity,
-                                     rng,
-                                     generator)
+                                     self.RNG,
+                                     self.Generator)
             return MoveAction.ATTACKED
         return MoveAction.INVALID
 
@@ -538,7 +541,7 @@ class Entity:
             return
         currlevel.EntityLayer[row][col][door_idx].toggle(currlevel)
     
-    def do_action(self, animator, messager, menumanager, statemachine, event, rng, generator):
+    def do_action(self, animator, messager, menumanager, statemachine, event):
         '''Pass an event for the entity to preform a certain action'''
 
         # invalid event
@@ -569,40 +572,39 @@ class Entity:
                                  messager,
                                  menumanager,
                                  statemachine,
-                                 event, rng, generator)
+                                 event)
         # starting the charge
         elif hasattr(self, 'Charge') and len(event) > 1 and event[0] == '5':
             self.handle_charging(animator,
                                  messager,
                                  menumanager,
                                  statemachine,
-                                 event, rng, generator)
+                                 event)
         # Walk
         elif event.isdigit():
             self.movement(animator,
                           messager,
                           menumanager,
                           statemachine,
-                          int(event),
-                          rng, generator)
+                          int(event))
         # Z
         elif event == '<': 
-            self.moveZ(animator, messager, 1, rng, generator)
+            self.moveZ(animator, messager, 1)
         elif event == '>':
-            self.moveZ(animator, messager, -1, rng, generator)
+            self.moveZ(animator, messager, -1)
         # Inventory
         elif (hasattr(self, 'Inventory') and
             ((len(event) > 1 and
                 (event[0] == 'e' or event[0] == 'u' or event[0] == 'a' or event[0] == 'd')
               ) or
               event[0] == ',')):
-            self.handle_inventory(messager, animator, event, rng, generator)
+            self.handle_inventory(messager, animator, event)
         # Throw
         elif event[0] == 't' and len(event) > 1:
-            self.fire(animator, messager, event, rng, generator)
+            self.fire(animator, messager, event)
         # Fight
         elif event[0] == 'F' and len(event) > 1 and event[1].isdigit():
-            self.fight(animator, messager, int(event[1]), rng, generator)
+            self.fight(animator, messager, int(event[1]))
         # Close
         elif event[0] == 'c' and len(event) > 1 and event[1].isdigit():
             self.close(messager, int(event[1]))
