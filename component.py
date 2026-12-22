@@ -203,11 +203,7 @@ class Combat:
             Logger.info(f'APPLY: {atraits.item}')
             # effect
             if atraits.item:
-                atraits.item.on_apply('',
-                                      parent,
-                                      victim.row,
-                                      victim.col,
-                                      victim.z)
+                atraits.item.on_apply('', parent, victim.row, victim.col, victim.z)
         # MISS
         else:
             messenger.add_miss_message(parent.z, parent, victim)
@@ -585,7 +581,7 @@ class Inventory:
         # default is add to bag
         self.contents.append(entity)
 
-    def drop(self, parent, levelmanager, entity, rng, generator):
+    def drop(self, parent, levelmanager, entity):
         '''Place an entity to the ground'''
         self.remove_from_bag(entity)
         if self.quiver and self.quiver.id == entity.id:
@@ -601,7 +597,7 @@ class Inventory:
         elif self.offHand and self.offHand.id == entity.id:
             self.offHand = None
 
-        levelmanager.place_entity(parent.z, entity, (parent.row,parent.col), rng)
+        levelmanager.place_entity(parent.z, entity, (parent.row,parent.col))
 
     
     def pickup(self, parent, levelmanager):
@@ -613,7 +609,7 @@ class Inventory:
                 levelmanager.remove_entity(ent)
                 break
 
-    def action(self, parent, levelmanager, messenger, event, animator, row, col, z, rng, generator):
+    def action(self, parent, levelmanager, messenger, event, row, col, z):
         '''Handle an inventory action'''
         action = event[0]
         if len(event) > 1:
@@ -634,24 +630,20 @@ class Inventory:
             # Apply
             elif action == 'a':
                 Logger.info(f'Applying: {entity}')
-                self.apply(entity, cmd, parent, levelmanager, messenger,
-                           animator, row, col, z, rng, generator)
+                self.apply(entity, cmd, parent, row, col, z)
             # Drop
             elif action == 'd':
                 Logger.info(f'Drop: {entity}')
-                self.drop(parent, levelmanager, entity, rng, generator)
+                self.drop(parent, levelmanager, entity)
         else:
             # Pick up
             if action == ',':
                 Logger.info(f'Pick up')
                 self.pickup(parent, levelmanager)
 
-    def apply(self, entity, cmd, parent, levelmanager, messenger,
-              animator, row, col, z, rng, generator):
+    def apply(self, entity, cmd, parent, row, col, z):
         '''Trigger the apply on an entity'''
-        remove = entity.on_apply(cmd,
-                                 parent,
-                                 row, col, z)
+        remove = entity.on_apply(cmd, parent, row, col, z)
         if remove is None:
             messenger.add_text('Nothing happens')
         elif remove:

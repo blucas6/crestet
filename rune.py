@@ -26,7 +26,7 @@ class SnowRune(entity.Entity):
                  cmd,
                  parent,
                  row, col, z):
-        self.Messager.add_notif(self.LevelManager.currentz,
+        self.Messenger.add_notif(self.LevelManager.currentz,
                            'Ice freezes the air!', parent.pos())
 
         entitylayer = self.LevelManager.Levels[z].EntityLayer
@@ -57,7 +57,7 @@ class SnowRune(entity.Entity):
                 parent.Combat.deal_damage(parent,
                                           self.LevelManager,
                                           self.Animator,
-                                          self.Messager,
+                                          self.Messenger,
                                           victim,
                                           self.ItemTraits.apply_damage,
                                           component.DamageType.SNOW,
@@ -81,7 +81,7 @@ class EmberRune(entity.Entity):
                  cmd,
                  parent,
                  row, col, z):
-        self.Messager.add_notif(self.LevelManager.currentz, 'Flames shoot out!', parent.pos())
+        self.Messenger.add_notif(self.LevelManager.currentz, 'Flames shoot out!', parent.pos())
 
         entitylayer = self.LevelManager.Levels[z].EntityLayer
         objr,objc = utility.find_last_position(cmd[0], row, col, entitylayer)
@@ -111,7 +111,7 @@ class EmberRune(entity.Entity):
                 parent.Combat.deal_damage(parent,
                                           self.LevelManager,
                                           self.Animator,
-                                          self.Messager,
+                                          self.Messenger,
                                           victim,
                                           self.ItemTraits.apply_damage,
                                           component.DamageType.FIRE,

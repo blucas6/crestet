@@ -482,12 +482,9 @@ class Entity:
                                   self.LevelManager,
                                   self.Messenger,
                                   event,
-                                  self.Animator,
                                   self.row,
                                   self.col,
-                                  self.z,
-                                  self.RNG,
-                                  self.Generator)
+                                  self.z)
             Logger.info(f'{self.Inventory}')
 
     def handle_charging(self, event):
