@@ -107,9 +107,9 @@ class Combat:
             objr, objc = r, c
 
         # 20% chance it breaks on impact
-    #    if rng.randint(1,100) > 20:
+        if rng.randint(1,100) > 20:
             # place the object in it's final spot
-        levelmanager.place_entity(z, projectile, (objr,objc), rng)
+            levelmanager.place_entity(z, projectile, (objr,objc), rng)
 
         # create the animation
         grid,pts = utility.get_path_pts(entitylayer,

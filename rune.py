@@ -13,6 +13,7 @@ import typeid
 Logger = logging.getLogger(__name__)
 
 class SnowRune(entity.Entity):
+    chest_value = 3
     def __init__(self):
         super().__init__(typeid=typeid.TID.SNOW,
                          name='Snow Rune',
@@ -66,6 +67,7 @@ class SnowRune(entity.Entity):
         return False
 
 class EmberRune(entity.Entity):
+    chest_value = 3
     def __init__(self):
         super().__init__(typeid=typeid.TID.EMBER,
                          name='Ember Rune',
@@ -118,6 +120,7 @@ class EmberRune(entity.Entity):
         return False
 
 class DashRune(entity.Entity):
+    chest_value = 1
     def __init__(self):
         super().__init__(typeid=typeid.TID.DASH,
                          name='Dash Rune',

@@ -102,6 +102,10 @@ class Generator:
             obj for name,obj in inspect.getmembers(rune, inspect.isclass)
             if obj.__module__ == rune.__name__
         ]
+
+        for runeclass in self.rune_classes:
+            self.chest_items.append(runeclass)
+
         Logger.info(f'Classes Loaded: {self.monster_classes}')
         Logger.info(f'Classes Loaded: {self.wall_classes}')
         Logger.info(f'Classes Loaded: {self.spawn_items}')
