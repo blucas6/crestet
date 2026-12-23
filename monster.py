@@ -289,7 +289,7 @@ class Jelly(entity.Entity):
             fg=color.COLOR.BLUE)
         self.Animator.queueUp(self.LevelManager, anim)
         # spread damage
-        points = utility.get_onlayer.Layer_pts((self.row,self.col),
+        points = utility.get_one_layer_pts((self.row,self.col),
                                            self.LevelManager.levelrows,
                                            self.LevelManager.levelcols)
         for point in points:

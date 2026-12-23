@@ -12,7 +12,6 @@ import typeid
 
 Logger = logging.getLogger(__name__)
 
-'''
 class SnowRune(entity.Entity):
     def __init__(self):
         super().__init__(typeid=typeid.TID.SNOW,
@@ -117,7 +116,6 @@ class EmberRune(entity.Entity):
                                           self.ItemTraits.apply_damage,
                                           component.DamageType.FIRE)
         return False
-    '''
 
 class DashRune(entity.Entity):
     def __init__(self):

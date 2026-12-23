@@ -13,6 +13,25 @@ import dataclasses
 
 Logger = logging.getLogger(__name__)
 
+class SpellLibrary:
+    def __init__(self):
+        self.library = {}
+        self.use_bonus = 10
+        self.unlearn_bonus = 1
+
+    def use_rune(self, rune, rng):
+        success = False
+        if rune.name not in self.library:
+            self.library[rune.name] = 1
+        if rng.randint(1,100) <= self.library[rune.name]:
+            success = True
+        for rune_name in self.library.keys():
+            if rune_name == rune.name:
+                self.library[rune_name] += self.use_bonus
+            else:
+                self.library[rune_name] -= self.unlearn_bonus
+        return success
+
 @enum.unique
 class DamageType(enum.IntEnum):
     NONE     = 0
@@ -87,7 +106,9 @@ class Combat:
                     break
             objr, objc = r, c
 
-        # place the object in it's final spot
+        # 20% chance it breaks on impact
+    #    if rng.randint(1,100) > 20:
+            # place the object in it's final spot
         levelmanager.place_entity(z, projectile, (objr,objc), rng)
 
         # create the animation
@@ -412,6 +433,7 @@ class Inventory:
         '''Cost of using the inventory'''
         self.autopickuplist = autopickuplist
         '''Items that should be picked up automatically'''
+        self.SpellLibrary = SpellLibrary()
 
     def get_all_items(self, ability=False):
         '''Returns all items, by default does not return the ability'''
@@ -640,7 +662,7 @@ class Inventory:
                 levelmanager.remove_entity(ent)
                 break
 
-    def action(self, parent, levelmanager, messenger, event, row, col, z):
+    def action(self, parent, levelmanager, messenger, event, row, col, z, rng):
         '''Handle an inventory action'''
         action = event[0]
         if len(event) > 1:
@@ -661,7 +683,7 @@ class Inventory:
             # Apply
             elif action == 'a':
                 Logger.info(f'Applying: {entity}')
-                self.apply(entity, cmd, parent, row, col, z, messenger)
+                self.apply(entity, cmd, parent, row, col, z, messenger, rng)
             # Drop
             elif action == 'd':
                 Logger.info(f'Drop: {entity}')
@@ -672,13 +694,15 @@ class Inventory:
                 Logger.info(f'Pick up')
                 self.pickup(parent, levelmanager)
 
-    def apply(self, entity, cmd, parent, row, col, z, messenger):
+    def apply(self, entity, cmd, parent, row, col, z, messenger, rng):
         '''Trigger the apply on an entity'''
-        remove = entity.on_apply(cmd, parent, row, col, z)
-        if remove is None:
+        result = entity.on_apply(cmd, parent, row, col, z)
+        if result is None:
             messenger.add_text('Nothing happens')
-        elif remove:
-            self.contents = [item for item in self.contents if item.id != entity.id]
+        if 'Rune' in entity.name:
+            keep_rune = self.SpellLibrary.use_rune(entity, rng)
+            if not keep_rune:
+                self.contents = [item for item in self.contents if item.id != entity.id]
 
     def get_apply_info(self, char):
         entity = None
@@ -923,6 +947,11 @@ class Group:
         if type(new_entity) == type(self.parent) and hasattr(new_entity, 'Group'):
             if not self.stack:
                 self.change_to_stack()
+            if new_entity.Group.stack:
+                popped = new_entity.Group.pop_one()
+                while popped != None:
+                    self.stack.append(popped)
+                    popped = new_entity.Group.pop_one()
             self.stack.append(new_entity)
             return True
         return False

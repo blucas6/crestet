@@ -269,7 +269,7 @@ class Entity:
             self.bg = -1
 
     def update_state(self):
-        '''Gets called after initialization'''
+        '''Gets called each turn'''
         pass
 
     def move(self, pos):
@@ -459,7 +459,8 @@ class Entity:
                                   event,
                                   self.row,
                                   self.col,
-                                  self.z)
+                                  self.z,
+                                  self.RNG)
             Logger.info(f'{self.Inventory}')
 
     def handle_charging(self, event):
