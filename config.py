@@ -113,3 +113,5 @@ SIM_LEVEL_CONFIG = '.tmp/levels.json'
 
 ### MISC
 ABILITY_GLYPH = '!'
+THROWING_BREAKS = True
+GENERATE_KEYS = True

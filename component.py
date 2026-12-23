@@ -115,7 +115,7 @@ class Combat:
             objr, objc = r, c
 
         # 20% chance it breaks on impact
-        if rng.randint(1,100) > 20:
+        if not config.THROWING_BREAKS or rng.randint(1,100) > 20:
             # place the object in it's final spot
             levelmanager.place_entity(z, projectile, (objr,objc), rng)
 
@@ -794,6 +794,8 @@ class Inventory:
                 accuracy += self.offHand.ItemTraits.accuracy
         elif self.ability and hasattr(self.ability, 'ItemTraits'):
             accuracy += self.ability.ItemTraits.accuracy
+        if self.body and hasattr(self.body, 'ItemTraits'):
+            accuracy += self.body.ItemTraits.accuracy
         return accuracy
 
     def calculate_throw_accuracy(self, base_accuracy, projectile):
@@ -812,6 +814,8 @@ class Inventory:
                         fire_accuracy_bonus += self.offHand.ItemTraits.fire_accuracy
             elif self.ability and hasattr(self.ability, 'ItemTraits'):
                 accuracy += self.ability.ItemTraits.accuracy
+            if self.body and hasattr(self.body, 'ItemTraits'):
+                accuracy += self.body.ItemTraits.accuracy
         accuracy += fire_accuracy_bonus
         if accuracy < 0:
             accuracy = 0

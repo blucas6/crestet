@@ -63,7 +63,6 @@ class Generator:
         '''How many columns in a level'''
         self.total_levels = 0
         '''Total levels in the game'''
-        self.keys = 0
         self.level_layouts: list[LevelLayout] = []
         '''List of all LevelLayout objects'''
         self.wall_shapes = {}
@@ -75,6 +74,7 @@ class Generator:
         self.spawn_items = []
         '''Collection of item classes'''
         self.chest_items = []
+        '''Collection of possible chest item classes'''
         self.rune_classes = []
         '''Collection of rune classes'''
         self.all_pts = []
@@ -126,7 +126,6 @@ class Generator:
             # set up the generator class members
             self.total_levels = data['total_levels']
             self.wall_shapes = data['wall_shapes']
-            self.keys = data['keys']
 
             # load each level config
             levellayout = LevelLayout(**data['0'])
@@ -495,7 +494,7 @@ class Generator:
                 rune_amount -= 1
 
     def generate_key(self, levelmanager, currlevel, rng, animator, key_amount=1):
-        if not self.keys:
+        if not config.GENERATE_KEYS:
             return
         pts = copy.copy(self.all_pts)
         attempt = 0
