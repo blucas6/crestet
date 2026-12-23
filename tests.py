@@ -45,6 +45,10 @@ class TestSuite(unittest.TestCase):
         config.LEVELROWS = 8
         config.LEVELCOLS = 20
 
+        # turn off breaking
+        config.THROWING_BREAKS = False
+        config.GENERATE_KEYS = False
+
         # create .tmp for config files
         if not os.path.exists(os.path.dirname(config.SIM_LEVEL_CONFIG)):
             os.makedirs(os.path.dirname(config.SIM_LEVEL_CONFIG))

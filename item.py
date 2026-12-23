@@ -15,6 +15,14 @@ class Corpse(entity.Entity):
         self.ItemTraits = component.ItemTraits(itemtype=component.ItemType.HAND,
                                                melee_damage=1,
                                                throw_damage=1)
+        self.rot_counter = 30
+        '''Corpses will rot'''
+
+    def update_state(self):
+        '''Destroy corpse after rotted'''
+        if self.rot_counter <= 0:
+            self.death()
+        self.rot_counter -= 1
 
 class PreciousStone(entity.Entity):
     def __init__(self):
@@ -118,11 +126,11 @@ class Dart(entity.Entity):
                          fg=color.COLOR.RED)
         self.ItemTraits = component.ItemTraits(itemtype=component.ItemType.QUIVER,
                                                throw_damage=1)
-        self.Group = component.Group(parent = self,
-                                     unstack_name = self.name,
-                                     unstack_glyph = self.glyph,
-                                     stack_name = self.name + ' Stack',
-                                     stack_glyph = '≡')
+        self.Group = component.Group(parent=self,
+                                     unstack_name=self.name,
+                                     unstack_glyph=self.glyph,
+                                     stack_name=self.name + ' Stack',
+                                     stack_glyph='≡')
 
 class ChainMail(entity.Entity):
     chest_value = 3
@@ -185,8 +193,9 @@ class Bow(entity.Entity):
                          size=entity.Size.SMALL,
                          fg=color.COLOR.YELLOW)
         self.ItemTraits = component.ItemTraits(itemtype=component.ItemType.HAND,
-                                           fire_accuracy=40,
-                                           fire_bonus_items=[typeid.TID.ARROW],
-                                           fire_you_action='fire',
-                                           fire_it_action='fires')
+                                               melee_damage=1,
+                                               fire_accuracy=40,
+                                               fire_bonus_items=[typeid.TID.ARROW],
+                                               fire_you_action='fire',
+                                               fire_it_action='fires')
 

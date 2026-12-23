@@ -13,6 +13,33 @@ import dataclasses
 
 Logger = logging.getLogger(__name__)
 
+class SpellLibrary:
+    '''
+    Part of the Inventory component
+    Holds all spell retention rates
+    '''
+    def __init__(self):
+        self.library = {}
+        '''Dictionary of rune names and retention rates'''
+        self.use_bonus = 10
+        '''Retention gain from using a rune'''
+        self.unlearn_bonus = 1
+        '''Retention loss to other runes'''
+
+    def use_rune(self, rune, rng):
+        '''Use a rune and tweak retention rates'''
+        success = False
+        if rune.name not in self.library:
+            self.library[rune.name] = 1
+        if rng.randint(1,100) <= self.library[rune.name]:
+            success = True
+        for rune_name in self.library.keys():
+            if rune_name == rune.name:
+                self.library[rune_name] += self.use_bonus
+            else:
+                self.library[rune_name] -= self.unlearn_bonus
+        return success
+
 @enum.unique
 class DamageType(enum.IntEnum):
     NONE     = 0
@@ -87,8 +114,10 @@ class Combat:
                     break
             objr, objc = r, c
 
-        # place the object in it's final spot
-        levelmanager.place_entity(z, projectile, (objr,objc), rng)
+        # 20% chance it breaks on impact
+        if not config.THROWING_BREAKS or rng.randint(1,100) > 20:
+            # place the object in it's final spot
+            levelmanager.place_entity(z, projectile, (objr,objc), rng)
 
         # create the animation
         grid,pts = utility.get_path_pts(entitylayer,
@@ -412,6 +441,8 @@ class Inventory:
         '''Cost of using the inventory'''
         self.autopickuplist = autopickuplist
         '''Items that should be picked up automatically'''
+        self.SpellLibrary = SpellLibrary()
+        '''Component to save all retention rates'''
 
     def get_all_items(self, ability=False):
         '''Returns all items, by default does not return the ability'''
@@ -640,7 +671,7 @@ class Inventory:
                 levelmanager.remove_entity(ent)
                 break
 
-    def action(self, parent, levelmanager, messenger, event, row, col, z):
+    def action(self, parent, levelmanager, messenger, event, row, col, z, rng):
         '''Handle an inventory action'''
         action = event[0]
         if len(event) > 1:
@@ -661,7 +692,7 @@ class Inventory:
             # Apply
             elif action == 'a':
                 Logger.info(f'Applying: {entity}')
-                self.apply(entity, cmd, parent, row, col, z, messenger)
+                self.apply(entity, cmd, parent, row, col, z, messenger, rng)
             # Drop
             elif action == 'd':
                 Logger.info(f'Drop: {entity}')
@@ -672,15 +703,18 @@ class Inventory:
                 Logger.info(f'Pick up')
                 self.pickup(parent, levelmanager)
 
-    def apply(self, entity, cmd, parent, row, col, z, messenger):
+    def apply(self, entity, cmd, parent, row, col, z, messenger, rng):
         '''Trigger the apply on an entity'''
-        remove = entity.on_apply(cmd, parent, row, col, z)
-        if remove is None:
+        result = entity.on_apply(cmd, parent, row, col, z)
+        if result is None:
             messenger.add_text('Nothing happens')
-        elif remove:
-            self.contents = [item for item in self.contents if item.id != entity.id]
+        if 'Rune' in entity.name:
+            keep_rune = self.SpellLibrary.use_rune(entity, rng)
+            if not keep_rune:
+                self.contents = [item for item in self.contents if item.id != entity.id]
 
     def get_apply_info(self, char):
+        '''Return the ApplyInfo data for an object'''
         entity = None
         if char == 'Q':
             entity = self.quiver
@@ -760,6 +794,8 @@ class Inventory:
                 accuracy += self.offHand.ItemTraits.accuracy
         elif self.ability and hasattr(self.ability, 'ItemTraits'):
             accuracy += self.ability.ItemTraits.accuracy
+        if self.body and hasattr(self.body, 'ItemTraits'):
+            accuracy += self.body.ItemTraits.accuracy
         return accuracy
 
     def calculate_throw_accuracy(self, base_accuracy, projectile):
@@ -778,6 +814,8 @@ class Inventory:
                         fire_accuracy_bonus += self.offHand.ItemTraits.fire_accuracy
             elif self.ability and hasattr(self.ability, 'ItemTraits'):
                 accuracy += self.ability.ItemTraits.accuracy
+            if self.body and hasattr(self.body, 'ItemTraits'):
+                accuracy += self.body.ItemTraits.accuracy
         accuracy += fire_accuracy_bonus
         if accuracy < 0:
             accuracy = 0
@@ -919,10 +957,16 @@ class Group:
     def group_up(self, new_entity):
         '''
         Add the entity passed in to the stack if able, otherwise return False
+        If the entity has a stack, add that stack to this
         '''
         if type(new_entity) == type(self.parent) and hasattr(new_entity, 'Group'):
             if not self.stack:
                 self.change_to_stack()
+            if new_entity.Group.stack:
+                popped = new_entity.Group.pop_one()
+                while popped != None:
+                    self.stack.append(popped)
+                    popped = new_entity.Group.pop_one()
             self.stack.append(new_entity)
             return True
         return False

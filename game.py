@@ -213,6 +213,8 @@ class Game:
         self.messages()
         # update inventory menu
         self.MenuManager.InventoryMenu.update(self.LevelManager.Player.Inventory)
+        # update spell menu
+        self.MenuManager.SpellMenu.update(self.LevelManager.Player.Inventory.SpellLibrary)
         # clear any engine cursors
         self.Display.clear_cursor()
         # clear viewing level 
@@ -279,6 +281,9 @@ class Game:
 
         # update inventory menu
         self.MenuManager.InventoryMenu.update(player.Inventory)
+
+        # update spell menu
+        self.MenuManager.SpellMenu.update(player.Inventory.SpellLibrary)
 
         # update combat menu
         self.MenuManager.CombatMenu.update(player.Combat, player.Inventory)
@@ -476,9 +481,6 @@ class Game:
     def event_type(self, event):
         '''
         Process key press event from engine
-            NA:    does not count as an action
-            CLEAR: will not cause an update because turn counter does not increase, updates menus
-            EVENT: counts as a energy for updating entities
         '''
         # Disregard empty events
         if not event:
@@ -504,6 +506,10 @@ class Game:
             self.previousevent = ''
             self.StateMachine.new_state('done')
             return state.Event.CLEAR,event
+        elif event == 's':
+            # SWITCH MENU TABS
+            self.MenuManager.next_tab()
+            return state.Event.BLANK,event
         elif event == 'o':
             # START OBSERVATION TOOL
             self.StateMachine.new_state('looking')

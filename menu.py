@@ -89,6 +89,29 @@ class MessageMenu(Menu):
         self.msg = ''
         self.text[0] = ''
 
+class SpellMenu(Menu):
+    '''Displays rune retention rates'''
+    def __init__(self, origin, size):
+        super().__init__(origin, size[0], size[1])
+        self.bar_size = 10
+        self.name_size = 15
+
+    def update(self, spell_library):
+        super().update()
+        self.text[0] = '=Runes='
+        if spell_library:
+            idx = 2
+            for rune_name, retention in spell_library.library.items():
+                if retention == 0:
+                    show = ' '*self.bar_size
+                else:
+                    retain = int(retention/self.bar_size)
+                    unretain = self.bar_size-retain
+                    show = '.'*(retain-1) + '+' + ' '*unretain
+                space = ' ' * (self.name_size-len(rune_name))
+                self.text[idx] = f'{rune_name}{space}: {show}  {retention}%'
+                idx += 1
+
 class InventoryMenu(Menu):
     '''Displays the player inventory'''
     def __init__(self, origin, size):
@@ -170,23 +193,54 @@ class MenuManager:
 
     def __init__(self):
         self.showinteract = False
+        self.show_tab = 0
 
     def init(self, messager, blocking, turn, lvl, currxp, nextlv):
-        self.StatusMenu = StatusMenu(config.STATUSMENU_ORIGIN, config.STATUSMENU_SZ, turn, lvl, currxp, nextlv)
-        self.MessageMenu = MessageMenu(messager, blocking, config.MESSAGEMENU_ORIGIN, config.MESSAGEMENU_SZ)
-        self.HealthMenu = HealthMenu(config.HEALTHMENU_ORIGIN, 1, config.HEALTHMENU_BAR+2)
-        self.DepthMenu = DepthMenu(config.DEPTHMENU_ORIGIN, config.DEPTHMENU_SZ)
-        self.InventoryMenu = InventoryMenu(config.INVENTORYMENU_ORIGIN, config.INVENTORYMENU_SZ)
-        self.InteractMenu = InteractMenu(config.INTERACTMENU_ORIGIN, config.INTERACTMENU_SZ)
-        self.CombatMenu = CombatMenu(config.COMBATMENU_ORIGIN, config.COMBATMENU_SZ)
+        self.StatusMenu = StatusMenu(config.STATUSMENU_ORIGIN,
+                                     config.STATUSMENU_SZ,
+                                     turn, lvl, currxp, nextlv)
+        self.MessageMenu = MessageMenu(messager,
+                                       blocking,
+                                       config.MESSAGEMENU_ORIGIN,
+                                       config.MESSAGEMENU_SZ)
+        self.HealthMenu = HealthMenu(config.HEALTHMENU_ORIGIN,
+                                     1, config.HEALTHMENU_BAR+2)
+        self.DepthMenu = DepthMenu(config.DEPTHMENU_ORIGIN,
+                                   config.DEPTHMENU_SZ)
+        self.InventoryMenu = InventoryMenu(config.INVENTORYMENU_ORIGIN,
+                                           config.INVENTORYMENU_SZ)
+        self.InteractMenu = InteractMenu(config.INTERACTMENU_ORIGIN,
+                                         config.INTERACTMENU_SZ)
+        self.CombatMenu = CombatMenu(config.COMBATMENU_ORIGIN,
+                                     config.COMBATMENU_SZ)
+        self.SpellMenu = SpellMenu(config.SPELLMENU_ORIGIN,
+                                   config.SPELLMENU_SZ)
+        self.tablist = [self.InventoryMenu, self.SpellMenu]
+        self.menulist = [self.StatusMenu,
+                    self.MessageMenu,
+                    self.HealthMenu,
+                    self.DepthMenu,
+                    self.tablist[self.show_tab],
+                    self.CombatMenu]
 
     def get_menus(self):
-        menulist = [self.StatusMenu, self.MessageMenu, self.HealthMenu, self.DepthMenu, self.InventoryMenu, self.CombatMenu]
+        self.menulist = [self.StatusMenu,
+                    self.MessageMenu,
+                    self.HealthMenu,
+                    self.DepthMenu,
+                    self.tablist[self.show_tab],
+                    self.CombatMenu]
         if self.showinteract:
-            menulist.append(self.InteractMenu)
-        return menulist
+            self.menulist.append(self.InteractMenu)
+        return self.menulist
     
     def load_interact(self, message):
         self.InteractMenu.update(message)
         self.showinteract = True
+
+    def next_tab(self):
+        if self.show_tab + 1 >= len(self.tablist):
+            self.show_tab = 0
+        else:
+            self.show_tab += 1
 

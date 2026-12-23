@@ -2,6 +2,12 @@
 LEVEL_CONFIG_FILE = 'levels.json'
 '''Contains the json for setting up the levels'''
 
+### SETTINGS
+THROWING_BREAKS = True
+'''Projectiles may break on impact'''
+GENERATE_KEYS = True
+'''Clearing a level generates a key'''
+
 ### ANIMATIONS
 THROW_ANIM_DELAY = 0.01
 '''Delay travel time in throwing animation'''
@@ -16,7 +22,6 @@ POISON_ANIM_DELAY = 0.1
 DROP_ANIM_DELAY = 0.2
 '''Key drop animation'''
 DASH_ANIM_DELAY = 0.2
-
 
 ### LEVEL
 LEVELORIGIN = (2,2)
@@ -42,7 +47,6 @@ PLAYERFOV = 20
 '''Player FOV range'''
 PLAYERHEALTH = 10
 '''Player health amount'''
-
 
 MONS_IDLE = [0,4]
 '''Likeliness of brain transition'''
@@ -102,6 +106,8 @@ INTERACTMENU_ORIGIN = (5, 5)
 INTERACTMENU_SZ = [3,20]
 COMBATMENU_ORIGIN = (21,1)
 COMBATMENU_SZ = [5,30]
+SPELLMENU_ORIGIN = (2, 43)
+SPELLMENU_SZ = [20,30]
 
 ### ENGINE
 CURSOR_HIGHLIGHT = 2
