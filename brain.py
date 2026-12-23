@@ -1,4 +1,5 @@
 import enum
+import layer
 import typeid
 import tower
 import algo
@@ -97,8 +98,8 @@ class SimpleBrain(Brain):
                 if (r < len(currlevel.EntityLayer) and r >= 0 and
                     c < len(currlevel.EntityLayer[r]) and c >= 0):
                     maxlayer = utility.get_max_layer(currlevel.EntityLayer[r][c])
-                    if (maxlayer < entity.Layer.MONSTER_LAYER or
-                        maxlayer == entity.Layer.DOOR_LAYER):
+                    if (maxlayer < layer.Layer.MONSTER_LAYER or
+                        maxlayer == layer.Layer.DOOR_LAYER):
                         possible_actions.append(key)
             # pick a random move
             if not possible_actions:
@@ -129,7 +130,7 @@ class SimpleBrain(Brain):
                 return self.throw_attack(mypos, playerpos)
             else:
                 grid = utility.entitylayer_to_grid(currlevel.EntityLayer,
-                                                   entity.Layer.OBJECT_LAYER)
+                                                   layer.Layer.OBJECT_LAYER)
                 return self.find_path(grid, mypos, playerpos)
         return None
 
@@ -236,7 +237,7 @@ class PackBrain(SimpleBrain):
 
         if leaderpos and not utility.is_pt_near(mypos, leaderpos):
             grid = utility.entitylayer_to_grid(currlevel.EntityLayer,
-                                               entity.Layer.OBJECT_LAYER)
+                                               layer.Layer.OBJECT_LAYER)
             return self.find_path(grid, mypos, leaderpos)
         return None
 
@@ -263,7 +264,7 @@ class TroopBrain(SimpleBrain):
                 return self.throw_attack(mypos, playerpos)
             else:
                 grid = utility.entitylayer_to_grid(currlevel.EntityLayer,
-                                                   entity.Layer.OBJECT_LAYER)
+                                                   layer.Layer.OBJECT_LAYER)
                 allies = utility.find_entities_by_typeid(currlevel,
                                                          fovpoints, self.ally)
                 for allypt in allies:
@@ -286,7 +287,7 @@ class TroopBrain(SimpleBrain):
 
         if allypos and utility.dist(mypos, allypos) > 4:
             grid = utility.entitylayer_to_grid(currlevel.EntityLayer,
-                                               entity.Layer.OBJECT_LAYER)
+                                               layer.Layer.OBJECT_LAYER)
             return self.find_path(grid, mypos, allypos)
         return None
 
@@ -461,13 +462,13 @@ class FOVBrain(Brain):
                 else:
                     self.mentalmap[r][c] = []
                     for ent in level.EntityLayer[r][c]:
-                        if ent.layer == entity.Layer.MONSTER_LAYER:
+                        if ent.layer == layer.Layer.MONSTER_LAYER:
                             self.mentalmap[r][c].append(tower.UnknownEntity())
-                        elif (ent.layer == entity.Layer.WALL_LAYER or
-                            ent.layer == entity.Layer.BARREL_LAYER):
+                        elif (ent.layer == layer.Layer.WALL_LAYER or
+                            ent.layer == layer.Layer.BARREL_LAYER):
                             self.mentalmap[r][c].append(tower.UnknownStructure())
-                        elif (ent.layer == entity.Layer.OBJECT_LAYER or 
-                              ent.layer == entity.Layer.STAIR_LAYER):
+                        elif (ent.layer == layer.Layer.OBJECT_LAYER or 
+                              ent.layer == layer.Layer.STAIR_LAYER):
                             self.mentalmap[r][c].append(ent)
 
     def object_map_save(self, level, fovpts, blindpts, status):
@@ -481,16 +482,16 @@ class FOVBrain(Brain):
             self.objectmap[r][c] = []
             maxlayer = utility.get_max_layer(level.EntityLayer[r][c])
             # save only objects/stairs that are visible
-            if maxlayer < entity.Layer.BARREL_LAYER:
+            if maxlayer < layer.Layer.BARREL_LAYER:
                 for ent in level.EntityLayer[r][c]:
-                    if (ent.layer == entity.Layer.OBJECT_LAYER or
-                        ent.layer == entity.Layer.STAIR_LAYER):
+                    if (ent.layer == layer.Layer.OBJECT_LAYER or
+                        ent.layer == layer.Layer.STAIR_LAYER):
                         self.objectmap[r][c].append(ent)
             # save barrels only for that type of FOV
             elif self.fovmemory == FOVMemory.OBJECTS_BARRELS:
                 self.objectmap[r][c] = []
                 for ent in level.EntityLayer[r][c]:
-                    if ent.layer == entity.Layer.BARREL_LAYER:
+                    if ent.layer == layer.Layer.BARREL_LAYER:
                         self.objectmap[r][c].append(ent)
 
     def wall_map_save(self, level, fovpts, status):
@@ -499,9 +500,9 @@ class FOVBrain(Brain):
             return
         for r,c in fovpts:
             maxlayer = utility.get_max_layer(level.EntityLayer[r][c])
-            if maxlayer >= entity.Layer.DOOR_LAYER:
+            if maxlayer >= layer.Layer.DOOR_LAYER:
                 self.wallmap[r][c] = []
                 for ent in level.EntityLayer[r][c]:
-                    if ent.layer == entity.Layer.WALL_LAYER:
+                    if ent.layer == layer.Layer.WALL_LAYER:
                         self.wallmap[r][c].append(ent)
 

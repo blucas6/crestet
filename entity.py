@@ -1,4 +1,5 @@
 import itertools
+import layer
 import typeid
 import animation
 import config
@@ -52,27 +53,6 @@ class Speed(enum.IntEnum):
     FAST = 4
     VERY_FAST = 2
     HYPER = 1
-
-@enum.unique
-class Layer(enum.IntEnum):
-    FLOOR_LAYER = 0
-    '''Stackable'''
-    OPENDOOR_LAYER = 1
-    '''Stackable'''
-    PLANT_LAYER = 2
-    '''Stackable'''
-    STAIR_LAYER = 3
-    '''Stackable, will be remembered by FOV'''
-    OBJECT_LAYER = 4
-    '''Stackable, will be remembered by FOV, can be picked up'''
-    BARREL_LAYER = 5
-    '''Not stackable, can be pushed'''
-    MONSTER_LAYER = 6
-    '''Not stackable, will auto attack'''
-    DOOR_LAYER = 7
-    '''Not stackable, FOV can't go through'''
-    WALL_LAYER = 8
-    '''Not stackable, will be remembered by FOV'''
 
 class Size(enum.IntEnum):
     '''
@@ -327,7 +307,7 @@ class Entity:
         _,entity = utility.get_max_entity(entitylayer[row][col])
 
         # anything on the monster layer should be able to be attacked
-        if entity.layer == Layer.MONSTER_LAYER:
+        if entity.layer == layer.Layer.MONSTER_LAYER:
 
             # check for interactions
             if self.typeid == typeid.TID.PLAYER and hasattr(entity, 'Interact'):
@@ -348,7 +328,7 @@ class Entity:
                 return MoveAction.INVALID
 
         # anything on the barrel layer should be pushed
-        elif entity.layer == Layer.BARREL_LAYER:
+        elif entity.layer == layer.Layer.BARREL_LAYER:
             # if charging, break the barrel
             if hasattr(self, 'Charge') and self.Charge.charging:
                 if not self.fight(key):
@@ -365,7 +345,7 @@ class Entity:
                 return MoveAction.INVALID
 
         # if there is a door, open it
-        elif entity.layer == Layer.DOOR_LAYER:
+        elif entity.layer == layer.Layer.DOOR_LAYER:
             if hasattr(self, 'Charge') and self.Charge.charging:
                 self.Charge.end()
             if entity.typeid == typeid.TID.DOOR:
@@ -445,8 +425,8 @@ class Entity:
                     entitylayer = self.LevelManager.Levels[newz].EntityLayer
                     _,an_entity = utility.get_max_entity(entitylayer[self.row][self.col])
                     # fight on stairwell
-                    if ((an_entity.layer == Layer.MONSTER_LAYER or
-                        an_entity.layer == Layer.BARREL_LAYER) and
+                    if ((an_entity.layer == layer.Layer.MONSTER_LAYER or
+                        an_entity.layer == layer.Layer.BARREL_LAYER) and
                         hasattr(self, 'Combat')):
                         # auto fight the entity
                         self.energy -= self.speed
@@ -503,8 +483,8 @@ class Entity:
         entitylayer = self.LevelManager.Levels[self.z].EntityLayer
         eidx,entity = utility.get_max_entity(entitylayer[row][col])
         # monsters or barrels can be damaged
-        if ((entity.layer == Layer.MONSTER_LAYER or
-             entity.layer == Layer.BARREL_LAYER) and
+        if ((entity.layer == layer.Layer.MONSTER_LAYER or
+             entity.layer == layer.Layer.BARREL_LAYER) and
             hasattr(self, 'Combat')):
             self.energy -= self.speed
             self.Combat.attack_melee(self,
@@ -529,7 +509,7 @@ class Entity:
         if door_idx == -1:
             self.Messenger.add_no_door_message(self)
             return
-        if maxlayer > Layer.OPENDOOR_LAYER:
+        if maxlayer > layer.Layer.OPENDOOR_LAYER:
             self.Messenger.add_blocked_door_message(self)
             return
         currlevel.EntityLayer[row][col][door_idx].toggle(currlevel)

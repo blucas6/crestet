@@ -1,4 +1,5 @@
 import config
+import layer 
 import typeid
 import utility
 import item
@@ -75,7 +76,7 @@ class Level:
 
     def add_entity_record(self, entity, levelmanager, rng):
         '''Record an entity entering the level'''
-        if entity.layer == e.Layer.MONSTER_LAYER:
+        if entity.layer == layer.Layer.MONSTER_LAYER:
             # track when player first visits the level
             # adjust level difficulty based on player level
             if not self.player_has_visited and entity.typeid == typeid.TID.PLAYER:
@@ -94,7 +95,7 @@ class Level:
 
     def remove_entity_record(self, entity):
         '''Record an entity leaving the level'''
-        if entity.layer == e.Layer.MONSTER_LAYER and entity.typeid != typeid.TID.PLAYER:
+        if entity.layer == layer.Layer.MONSTER_LAYER and entity.typeid != typeid.TID.PLAYER:
             self.MonsTracker.remove_mon()
             self.LevelDifficulty.current -= entity.difficulty
             Logger.info(f'removing: {entity} mon:{self.MonsTracker.total_mons} cd:{self.LevelDifficulty.current}')
@@ -229,7 +230,7 @@ class LevelManager:
             deleteidx = 0
             while entity_amount+1 > config.LEVELMAX_ENTITIES:
                 check_ent = level.EntityLayer[r][c][deleteidx]
-                if check_ent.layer == e.Layer.OBJECT_LAYER:
+                if check_ent.layer == layer.Layer.OBJECT_LAYER:
                     Logger.warning(f'CULLING: {check_ent}')
                     self.remove_entity(check_ent)
                 entity_amount = len(level.EntityLayer[r][c])
@@ -266,15 +267,15 @@ class LevelManager:
 
         # if square already has a high layer, can't place
         maxlayer = utility.get_max_layer(level.EntityLayer[pos[0]][pos[1]])
-        if maxlayer >= e.Layer.WALL_LAYER:
+        if maxlayer >= layer.Layer.WALL_LAYER:
             return False
         # barrels and monsters cannot be placed on each other
-        if (maxlayer >= e.Layer.BARREL_LAYER and
-            (entity.layer == e.Layer.BARREL_LAYER or
-             entity.layer == e.Layer.MONSTER_LAYER)):
+        if (maxlayer >= layer.Layer.BARREL_LAYER and
+            (entity.layer == layer.Layer.BARREL_LAYER or
+             entity.layer == layer.Layer.MONSTER_LAYER)):
             return False
-        if (maxlayer >= e.Layer.DOOR_LAYER and
-            entity.layer > e.Layer.FLOOR_LAYER):
+        if (maxlayer >= layer.Layer.DOOR_LAYER and
+            entity.layer > layer.Layer.FLOOR_LAYER):
             return False
         return True
 

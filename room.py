@@ -1,4 +1,5 @@
 import entity
+import layer
 import typeid
 import color
 import utility
@@ -15,7 +16,7 @@ class Key(entity.Entity):
         super().__init__(typeid=typeid.TID.KEY,
                          name='Key',
                          glyph='{',
-                         layer=entity.Layer.OBJECT_LAYER,
+                         layer=layer.Layer.OBJECT_LAYER,
                          size=entity.Size.VERY_SMALL,
                          fg=color.COLOR.YELLOW)
         self.ItemTraits = component.ItemTraits(
@@ -26,7 +27,7 @@ class Chest(entity.Entity):
         super().__init__(typeid=typeid.TID.BED,
                          name='Chest',
                          glyph='±',
-                         layer=entity.Layer.OBJECT_LAYER,
+                         layer=layer.Layer.OBJECT_LAYER,
                          size=entity.Size.MEDIUM,
                          fg=color.COLOR.YELLOW)
         self.bag = []
@@ -66,7 +67,7 @@ class Chest(entity.Entity):
                     if not self.LevelManager.is_entity_pos_valid(currlevel, chest_item, (r,c)):
                         continue
                     maxlayer = utility.get_max_layer(currlevel.EntityLayer[r][c])
-                    if maxlayer < entity.layer.STAIR_LAYER:
+                    if maxlayer < layer.Layer.STAIR_LAYER:
                         if self.LevelManager.add_to_level(chest_item, (r,c), currlevel.z):
                             Logger.info(f'chest placed {chest_item}')
                             self.bag.pop()
@@ -77,7 +78,7 @@ class Bed(entity.Entity):
         super().__init__(typeid=typeid.TID.BED,
                          name='Bed',
                          glyph='¬',
-                         layer=entity.Layer.BARREL_LAYER,
+                         layer=layer.Layer.BARREL_LAYER,
                          size=entity.Size.MEDIUM,
                          fg=color.COLOR.CYAN)
         self.Breakable = component.Breakable(max_dmg=1, smashed_item=item.Wood())
@@ -87,7 +88,7 @@ class Dresser(entity.Entity):
         super().__init__(typeid=typeid.TID.DRESSER,
                          name='Dresser',
                          glyph='ʭ',
-                         layer=entity.Layer.BARREL_LAYER,
+                         layer=layer.Layer.BARREL_LAYER,
                          size=entity.Size.MEDIUM,
                          fg=color.COLOR.YELLOW)
         self.Breakable = component.Breakable(max_dmg=1, smashed_item=item.Wood())

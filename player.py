@@ -1,23 +1,24 @@
 import brain
+import layer
 import ability
 import item
 import utility
 import config
 import component
-import entity as e
+import entity
 import logging
 import typeid
 import color
 
 Logger = logging.getLogger(__name__)
 
-class Player(e.Entity):
+class Player(entity.Entity):
     def __init__(self):
         super().__init__(typeid=typeid.TID.PLAYER,
                          name='Player',
                          glyph='@',
-                         layer=e.Layer.MONSTER_LAYER,
-                         size=e.Size.LARGE,
+                         layer=layer.Layer.MONSTER_LAYER,
+                         size=entity.Size.LARGE,
                          fg=color.COLOR.WHITE)
         self.levelrows = 0
         '''Rows for mental map'''
@@ -25,9 +26,9 @@ class Player(e.Entity):
         '''Columns for mental map'''
         self.eyes = config.PLAYERFOV
         '''How far the FOV will check, also enables eye status effects'''
-        self.blockinglayer = e.Layer.MONSTER_LAYER
+        self.blockinglayer = layer.Layer.MONSTER_LAYER
         '''For FOV, highest level (exclusive) to see through'''
-        self.speed = e.Speed.MEDIUM
+        self.speed = entity.Speed.MEDIUM
         '''Speed component'''
         self.Health = component.Health(health=config.PLAYERHEALTH)
         '''Health component'''

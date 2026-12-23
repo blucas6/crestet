@@ -2,6 +2,7 @@ import utility
 import color
 import entity
 import engine
+import layer
 import config
 import logging
 
@@ -95,12 +96,12 @@ class Display:
                     idx,ent = utility.get_max_entity(entitylayer[r][c])
                     rw, cl = self.level_to_screen_pos(r,c)
                     # only make non monsters glow
-                    if ent.layer != entity.Layer.MONSTER_LAYER:
+                    if ent.layer != layer.Layer.MONSTER_LAYER:
                         if self.displayon:
                             self.colorbuffer[rw][cl] = self.Engine.gc(color.COLOR.BRIGHT_YELLOW)
 
     def render_entitylayer(self, entitylayer):
-        '''Go through the entity layer and add it to the screen'''
+        '''Go through the layer.Layer and add it to the screen'''
         for r,row in enumerate(entitylayer):
             for c,col in enumerate(row):
                 rw, cl = self.level_to_screen_pos(r,c)
@@ -118,8 +119,8 @@ class Display:
                     glyph = ent.glyph
                     fg = ent.fg
                     bg = ent.bg
-                    if ent.layer < entity.Layer.BARREL_LAYER:
-                        objects = [e for e in entitylayer[r][c] if e.layer > entity.Layer.FLOOR_LAYER and e.layer < entity.Layer.BARREL_LAYER]
+                    if ent.layer < layer.Layer.BARREL_LAYER:
+                        objects = [e for e in entitylayer[r][c] if e.layer > layer.Layer.FLOOR_LAYER and e.layer < layer.Layer.BARREL_LAYER]
                         if len(objects) > 1:
                             bg = color.COLOR.BLUE
                 if not utility.inbounds(self.screenbuffer, rw, cl):
@@ -161,7 +162,7 @@ class Display:
 
         self.clear_buffers()
 
-        # go through entity layer
+        # go through layer.Layer
         self.render_entitylayer(entitylayer)
 
         # go through light layer

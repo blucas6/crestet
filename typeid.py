@@ -52,6 +52,7 @@ class TID(IntEnum):
 
     EMBER           = 501
     SNOW            = 502
+    DASH            = 503
 
     BITE            = 801
     FIST            = 802

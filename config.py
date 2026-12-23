@@ -15,6 +15,7 @@ POISON_ANIM_DELAY = 0.1
 '''Poison tick animation'''
 DROP_ANIM_DELAY = 0.2
 '''Key drop animation'''
+DASH_ANIM_DELAY = 0.2
 
 
 ### LEVEL

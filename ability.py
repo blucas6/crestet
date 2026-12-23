@@ -1,4 +1,5 @@
 import entity
+import layer
 import config
 import color
 import component
@@ -10,7 +11,7 @@ class Lick(entity.Entity):
         super().__init__(typeid=typeid.TID.LICK,
                          name='Lick',
                          glyph=config.ABILITY_GLYPH,
-                         layer=entity.Layer.OBJECT_LAYER,
+                         layer=layer.Layer.OBJECT_LAYER,
                          size=entity.Size.VERY_SMALL,
                          fg=color.COLOR.PINK)
         self.ItemTraits = component.ItemTraits(itemtype=component.ItemType.ABILITY,
@@ -19,7 +20,7 @@ class Lick(entity.Entity):
                                                melee_it_action='licks')
 
     def on_apply(self, cmd, parent, row, col, z):
-        entitylayer = levelmanager.Levels[z].EntityLayer
+        entitylayer = self.LevelManager.Levels[z].EntityLayer
         for ent in entitylayer[row][col]:
             ent.apply_status(entity.StatusEffect.POISON)
 
@@ -28,7 +29,7 @@ class Claw(entity.Entity):
         super().__init__(typeid=typeid.TID.CLAW,
                          name='Claw',
                          glyph=config.ABILITY_GLYPH,
-                         layer=entity.Layer.OBJECT_LAYER,
+                         layer=layer.Layer.OBJECT_LAYER,
                          size=entity.Size.VERY_SMALL,
                          fg=color.COLOR.PINK)
         self.ItemTraits = component.ItemTraits(itemtype=component.ItemType.ABILITY,
@@ -41,7 +42,7 @@ class Bite(entity.Entity):
         super().__init__(typeid=typeid.TID.BITE,
                          name='Bite',
                          glyph=config.ABILITY_GLYPH,
-                         layer=entity.Layer.OBJECT_LAYER,
+                         layer=layer.Layer.OBJECT_LAYER,
                          size=entity.Size.VERY_SMALL,
                          fg=color.COLOR.PINK)
         self.ItemTraits = component.ItemTraits(itemtype=component.ItemType.ABILITY,
@@ -54,7 +55,7 @@ class Fist(entity.Entity):
         super().__init__(typeid=typeid.TID.FIST,
                          name='Fist',
                          glyph=config.ABILITY_GLYPH,
-                         layer=entity.Layer.OBJECT_LAYER,
+                         layer=layer.Layer.OBJECT_LAYER,
                          size=entity.Size.VERY_SMALL,
                          fg=color.COLOR.PINK)
         self.ItemTraits = component.ItemTraits(itemtype=component.ItemType.ABILITY,
@@ -67,7 +68,7 @@ class Peck(entity.Entity):
         super().__init__(typeid=typeid.TID.PECK,
                          name='Peck',
                          glyph=config.ABILITY_GLYPH,
-                         layer=entity.Layer.OBJECT_LAYER,
+                         layer=layer.Layer.OBJECT_LAYER,
                          size=entity.Size.VERY_SMALL,
                          fg=color.COLOR.PINK)
         self.ItemTraits = component.ItemTraits(itemtype=component.ItemType.ABILITY,
@@ -77,7 +78,7 @@ class Peck(entity.Entity):
 
     def on_apply(self, cmd, parent, row, col, z):
         '''Abilities get applied on damage'''
-        entitylayer = levelmanager.Levels[z].EntityLayer
+        entitylayer = self.LevelManager.Levels[z].EntityLayer
         for ent in entitylayer[row][col]:
             ent.apply_status(entity.StatusEffect.BLIND)
 

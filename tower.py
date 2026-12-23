@@ -1,4 +1,5 @@
 import entity
+import layer
 import color
 import item
 import utility
@@ -13,7 +14,7 @@ class UnknownEntity(entity.Entity):
         super().__init__(typeid=typeid.TID.UNKNOWN,
                          name='Unknown',
                          glyph='!',
-                         layer=entity.Layer.MONSTER_LAYER,
+                         layer=layer.Layer.MONSTER_LAYER,
                          size=entity.Size.SMALL,
                          fg=color.COLOR.MAGENTA)
 class UnknownStructure(entity.Entity):
@@ -21,7 +22,7 @@ class UnknownStructure(entity.Entity):
         super().__init__(typeid=typeid.TID.UNKNOWNSTRUCT,
                          name='Unknown',
                          glyph='▒',
-                         layer=entity.Layer.MONSTER_LAYER,
+                         layer=layer.Layer.MONSTER_LAYER,
                          size=entity.Size.SMALL,
                          fg=color.COLOR.WHITE)
 
@@ -30,7 +31,7 @@ class Door(entity.Entity):
         super().__init__(typeid=typeid.TID.DOOR,
                          name='Door',
                          glyph='+',
-                         layer=entity.Layer.DOOR_LAYER,
+                         layer=layer.Layer.DOOR_LAYER,
                          size=entity.Size.MEDIUM,
                          fg=color.COLOR.YELLOW)
         self.open = False
@@ -41,14 +42,14 @@ class Door(entity.Entity):
         if self.open:
             elist = currlevel.EntityLayer[self.row][self.col]
             maxlayer = utility.get_max_layer(elist)
-            if maxlayer == entity.Layer.OPENDOOR_LAYER:
+            if maxlayer == layer.Layer.OPENDOOR_LAYER:
                 self.open = False
                 self.glyph = '+'
-                self.layer = entity.Layer.DOOR_LAYER
+                self.layer = layer.Layer.DOOR_LAYER
         else:
             self.open = True
             self.glyph = '■'
-            self.layer = entity.Layer.OPENDOOR_LAYER
+            self.layer = layer.Layer.OPENDOOR_LAYER
 
 class Barrel(entity.Entity):
     '''Barrel entity'''
@@ -56,7 +57,7 @@ class Barrel(entity.Entity):
         super().__init__(typeid=typeid.TID.BARREL,
                          name='Barrel',
                          glyph='0',
-                         layer=entity.Layer.BARREL_LAYER,
+                         layer=layer.Layer.BARREL_LAYER,
                          size=entity.Size.LARGE,
                          fg=color.COLOR.YELLOW)
         self.Breakable = component.Breakable(max_dmg=1, smashed_item=item.Wood())
@@ -67,7 +68,7 @@ class Floor(entity.Entity):
         super().__init__(typeid=typeid.TID.FLOOR,
                          name='Floor',
                          glyph='.',
-                         layer=entity.Layer.FLOOR_LAYER,
+                         layer=layer.Layer.FLOOR_LAYER,
                          size=entity.Size.LARGE,
                          fg=color.COLOR.GREY)
 
@@ -76,7 +77,7 @@ class StoneFloor(entity.Entity):
         super().__init__(typeid=typeid.TID.STONEFLOOR,
                          name='Stone Floor',
                          glyph='.',
-                         layer=entity.Layer.FLOOR_LAYER,
+                         layer=layer.Layer.FLOOR_LAYER,
                          size=entity.Size.SMALL,
                          fg=color.COLOR.WHITE)
 
@@ -86,7 +87,7 @@ class StairUp(entity.Entity):
         super().__init__(typeid=typeid.TID.STAIRUP,
                          name='Upstair',
                          glyph='<',
-                         layer=entity.Layer.STAIR_LAYER,
+                         layer=layer.Layer.STAIR_LAYER,
                          size=entity.Size.VERY_LARGE,
                          fg=color.COLOR.WHITE)
 
@@ -96,7 +97,7 @@ class StairDown(entity.Entity):
         super().__init__(typeid=typeid.TID.STAIRDOWN,
                          name='Downstair',
                          glyph='>',
-                         layer=entity.Layer.STAIR_LAYER,
+                         layer=layer.Layer.STAIR_LAYER,
                          size=entity.Size.VERY_LARGE,
                          fg=color.COLOR.WHITE)
 
@@ -106,7 +107,7 @@ class Light(entity.Entity):
         super().__init__(typeid=typeid.TID.LIGHT,
                          name='Light',
                          glyph='+',
-                         layer=entity.Layer.OBJECT_LAYER,
+                         layer=layer.Layer.OBJECT_LAYER,
                          size=entity.Size.SMALL,
                          fg=color.COLOR.BRIGHT_YELLOW)
         self.light = True

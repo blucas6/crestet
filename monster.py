@@ -1,4 +1,6 @@
-import entity as e
+import entity
+import layer
+import layer
 import color
 import typeid
 import animation
@@ -12,7 +14,7 @@ import brain
 
 Logger = logging.getLogger(__name__)
 
-class Elf(e.Entity):
+class Elf(entity.Entity):
     difficulty = 3
     pack = 2
     packtype = ['Elf']
@@ -20,16 +22,16 @@ class Elf(e.Entity):
         super().__init__(typeid=typeid.TID.ELF,
                          name='Elf',
                          glyph='e',
-                         layer=e.Layer.MONSTER_LAYER,
-                         size=e.Size.MEDIUM,
+                         layer=layer.Layer.MONSTER_LAYER,
+                         size=entity.Size.MEDIUM,
                          fg=color.COLOR.CYAN)
         self.Health = component.Health(health=config.ELF_HEALTH)
         self.eyes = config.ELF_SIGHTRANGE
         self.xp = config.ELF_XP
         self.Brain = brain.TroopBrain(sightrange=self.eyes,
-                                     blockinglayer=e.Layer.MONSTER_LAYER,
+                                     blockinglayer=layer.Layer.MONSTER_LAYER,
                                      ally=typeid.TID.ELF)
-        self.speed = e.Speed.SLOW
+        self.speed = entity.Speed.SLOW
         self.Combat = component.Combat()
         self.Inventory = component.Inventory()
 
@@ -45,7 +47,7 @@ class Elf(e.Entity):
             bow.on_init(*args)
             self.Inventory.equip(bow)
 
-class GoblinLeader(e.Entity):
+class GoblinLeader(entity.Entity):
     difficulty = 4
     pack = 2
     packtype = ['Goblin']
@@ -53,15 +55,15 @@ class GoblinLeader(e.Entity):
         super().__init__(typeid=typeid.TID.GOBLINLEADER,
                          name='Goblin Leader',
                          glyph='G',
-                         layer=e.Layer.MONSTER_LAYER,
-                         size=e.Size.MEDIUM,
+                         layer=layer.Layer.MONSTER_LAYER,
+                         size=entity.Size.MEDIUM,
                          fg=color.COLOR.GREEN)
         self.Health = component.Health(health=config.GOBLINLEADER_HEALTH)
         self.eyes = config.GOBLINLEADER_SIGHTRANGE
         self.xp = config.GOBLINLEADER_XP
         self.Brain = brain.SimpleBrain(sightrange=self.eyes,
-                                     blockinglayer=e.Layer.MONSTER_LAYER)
-        self.speed = e.Speed.SLOW
+                                     blockinglayer=layer.Layer.MONSTER_LAYER)
+        self.speed = entity.Speed.SLOW
         self.Combat = component.Combat()
         self.Inventory = component.Inventory()
 
@@ -73,21 +75,21 @@ class GoblinLeader(e.Entity):
             ssword.on_init(*args)
             self.Inventory.equip(ssword)
 
-class Snail(e.Entity):
+class Snail(entity.Entity):
     difficulty = 4
     def __init__(self):
         super().__init__(typeid=typeid.TID.SNAIL,
                          name='Snail',
                          glyph='s',
-                         layer=e.Layer.MONSTER_LAYER,
-                         size=e.Size.MEDIUM,
+                         layer=layer.Layer.MONSTER_LAYER,
+                         size=entity.Size.MEDIUM,
                          fg=color.COLOR.GREY)
         self.Health = component.Health(health=config.SNAIL_HEALTH)
         self.eyes = config.SNAIL_SIGHTRANGE
         self.xp = config.SNAIL_XP
         self.Brain = brain.SimpleBrain(sightrange=self.eyes,
-                                     blockinglayer=e.Layer.MONSTER_LAYER)
-        self.speed = e.Speed.CRAWLING
+                                     blockinglayer=layer.Layer.MONSTER_LAYER)
+        self.speed = entity.Speed.CRAWLING
         self.Combat = component.Combat()
         self.Inventory = component.Inventory()
         self.Body = component.Body(item.Corpse(),
@@ -103,21 +105,21 @@ class Snail(e.Entity):
         lick.on_init(*args)
         self.Inventory.equip(lick)
 
-class Lynx(e.Entity):
+class Lynx(entity.Entity):
     difficulty = 4
     def __init__(self):
         super().__init__(typeid=typeid.TID.LYNX,
                          name='Lynx',
                          glyph='f',
-                         layer=e.Layer.MONSTER_LAYER,
-                         size=e.Size.MEDIUM,
+                         layer=layer.Layer.MONSTER_LAYER,
+                         size=entity.Size.MEDIUM,
                          fg=color.COLOR.RED)
         self.Health = component.Health(health=config.LYNX_HEALTH)
         self.eyes = config.LYNX_SIGHTRANGE
         self.xp = config.LYNX_XP
         self.Brain = brain.SimpleBrain(sightrange=self.eyes,
-                                     blockinglayer=e.Layer.MONSTER_LAYER)
-        self.speed = e.Speed.AVERAGE
+                                     blockinglayer=layer.Layer.MONSTER_LAYER)
+        self.speed = entity.Speed.AVERAGE
         self.Combat = component.Combat()
         self.Inventory = component.Inventory()
         self.Body = component.Body(item.Corpse(), self.fg, self.name)
@@ -129,22 +131,22 @@ class Lynx(e.Entity):
         claw.on_init(*args)
         self.Inventory.equip(claw)
 
-class Raven(e.Entity):
+class Raven(entity.Entity):
     difficulty = 3
     def __init__(self):
         super().__init__(typeid=typeid.TID.RAVEN,
                          name='Raven',
                          glyph='r',
-                         layer=e.Layer.MONSTER_LAYER,
-                         size=e.Size.SMALL,
+                         layer=layer.Layer.MONSTER_LAYER,
+                         size=entity.Size.SMALL,
                          fg=color.COLOR.BLUE)
         self.eyes = config.RAVEN_SIGHTRANGE
         self.Health = component.Health(health=config.RAVEN_HEALTH)
         self.Brain = brain.SimpleBrain(sightrange=self.eyes,
-                                     blockinglayer=e.Layer.MONSTER_LAYER)
+                                     blockinglayer=layer.Layer.MONSTER_LAYER)
         self.Combat = component.Combat()
         self.Inventory = component.Inventory(autopickuplist=['Seed'])
-        self.speed = e.Speed.MEDIUM
+        self.speed = entity.Speed.MEDIUM
         self.xp = config.RAVEN_XP
 
         self.Body = component.Body(item.Corpse(), self.fg, self.name)
@@ -156,7 +158,7 @@ class Raven(e.Entity):
         peck.on_init(*args)
         self.Inventory.equip(peck)
 
-class Goblin(e.Entity):
+class Goblin(entity.Entity):
     '''
     Goblin creature
     '''
@@ -165,17 +167,17 @@ class Goblin(e.Entity):
         super().__init__(typeid=typeid.TID.GOBLIN,
                          name='Goblin',
                          glyph='g',
-                         layer=e.Layer.MONSTER_LAYER,
-                         size=e.Size.MEDIUM,
+                         layer=layer.Layer.MONSTER_LAYER,
+                         size=entity.Size.MEDIUM,
                          fg=color.COLOR.GREEN)
         self.eyes = config.GOBLIN_SIGHTRANGE
         self.Health = component.Health(health=config.GOBLIN_HEALTH)
         self.Brain = brain.PackBrain(sightrange=self.eyes,
-                                     blockinglayer=e.Layer.MONSTER_LAYER,
+                                     blockinglayer=layer.Layer.MONSTER_LAYER,
                                      pack_leader=typeid.TID.GOBLINLEADER)
         self.Combat = component.Combat()
         self.Inventory = component.Inventory(autopickuplist=['Dart'])
-        self.speed = e.Speed.SLOW
+        self.speed = entity.Speed.SLOW
         self.xp = config.GOBLIN_XP
         self.Body = component.Body(item.Corpse(), self.fg, self.name)
 
@@ -201,7 +203,7 @@ class Goblin(e.Entity):
             blowpipe.on_init(*args)
             self.Inventory.equip(blowpipe)
 
-class Human(e.Entity):
+class Human(entity.Entity):
     '''
     Human
     '''
@@ -209,12 +211,12 @@ class Human(e.Entity):
         super().__init__(typeid=typeid.TID.HUMAN,
                          name='Human',
                          glyph='@',
-                         layer=e.Layer.MONSTER_LAYER,
-                         size=e.Size.MEDIUM,
+                         layer=layer.Layer.MONSTER_LAYER,
+                         size=entity.Size.MEDIUM,
                          fg=color.COLOR.WHITE)
         self.Interact = component.Interact()
 
-class Newt(e.Entity):
+class Newt(entity.Entity):
     '''
     Newt creature
     '''
@@ -223,15 +225,15 @@ class Newt(e.Entity):
         super().__init__(typeid=typeid.TID.NEWT,
                          name='Newt',
                          glyph='n',
-                         layer=e.Layer.MONSTER_LAYER,
-                         size=e.Size.MEDIUM,
+                         layer=layer.Layer.MONSTER_LAYER,
+                         size=entity.Size.MEDIUM,
                          fg=color.COLOR.YELLOW)
         self.eyes = config.NEWT_SIGHTRANGE
         self.Health = component.Health(health=config.NEWT_HEALTH)
         self.Brain = brain.SimpleBrain(sightrange=self.eyes,
-                                     blockinglayer=e.Layer.MONSTER_LAYER)
+                                     blockinglayer=layer.Layer.MONSTER_LAYER)
         self.Inventory = component.Inventory()
-        self.speed = e.Speed.VERY_SLOW
+        self.speed = entity.Speed.VERY_SLOW
         self.xp = config.NEWT_XP
         self.Combat = component.Combat()
         self.Body = component.Body(item.Corpse(), self.fg, self.name)
@@ -243,7 +245,7 @@ class Newt(e.Entity):
         bite.on_init(*args)
         self.Inventory.equip(bite)
 
-class Jelly(e.Entity):
+class Jelly(entity.Entity):
     '''
     Floating jelly creature
     '''
@@ -252,8 +254,8 @@ class Jelly(e.Entity):
         super().__init__(typeid=typeid.TID.JELLY,
                          name='Jelly',
                          glyph='j',
-                         layer=e.Layer.MONSTER_LAYER,
-                         size=e.Size.MEDIUM,
+                         layer=layer.Layer.MONSTER_LAYER,
+                         size=entity.Size.MEDIUM,
                          fg=color.COLOR.BLUE)
         self.Health = component.Health(health=config.JELLY_HEALTH)
         self.splashdamage = config.JELLY_SPLASHDMG
@@ -287,7 +289,7 @@ class Jelly(e.Entity):
             fg=color.COLOR.BLUE)
         self.Animator.queueUp(self.LevelManager, anim)
         # spread damage
-        points = utility.get_one_layer_pts((self.row,self.col),
+        points = utility.get_onlayer.Layer_pts((self.row,self.col),
                                            self.LevelManager.levelrows,
                                            self.LevelManager.levelcols)
         for point in points:

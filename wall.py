@@ -1,4 +1,5 @@
 import entity
+import layer
 import utility
 import color
 import typeid
@@ -11,7 +12,7 @@ class Sandstone(entity.Entity):
         super().__init__(typeid=typeid.TID.SANDSTONE,
                          name='Sandstone',
                          glyph='░',
-                         layer=entity.Layer.WALL_LAYER,
+                         layer=layer.Layer.WALL_LAYER,
                          size=entity.Size.VERY_LARGE,
                          fg=color.COLOR.GREY)
 
@@ -21,7 +22,7 @@ class Limestone(entity.Entity):
         super().__init__(typeid=typeid.TID.LIMESTONE,
                          name='Limestone',
                          glyph='▓',
-                         layer=entity.Layer.WALL_LAYER,
+                         layer=layer.Layer.WALL_LAYER,
                          size=entity.Size.VERY_LARGE,
                          fg=color.COLOR.GREY)
 
@@ -31,7 +32,7 @@ class Quarrystone(entity.Entity):
         super().__init__(typeid=typeid.TID.QUARRYSTONE,
                          name='Quarrystone',
                          glyph='#',
-                         layer=entity.Layer.WALL_LAYER,
+                         layer=layer.Layer.WALL_LAYER,
                          size=entity.Size.VERY_LARGE)
 '''
 class Rubble(entity.Entity):
@@ -39,6 +40,6 @@ class Rubble(entity.Entity):
         super().__init__(typeid=typeid.TID.RUBBLE,
                          name='Rubble',
                          glyph='#',
-                         layer=entity.Layer.WALL_LAYER,
+                         layer=layer.Layer.WALL_LAYER,
                          size=entity.Size.VERY_LARGE,
                          fg=color.COLOR.GREY)

@@ -1,53 +1,54 @@
-import entity as e
+import entity
+import layer
 import color
 import component
 import typeid
 
-class Corpse(e.Entity):
+class Corpse(entity.Entity):
     def __init__(self):
         super().__init__(typeid=typeid.TID.CORPSE,
                          name='Corpse',
                          glyph='%',
-                         layer=e.Layer.OBJECT_LAYER,
-                         size=e.Size.MEDIUM,
+                         layer=layer.Layer.OBJECT_LAYER,
+                         size=entity.Size.MEDIUM,
                          fg=color.COLOR.WHITE)
         self.ItemTraits = component.ItemTraits(itemtype=component.ItemType.HAND,
                                                melee_damage=1,
                                                throw_damage=1)
 
-class PreciousStone(e.Entity):
+class PreciousStone(entity.Entity):
     def __init__(self):
         super().__init__(typeid=typeid.TID.PRECIOUS_STONE,
                          name='Precious Stone',
                          glyph='`',
-                         layer=e.Layer.OBJECT_LAYER,
-                         size=e.Size.VERY_SMALL,
+                         layer=layer.Layer.OBJECT_LAYER,
+                         size=entity.Size.VERY_SMALL,
                          fg=color.COLOR.GREY)
         self.ItemTraits = component.ItemTraits(itemtype=component.ItemType.QUIVER,
                                                melee_damage=1,
                                                throw_damage=1)
 
-class SnailShell(e.Entity):
+class SnailShell(entity.Entity):
     def __init__(self):
         super().__init__(typeid=typeid.TID.SNAIL_SHELL,
                          name='Snail Shell',
                          glyph='æ',
-                         layer=e.Layer.OBJECT_LAYER,
-                         size=e.Size.SMALL,
+                         layer=layer.Layer.OBJECT_LAYER,
+                         size=entity.Size.SMALL,
                          fg=color.COLOR.GREY)
         self.ItemTraits = component.ItemTraits(itemtype=component.ItemType.HAND,
                                                melee_damage=1,
                                                throw_damage=1)
 
-class Arrow(e.Entity):
+class Arrow(entity.Entity):
     spawn = True
     chest_value = 1
     def __init__(self):
         super().__init__(typeid=typeid.TID.ARROW,
                          name='Arrow',
                          glyph=')',
-                         layer=e.Layer.OBJECT_LAYER,
-                         size=e.Size.VERY_SMALL,
+                         layer=layer.Layer.OBJECT_LAYER,
+                         size=entity.Size.VERY_SMALL,
                          fg=color.COLOR.CYAN)
         self.ItemTraits = component.ItemTraits(itemtype=component.ItemType.QUIVER,
                                                throw_damage=1)
@@ -60,26 +61,26 @@ class Arrow(e.Entity):
             )
 
 
-class Fruit(e.Entity):
+class Fruit(entity.Entity):
     def __init__(self):
         super().__init__(typeid=typeid.TID.FRUIT,
                          name='Fruit',
                          glyph='&',
-                         layer=e.Layer.OBJECT_LAYER,
-                         size=e.Size.VERY_SMALL,
+                         layer=layer.Layer.OBJECT_LAYER,
+                         size=entity.Size.VERY_SMALL,
                          fg=color.COLOR.GREEN)
         self.Edible = component.Edible(self, nutrition=5)
         self.ItemTraits = component.ItemTraits(itemtype=component.ItemType.HAND,
                                                melee_damage=1,
                                                throw_damage=1)
 
-class Wood(e.Entity):
+class Wood(entity.Entity):
     def __init__(self):
         super().__init__(typeid=typeid.TID.WOOD,
                          name='Wood',
                          glyph='#',
-                         layer=e.Layer.OBJECT_LAYER,
-                         size=e.Size.SMALL,
+                         layer=layer.Layer.OBJECT_LAYER,
+                         size=entity.Size.SMALL,
                          fg=color.COLOR.YELLOW)
         self.ItemTraits = component.ItemTraits(itemtype=component.ItemType.HAND,
                                                melee_damage=1,
@@ -90,14 +91,14 @@ class Wood(e.Entity):
                                      stack_name = 'Wood Stack',
                                      stack_glyph = '#')
 
-class ShortSword(e.Entity):
+class ShortSword(entity.Entity):
     chest_value = 2
     def __init__(self):
         super().__init__(typeid=typeid.TID.SHORT_SWORD,
                          name='Short Sword',
                          glyph='/',
-                         layer=e.Layer.OBJECT_LAYER,
-                         size=e.Size.SMALL,
+                         layer=layer.Layer.OBJECT_LAYER,
+                         size=entity.Size.SMALL,
                          fg=color.COLOR.GREY)
         self.ItemTraits = component.ItemTraits(itemtype=component.ItemType.HAND,
                                                melee_damage=2,
@@ -105,15 +106,15 @@ class ShortSword(e.Entity):
                                                melee_you_action='slash',
                                                melee_it_action='slashes')
 
-class Dart(e.Entity):
+class Dart(entity.Entity):
     spawn = True
     chest_value = 1
     def __init__(self):
         super().__init__(typeid=typeid.TID.DART,
                          name='Dart',
                          glyph=')',
-                         layer=e.Layer.OBJECT_LAYER,
-                         size=e.Size.VERY_SMALL,
+                         layer=layer.Layer.OBJECT_LAYER,
+                         size=entity.Size.VERY_SMALL,
                          fg=color.COLOR.RED)
         self.ItemTraits = component.ItemTraits(itemtype=component.ItemType.QUIVER,
                                                throw_damage=1)
@@ -123,49 +124,49 @@ class Dart(e.Entity):
                                      stack_name = self.name + ' Stack',
                                      stack_glyph = '≡')
 
-class ChainMail(e.Entity):
+class ChainMail(entity.Entity):
     chest_value = 3
     def __init__(self):
         super().__init__(typeid=typeid.TID.CHAINMAIL,
                          name='Chain Mail',
                          glyph='[',
-                         layer=e.Layer.OBJECT_LAYER,
-                         size=e.Size.SMALL,
+                         layer=layer.Layer.OBJECT_LAYER,
+                         size=entity.Size.SMALL,
                          fg=color.COLOR.CYAN)
         self.ItemTraits = component.ItemTraits(itemtype=component.ItemType.BODY,
                                                armor=2)
-class Brigandine(e.Entity):
+class Brigandine(entity.Entity):
     chest_value = 2
     def __init__(self):
         super().__init__(typeid=typeid.TID.BRIGANDINE,
                          name='Brigandine',
                          glyph='[',
-                         layer=e.Layer.OBJECT_LAYER,
-                         size=e.Size.SMALL,
+                         layer=layer.Layer.OBJECT_LAYER,
+                         size=entity.Size.SMALL,
                          fg=color.COLOR.GREY)
         self.ItemTraits = component.ItemTraits(itemtype=component.ItemType.BODY,
                                                armor=1)
 
-class Gambeson(e.Entity):
+class Gambeson(entity.Entity):
     chest_value = 2
     def __init__(self):
         super().__init__(typeid=typeid.TID.GAMBESON,
                          name='Gambeson',
                          glyph='[',
-                         layer=e.Layer.OBJECT_LAYER,
-                         size=e.Size.SMALL,
+                         layer=layer.Layer.OBJECT_LAYER,
+                         size=entity.Size.SMALL,
                          fg=color.COLOR.WHITE)
         self.ItemTraits = component.ItemTraits(itemtype=component.ItemType.BODY,
                                                accuracy=20)
 
-class BlowPipe(e.Entity):
+class BlowPipe(entity.Entity):
     chest_value = 2
     def __init__(self):
         super().__init__(typeid=typeid.TID.BLOWPIPE,
                          name='BlowPipe',
                          glyph='|',
-                         layer=e.Layer.OBJECT_LAYER,
-                         size=e.Size.SMALL,
+                         layer=layer.Layer.OBJECT_LAYER,
+                         size=entity.Size.SMALL,
                          fg=color.COLOR.RED)
         self.ItemTraits = component.ItemTraits(itemtype=component.ItemType.HAND,
                                                melee_damage=1,
@@ -174,14 +175,14 @@ class BlowPipe(e.Entity):
                                                fire_you_action='blow',
                                                fire_it_action='blows')
 
-class Bow(e.Entity):
+class Bow(entity.Entity):
     chest_value = 2
     def __init__(self):
         super().__init__(typeid=typeid.TID.BOW,
                          name='Bow',
                          glyph='(',
-                         layer=e.Layer.OBJECT_LAYER,
-                         size=e.Size.SMALL,
+                         layer=layer.Layer.OBJECT_LAYER,
+                         size=entity.Size.SMALL,
                          fg=color.COLOR.YELLOW)
         self.ItemTraits = component.ItemTraits(itemtype=component.ItemType.HAND,
                                            fire_accuracy=40,

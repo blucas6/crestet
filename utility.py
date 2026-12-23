@@ -1,6 +1,6 @@
 import algo
 import math
-import entity
+import layer
 import logging
 import copy
 
@@ -62,11 +62,12 @@ def get_new_pos(currpos, key):
     '''Pass a position and a direction key to get a new position'''
     return currpos[0] + ONE_LAYER_CIRCLE[key-1][0],currpos[1] + ONE_LAYER_CIRCLE[key-1][1]
 
-def find_last_position(direction_key, start_row, start_col, entitylayer):
+def find_last_position(direction_key, start_row, start_col, entitylayer,
+                       stop_at=[layer.Layer.MONSTER_LAYER,
+                                layer.Layer.BARREL_LAYER],
+                       stop_before=[layer.Layer.WALL_LAYER]):
     '''
     Returns the final position of an object traveling in a direction
-    It will stop inside a monster or barrel
-    It will stop before a wall
     '''
     direction = ONE_LAYER_CIRCLE[int(direction_key)-1]
     objr = start_row
@@ -76,17 +77,16 @@ def find_last_position(direction_key, start_row, start_col, entitylayer):
         r,c = objr + direction[0], objc + direction[1]
         if entitylayer:
             maxlayer = max([x.layer for x in entitylayer[r][c]])
-            if (maxlayer == entity.Layer.MONSTER_LAYER or
-                maxlayer == entity.Layer.BARREL_LAYER):
+            if maxlayer in stop_at:
                 objr, objc = r, c
                 break
-            elif maxlayer == entity.Layer.WALL_LAYER:
+            elif maxlayer in stop_before:
                 break
         objr, objc = r, c
     return objr,objc
 
 def entitylayer_to_grid(entitylayer, max_layer):
-    '''Get a 0,1 grid from an entity layer'''
+    '''Get a 0,1 grid from an layer.Layer'''
     grid = [[1 if get_max_layer(elist) > max_layer
              else 0
             for elist in row]
@@ -96,7 +96,7 @@ def entitylayer_to_grid(entitylayer, max_layer):
 def get_path_pts(entitylayer, start_row, start_col, end_row, end_col):
     '''Return a boolean grid and a pts list for the path from start to end'''
     # construct a grid of [0-1] (makes sure path to end point is valid)
-    grid = entitylayer_to_grid(entitylayer, entity.Layer.MONSTER_LAYER)
+    grid = entitylayer_to_grid(entitylayer, layer.Layer.MONSTER_LAYER)
     returncode, pts = algo.astar(grid, (start_row,start_col), (end_row,end_col))
     if returncode != 1:
         Logger.error(f'Error: failed to find path -> {returncode}')

@@ -1,4 +1,5 @@
 import item
+import layer
 import color
 import typeid
 import component
@@ -21,7 +22,7 @@ class Plant(entity.Entity):
         super().__init__(typeid=typeid.TID.PLANT,
                          name='Plant',
                          glyph='.',
-                         layer=entity.Layer.PLANT_LAYER,
+                         layer=layer.Layer.PLANT_LAYER,
                          size=entity.Size.VERY_SMALL,
                          fg=color.COLOR.GREEN)
         self.PlantStage = PlantStage.SPROUT

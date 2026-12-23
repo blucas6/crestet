@@ -1,4 +1,5 @@
 import config
+import layer
 import animation
 import color
 import dataclasses
@@ -287,13 +288,13 @@ class Generator:
                     for row in currlevel.EntityLayer]
         for theroom in all_rooms:
             for pt in theroom.pts:
-                grid[pt[0]][pt[1]] = entity.Layer.WALL_LAYER + 10
+                grid[pt[0]][pt[1]] = layer.Layer.WALL_LAYER + 10
         pts = algo.dijkstra(grid, tuple(a), tuple(b), diagonals=False)
         Logger.info(f'Clear Path ({currlevel.z}): {a} -> {b}\n{pts}')
         if pts:
             for pt in pts:
                 maxlayer = max([x.layer for x in currlevel.EntityLayer[pt[0]][pt[1]]])
-                if maxlayer >= entity.Layer.WALL_LAYER:
+                if maxlayer >= layer.Layer.WALL_LAYER:
                     levelmanager.add_to_level(tower.Floor(),
                                               pt,
                                               currlevel.z,
@@ -380,7 +381,7 @@ class Generator:
             r,c = utility.get_random_pt(rng, pts)
             _,myentity  = utility.get_max_entity(currlevel.EntityLayer[r][c])
             valid = all([False if type(ent) == tower.Light else True for ent in currlevel.EntityLayer[r][c]])
-            if myentity.layer < entity.Layer.WALL_LAYER and valid:
+            if myentity.layer < layer.Layer.WALL_LAYER and valid:
                 light = tower.Light()
                 levelmanager.add_to_level(light, (r,c), currlevel.z)
 
@@ -547,7 +548,7 @@ class Generator:
                 for pos2 in second_pad:
                     plant_present = False
                     for ent in currlevel.EntityLayer[pos2[0]][pos2[1]]:
-                        if ent.layer == entity.Layer.PLANT_LAYER:
+                        if ent.layer == layer.Layer.PLANT_LAYER:
                             plant_present = True
                     if plant_present:
                         continue

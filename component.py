@@ -1,4 +1,5 @@
 import algo
+import layer
 import typing
 import typeid
 import animation
@@ -69,8 +70,8 @@ class Combat:
                 break
             if entitylayer:
                 maxlayer = utility.get_max_layer(entitylayer[r][c])
-                if (maxlayer == entity.Layer.MONSTER_LAYER or
-                    maxlayer == entity.Layer.BARREL_LAYER):
+                if (maxlayer == layer.Layer.MONSTER_LAYER or
+                    maxlayer == layer.Layer.BARREL_LAYER):
                     objr, objc = r, c
                     # stop only if it passes the accuracy check
                     rng_throw = rng.randint(1,100)
@@ -82,7 +83,7 @@ class Combat:
                     if rng_throw <= throw_accuracy:
                         success = AttackResult.SUCCESS
                         break
-                elif maxlayer == entity.Layer.WALL_LAYER:
+                elif maxlayer == layer.Layer.WALL_LAYER:
                     break
             objr, objc = r, c
 
@@ -634,7 +635,7 @@ class Inventory:
         '''Pick up ONE entity from the ground'''
         entitylist = levelmanager.Levels[parent.z].EntityLayer[parent.row][parent.col]
         for ent in entitylist:
-            if ent.layer == entity.Layer.OBJECT_LAYER:
+            if ent.layer == layer.Layer.OBJECT_LAYER:
                 self.collect(ent)
                 levelmanager.remove_entity(ent)
                 break
@@ -660,7 +661,7 @@ class Inventory:
             # Apply
             elif action == 'a':
                 Logger.info(f'Applying: {entity}')
-                self.apply(entity, cmd, parent, row, col, z)
+                self.apply(entity, cmd, parent, row, col, z, messenger)
             # Drop
             elif action == 'd':
                 Logger.info(f'Drop: {entity}')
@@ -671,7 +672,7 @@ class Inventory:
                 Logger.info(f'Pick up')
                 self.pickup(parent, levelmanager)
 
-    def apply(self, entity, cmd, parent, row, col, z):
+    def apply(self, entity, cmd, parent, row, col, z, messenger):
         '''Trigger the apply on an entity'''
         remove = entity.on_apply(cmd, parent, row, col, z)
         if remove is None:
