@@ -14,12 +14,20 @@ import dataclasses
 Logger = logging.getLogger(__name__)
 
 class SpellLibrary:
+    '''
+    Part of the Inventory component
+    Holds all spell retention rates
+    '''
     def __init__(self):
         self.library = {}
+        '''Dictionary of rune names and retention rates'''
         self.use_bonus = 10
+        '''Retention gain from using a rune'''
         self.unlearn_bonus = 1
+        '''Retention loss to other runes'''
 
     def use_rune(self, rune, rng):
+        '''Use a rune and tweak retention rates'''
         success = False
         if rune.name not in self.library:
             self.library[rune.name] = 1
@@ -434,6 +442,7 @@ class Inventory:
         self.autopickuplist = autopickuplist
         '''Items that should be picked up automatically'''
         self.SpellLibrary = SpellLibrary()
+        '''Component to save all retention rates'''
 
     def get_all_items(self, ability=False):
         '''Returns all items, by default does not return the ability'''
@@ -705,6 +714,7 @@ class Inventory:
                 self.contents = [item for item in self.contents if item.id != entity.id]
 
     def get_apply_info(self, char):
+        '''Return the ApplyInfo data for an object'''
         entity = None
         if char == 'Q':
             entity = self.quiver

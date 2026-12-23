@@ -39,7 +39,7 @@
       "lights": 5,
       "items": 2,
       "runes": 1,
-      "mons": false,
+      "mons": true,
       "plants": 7,
       "rooms": 35
    },

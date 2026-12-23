@@ -90,6 +90,7 @@ class MessageMenu(Menu):
         self.text[0] = ''
 
 class SpellMenu(Menu):
+    '''Displays rune retention rates'''
     def __init__(self, origin, size):
         super().__init__(origin, size[0], size[1])
         self.bar_size = 10

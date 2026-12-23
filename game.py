@@ -213,6 +213,7 @@ class Game:
         self.messages()
         # update inventory menu
         self.MenuManager.InventoryMenu.update(self.LevelManager.Player.Inventory)
+        # update spell menu
         self.MenuManager.SpellMenu.update(self.LevelManager.Player.Inventory.SpellLibrary)
         # clear any engine cursors
         self.Display.clear_cursor()
@@ -280,6 +281,8 @@ class Game:
 
         # update inventory menu
         self.MenuManager.InventoryMenu.update(player.Inventory)
+
+        # update spell menu
         self.MenuManager.SpellMenu.update(player.Inventory.SpellLibrary)
 
         # update combat menu
@@ -504,6 +507,7 @@ class Game:
             self.StateMachine.new_state('done')
             return state.Event.CLEAR,event
         elif event == 's':
+            # SWITCH MENU TABS
             self.MenuManager.next_tab()
             return state.Event.BLANK,event
         elif event == 'o':

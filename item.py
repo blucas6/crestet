@@ -16,8 +16,10 @@ class Corpse(entity.Entity):
                                                melee_damage=1,
                                                throw_damage=1)
         self.rot_counter = 30
+        '''Corpses will rot'''
 
     def update_state(self):
+        '''Destroy corpse after rotted'''
         if self.rot_counter <= 0:
             self.death()
         self.rot_counter -= 1
