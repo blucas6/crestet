@@ -94,6 +94,7 @@ class SpellMenu(Menu):
     def __init__(self, origin, size):
         super().__init__(origin, size[0], size[1])
         self.bar_size = 10
+        self.name_size = 15
 
     def update(self, spell_library):
         super().update()
@@ -107,7 +108,8 @@ class SpellMenu(Menu):
                     retain = int(retention/self.bar_size)
                     unretain = self.bar_size-retain
                     show = '.'*(retain-1) + '+' + ' '*unretain
-                self.text[idx] = f'{rune_name}: {show}  {retention}%'
+                space = ' ' * (self.name_size-len(rune_name))
+                self.text[idx] = f'{rune_name}{space}: {show}  {retention}%'
                 idx += 1
 
 class InventoryMenu(Menu):
