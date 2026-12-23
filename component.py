@@ -957,6 +957,7 @@ class Group:
     def group_up(self, new_entity):
         '''
         Add the entity passed in to the stack if able, otherwise return False
+        If the entity has a stack, add that stack to this
         '''
         if type(new_entity) == type(self.parent) and hasattr(new_entity, 'Group'):
             if not self.stack:
