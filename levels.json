@@ -1,5 +1,5 @@
 {
-   "total_levels": 2,
+   "total_levels": 5,
    "wall_shapes": [
       [
             ["0","",""],
@@ -44,6 +44,22 @@
         "special_monsters": ""
    },
    "1": {
+        "floor": true,
+        "outer_walls": true,
+        "upstair": true,
+        "downstair": true,
+        "min_walls": 80,
+        "min_barrels": 20,
+        "lights": 5,
+        "items": 2,
+        "runes": 1,
+        "mons": true,
+        "plants": 7,
+        "rooms": 35,
+        "keys": true,
+        "special_monsters": ""
+   },
+   "4": {
         "floor": true,
         "outer_walls": true,
         "upstair": false,

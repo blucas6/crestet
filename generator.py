@@ -186,7 +186,7 @@ class Generator:
                 # save the upstairs position to the following level's
                 # downstairs position
                 upstair_pos = self.generate_upstair(currlevel,
-                                                level_layout.all_rooms)
+                                                level_layout)
                 if z+1 < len(self.level_layouts):
                     self.level_layouts[z+1].downstair_pos = upstair_pos
             if level_layout.downstair:
@@ -264,12 +264,15 @@ class Generator:
                                               currlevel.z,
                                               overwrite=True)
 
-    def generate_upstair(self, currlevel, all_rooms):
+    def generate_upstair(self, currlevel, level_layout):
         '''Places an upstairs in a random spot, returns the placement'''
         pts = copy.copy(self.all_pts)
-        for room in all_rooms:
+        for room in level_layout.all_rooms:
             for pt in room.pts:
                 pts.remove(pt)
+        if level_layout.downstair_pos:
+            Logger.info(f'Remove downstair from upstair gen: {level_layout.downstair_pos}')
+            pts.remove(level_layout.downstair_pos)
         r,c = utility.get_random_pt(self.RNG, pts)
         self.LevelManager.add_to_level(tower.StairUp(),
                                   [r,c],
@@ -287,6 +290,7 @@ class Generator:
                                   levellayout.downstair_pos,
                                   currlevel.z,
                                   overwrite=True)
+        Logger.info(f'Placed DOWNSTAIR z:{currlevel.z} {levellayout.downstair_pos}')
         return levellayout.downstair_pos
 
     def generate_clear_path(self, currlevel, a, b, all_rooms):
