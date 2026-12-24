@@ -4,6 +4,19 @@ import color
 import component
 import typeid
 
+class Staff(entity.Entity):
+    def __init__(self):
+        super().__init__(typeid=typeid.TID.STAFF,
+                         name='Staff',
+                         glyph='/',
+                         layer=layer.Layer.OBJECT_LAYER,
+                         size=entity.Size.SMALL,
+                         fg=color.COLOR.WHITE)
+        self.ItemTraits = component.ItemTraits(itemtype=component.ItemType.HAND,
+                                               melee_damage=2,
+                                               throw_damage=1)
+
+
 class Corpse(entity.Entity):
     def __init__(self):
         super().__init__(typeid=typeid.TID.CORPSE,

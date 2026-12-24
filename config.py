@@ -5,8 +5,6 @@ LEVEL_CONFIG_FILE = 'levels.json'
 ### SETTINGS
 THROWING_BREAKS = True
 '''Projectiles may break on impact'''
-GENERATE_KEYS = True
-'''Clearing a level generates a key'''
 
 ### ANIMATIONS
 THROW_ANIM_DELAY = 0.01
@@ -90,6 +88,11 @@ SNAIL_XP = 5
 ELF_HEALTH = 6
 ELF_SIGHTRANGE = 7
 ELF_XP = 3
+
+## WIZARD
+WIZARD_HEALTH = 1
+WIZARD_SIGHTRANGE = 10
+WIZARD_XP = 10
 
 ### MENUS
 STATUSMENU_ORIGIN = (20,1)

@@ -45,7 +45,7 @@ class Chest(entity.Entity):
         '''Fill chest with items'''
         super().on_init(levelmanager, generator, rng, animator, messenger, menumanager, statemachine)
         Logger.info(f'Chest initialization')
-        self.bag = self.Generator.get_chest_items(rng, self.max_value)
+        self.bag = self.Generator.get_chest_items(self.max_value)
         self.update_state()
 
     def on_top(self, entity):
@@ -54,7 +54,9 @@ class Chest(entity.Entity):
             return
         Logger.info(f'Chest on top trigger')
         if self.bag:
-            if entity.Inventory.has_key():
+            if not entity.Inventory.has_key():
+                self.Messenger.add_no_key_message(entity)
+            else:
                 key = entity.Inventory.get_key()
                 currlevel = self.LevelManager.Levels[self.z]
                 for pt in utility.generate_surrounding_pts(self.RNG):

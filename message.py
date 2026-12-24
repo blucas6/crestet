@@ -283,6 +283,11 @@ class Messenger:
         if ent.typeid == typeid.TID.PLAYER:
             msg = "Doorway is blocked."
             self.add_text(msg)
+    
+    def add_no_key_message(self, ent):
+        if ent.typeid == typeid.TID.PLAYER:
+            msg = "No key."
+            self.add_text(msg)
 
 
 

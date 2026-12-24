@@ -39,6 +39,7 @@ class TID(IntEnum):
     BRIGANDINE      = 61
     CHAINMAIL       = 62
     BOW             = 63
+    STAFF           = 64
 
     RAVEN           = 101
     GOBLIN          = 102
@@ -49,10 +50,12 @@ class TID(IntEnum):
     SNAIL           = 107
     GOBLINLEADER    = 108
     ELF             = 109
+    WIZARD          = 110
 
     EMBER           = 501
     SNOW            = 502
     DASH            = 503
+    MAGIC           = 504
 
     BITE            = 801
     FIST            = 802

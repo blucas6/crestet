@@ -47,7 +47,6 @@ class TestSuite(unittest.TestCase):
 
         # turn off breaking
         config.THROWING_BREAKS = False
-        config.GENERATE_KEYS = False
 
         # create .tmp for config files
         if not os.path.exists(os.path.dirname(config.SIM_LEVEL_CONFIG)):

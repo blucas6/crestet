@@ -172,6 +172,46 @@ class DashRune(entity.Entity):
 
         return False
 
+class MagicRune(entity.Entity):
+    chest_value = 5
+    def __init__(self):
+        super().__init__(typeid=typeid.TID.MAGIC,
+                         name='Magic Rune',
+                         glyph='?',
+                         layer=layer.Layer.OBJECT_LAYER,
+                         size=entity.Size.VERY_SMALL,
+                         fg=color.COLOR.MAGENTA)
+        self.ItemTraits = component.ItemTraits(
+                itemtype=component.ItemType.NOEQUIP,
+                apply_damage=1)
+        self.ApplyInfo = component.ApplyInfo.DIRECTION
 
+    def on_apply(self, cmd, parent, row, col, z):
+        self.Messenger.add_notif(self.LevelManager.currentz,
+                           'Energy shoots out!', parent.pos())
 
+        entitylayer = self.LevelManager.Levels[z].EntityLayer
+        objr,objc = utility.find_last_position(cmd[0],
+                                               row,
+                                               col,
+                                               entitylayer)
+        self.Animator.queue_up_line_anim(self.LevelManager,
+                                row, col,
+                                objr, objc, parent.z,
+                                color.COLOR.MAGENTA)
+
+        # deal damage
+        for victim in entitylayer[objr][objc]:
+            if hasattr(parent, 'Combat'):
+                damage = self.ItemTraits.apply_damage
+                if (hasattr(parent, 'Inventory') and
+                    self.name in parent.Inventory.SpellLibrary.library):
+                    damage += int(parent.Inventory.SpellLibrary.library[self.name]/10)
+                parent.Combat.deal_damage(parent,
+                                          self.LevelManager,
+                                          self.Messenger,
+                                          victim,
+                                          damage,
+                                          component.DamageType.ENERGY)
+        return False
 

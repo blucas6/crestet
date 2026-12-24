@@ -24,13 +24,13 @@ class GameState(enum.Enum):
         2: Game is over (winning/losing)
         3: Pausing will block player actions
         4: Motion will block player actions until the second event arrives
-        5: Running will update the game without user interactions
+        5: Charging will update the game without user interactions
     '''
     PLAYING = 1
     END = 2
     PAUSEONMSG = 3
     MOTION = 4
-    RUNNING = 5
+    CHARGING = 5
     INTERACTING = 6
     LOOKING = 7
     VIEWING = 8
@@ -45,7 +45,7 @@ class StateMachine:
         '''
         Change the game state
         '''
-        if newstate == 'msgQFull':
+        if newstate == 'msgQFull' and self.GameState != GameState.END:
             # too many messages to display, block user input until resolved
             self.GameState = GameState.PAUSEONMSG
         elif newstate == 'msgQEmpty' and self.GameState == GameState.PAUSEONMSG:
@@ -66,12 +66,12 @@ class StateMachine:
             self.GameState = GameState.PLAYING
         elif newstate == 'startrun' and self.GameState == GameState.PLAYING:
             # start the charge
-            self.GameState = GameState.RUNNING
-        elif newstate == 'endrun' and self.GameState == GameState.RUNNING:
+            self.GameState = GameState.CHARGING
+        elif newstate == 'endrun' and self.GameState == GameState.CHARGING:
             # end the charge
             self.GameState = GameState.PLAYING
         elif (newstate == 'interact' and
-             (self.GameState == GameState.PLAYING or self.GameState == self.GameState.RUNNING)):
+             (self.GameState == GameState.PLAYING or self.GameState == self.GameState.CHARGING)):
             self.GameState = GameState.INTERACTING
         elif newstate == 'looking' and self.GameState == GameState.PLAYING:
             self.GameState = GameState.LOOKING

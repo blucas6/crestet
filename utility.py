@@ -1,4 +1,5 @@
 import algo
+import config
 import math
 import layer
 import logging
@@ -9,6 +10,11 @@ Logger = logging.getLogger(__name__)
 ONE_LAYER_CIRCLE = [(1,-1),(1,0),(1,1),(0,-1),(0,0),(0,1),(-1,-1),(-1,0),(-1,1)]
 ONE_LAYER_CROSS = [(0,0), (-1,0), (1,0), (0,-1), (0,1)]
 TWO_LAYER_CIRCLE = [(-2,-2),(-2,-1),(-2,0),(-2,1),(-2,2),(-1,-2),(-1,2),(0,-2),(0,2),(1,-2),(1,2),(2,-2),(2,-1),(2,0),(2,1),(2,2)]
+
+def generate_rand_pts(pts, rng):
+    allpts = copy.copy(pts)
+    while allpts:
+        yield allpts.pop(rng.randint(0, len(allpts)-1))
 
 def generate_surrounding_pts(rng):
     '''Yield points starting from one layer and then two layers around'''
@@ -171,3 +177,4 @@ def get_line_between_pts(pta, ptb, entitylayer):
         posc += dc
         line.append((posr, posc))
     return line
+

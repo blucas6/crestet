@@ -1,4 +1,5 @@
 import config
+import utility
 
 class AnimationFrame:
     '''Data structure to hold a single animation frame'''
@@ -56,4 +57,28 @@ class Animator:
         Clears the animation queue
         '''
         self.AnimationQueue = []
+
+    def queue_up_line_anim(self, levelmanager,
+                           row, col,
+                           objr, objc, z,
+                           color,
+                           glyph='*'):
+        entitylayer = levelmanager.Levels[z].EntityLayer
+        grid,pts = utility.get_path_pts(entitylayer, row, col, objr, objc)
+        pts = pts[1:]
+        frames = []
+        delays = []
+        for idx,pt in enumerate(pts):
+            frame = [['' for _ in row] for row in grid]
+            for jdx,pt in enumerate(pts[:idx+1]):
+                frame[pt[0]][pt[1]] = glyph
+            frames.append(frame)
+            delays.append(config.THROW_ANIM_DELAY)
+        origin = [0, 0, z, -1]
+        anim = Animation(pos=origin,
+                                   frames=frames,
+                                   delays=delays,
+                                   fg=color)
+        self.queueUp(levelmanager, anim)
+        
 

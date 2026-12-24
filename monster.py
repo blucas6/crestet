@@ -1,5 +1,5 @@
 import entity
-import layer
+import rune
 import layer
 import color
 import typeid
@@ -13,6 +13,39 @@ import ability
 import brain
 
 Logger = logging.getLogger(__name__)
+
+class Wizard(entity.Entity):
+    difficulty = 10
+    def __init__(self):
+        super().__init__(typeid=typeid.TID.WIZARD,
+                         name='Wizard',
+                         glyph='@',
+                         layer=layer.Layer.MONSTER_LAYER,
+                         size=entity.Size.MEDIUM,
+                         fg=color.COLOR.MAGENTA)
+        self.Health = component.Health(health=config.WIZARD_HEALTH)
+        self.eyes = config.WIZARD_SIGHTRANGE
+        self.xp = config.WIZARD_XP
+        self.Brain = brain.SpellCaster(sightrange=self.eyes,
+                                     blockinglayer=layer.Layer.MONSTER_LAYER)
+        self.speed = entity.Speed.SLOW
+        self.Combat = component.Combat()
+        self.Inventory = component.Inventory(autopickuplist=['Rune'])
+
+    def on_init(self, levelmanager, generator, rng, animator, messenger, menumanager, statemachine):
+        args = [levelmanager, generator, rng, animator, messenger, menumanager, statemachine]
+        super().on_init(*args)
+        for _ in range(rng.randint(4,8)):
+            mrune = rune.MagicRune()
+            mrune.on_init(*args)
+            self.Inventory.collect(mrune)
+
+        fist = ability.Fist()
+        fist.on_init(*args)
+        self.Inventory.equip(fist)
+        staff = item.Staff()
+        staff.on_init(*args)
+        self.Inventory.equip(staff)
 
 class Elf(entity.Entity):
     difficulty = 3
@@ -38,7 +71,7 @@ class Elf(entity.Entity):
     def on_init(self, levelmanager, generator, rng, animator, messenger, menumanager, statemachine):
         args = [levelmanager, generator, rng, animator, messenger, menumanager, statemachine]
         super().on_init(*args)
-        for _ in range(rng.randint(15,18)):
+        for _ in range(rng.randint(10,18)):
             arrow = item.Arrow()
             arrow.on_init(*args)
             self.Inventory.collect(arrow)
@@ -305,4 +338,3 @@ class Jelly(entity.Entity):
                                         victim,
                                         self.splashdamage,
                                         component.DamageType.BLAST)
-

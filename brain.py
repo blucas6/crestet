@@ -194,6 +194,58 @@ class SimpleBrain(Brain):
                 return '4'
         return '.'
 
+class SpellCaster(SimpleBrain):
+    def __init__(self, sightrange, blockinglayer, pack_leader=None):
+        super().__init__(sightrange, blockinglayer)
+
+    def get_action(self, currlevel, mypos, energy, rng, speed, status, inventory=None):
+        action = self.check_for_energy(energy, speed)
+        if action:
+            return action
+
+        fovpts = self.getFOV(currlevel, mypos, status)
+        action = self.check_for_player(currlevel, mypos, inventory, status, fovpts)
+        if action:
+            return action
+
+        action = self.random_move(currlevel, mypos, rng)
+        if action:
+            return action
+
+        return '.'
+
+    def check_for_player(self, currlevel, mypos, inventory, status, fovpoints):
+        players = utility.find_entities_by_typeid(currlevel, fovpoints,
+                                                  typeid.TID.PLAYER)
+        playerpos = None
+        if players:
+            playerpos = players[0]
+
+        if playerpos:
+            spell_attack = self.spell_attack_possible(mypos,
+                                                      playerpos,
+                                                      inventory,
+                                                      currlevel.EntityLayer)
+            if spell_attack:
+                return spell_attack
+            elif self.throw_attack_possible(mypos, playerpos, inventory, currlevel.EntityLayer):
+                return self.throw_attack(mypos, playerpos)
+            else:
+                grid = utility.entitylayer_to_grid(currlevel.EntityLayer,
+                                                   layer.Layer.OBJECT_LAYER)
+                return self.find_path(grid, mypos, playerpos)
+        return None
+
+    def spell_attack_possible(self, mypos, playerpos, inventory, entitylayer):
+        runes_available, library = inventory.get_all_runes()
+        if ('Magic Rune' in runes_available and
+            utility.points_aligned(mypos, playerpos)):
+            apply = 'a'
+            char = library['Magic Rune']
+            d = self.move_towards_pt(mypos, playerpos)
+            return apply + char + d
+        return ''
+
 class PackBrain(SimpleBrain):
     '''
     Same as SimpleBrain, but will stay close to the pack leader
@@ -212,7 +264,6 @@ class PackBrain(SimpleBrain):
             return action
 
         fovpts = self.getFOV(currlevel, mypos, status)
-
         action = self.check_for_player(currlevel, mypos, inventory, status, fovpts)
         if action:
             return action
@@ -316,6 +367,10 @@ class TroopBrain(SimpleBrain):
         return '.'
 
     def throw_attack_possible(self, mypos, playerpos, inventory, entitylayer):
+        '''
+        Checks if a throw attack will hit the player
+        Checks if a throw attack will hit an ally
+        '''
         if not inventory.has_ammo():
             return False
 

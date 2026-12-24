@@ -451,9 +451,9 @@ class Entity:
     def handle_inventory(self, event):
         '''Talks to the inventory component'''
         Logger.info(f'{self.Inventory}')
-        if self.energy >= self.Inventory.cost:
-            self.energy -= self.Inventory.cost
-            self.Inventory.action(self,
+        if ((event == 'a' and self.energy >= self.speed) or 
+            event != 'a' and self.energy >= self.Inventory.cost):
+            cost = self.Inventory.action(self,
                                   self.LevelManager,
                                   self.Messenger,
                                   event,
@@ -461,6 +461,7 @@ class Entity:
                                   self.col,
                                   self.z,
                                   self.RNG)
+            self.energy -= cost
             Logger.info(f'{self.Inventory}')
 
     def handle_charging(self, event):
@@ -530,14 +531,14 @@ class Entity:
         if hasattr(self, 'Health') and not self.Health.alive:
             return
 
-        if self.z == self.LevelManager.currentz:
-            Logger.info(f'Do action {self} t:{self.turn}: "{event}" energy:{self.energy}')
-
         # check for status effects
         if StatusEffect.FROZEN in self.status:
             Logger.info(f'[{self.name}|{self.id}]: FROZEN')
             self.energy = 0
             return
+
+        if self.z == self.LevelManager.currentz:
+            Logger.info(f'Do action {self} t:{self.turn}: "{event}" energy:{self.energy}')
 
         # Run
         # currently charging
@@ -557,7 +558,10 @@ class Entity:
         # Inventory
         elif (hasattr(self, 'Inventory') and
             ((len(event) > 1 and
-                (event[0] == 'e' or event[0] == 'u' or event[0] == 'a' or event[0] == 'd')
+                (event[0] == 'e' or
+                 event[0] == 'u' or
+                 event[0] == 'a' or
+                 event[0] == 'd')
               ) or
               event[0] == ',')):
             self.handle_inventory(event)

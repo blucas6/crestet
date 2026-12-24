@@ -115,12 +115,13 @@ class Game:
                                    self.MenuManager,
                                    self.StateMachine,
                                    self.RNG)
+            self.Generator.init(self.LevelManager, self.RNG, self.Animator)
             # load generator with object classes
             self.Generator.load_classes()
             # load generator and run the generation
             self.Generator.load_config(config.LEVELROWS,
                                        config.LEVELCOLS)
-            self.Generator.generate_levels(self.LevelManager, self.RNG)
+            self.Generator.generate_levels()
 
             # menus
             leveling = self.LevelManager.Player.Leveling
@@ -196,10 +197,10 @@ class Game:
         '''
         Gets an event and it's respective energy (continuously polling)
         '''
-        if self.StateMachine.GameState != state.GameState.RUNNING:
+        if self.StateMachine.GameState != state.GameState.CHARGING:
             eventtype,event = self.event_type(event)
         else:
-            # do not check for events if running
+            # do not check for events if charging 
             eventtype = state.Event.EVENT
             event = ' '
             self.Display.pause_engine(config.CHARGE_FRAME_DELAY)
@@ -227,15 +228,6 @@ class Game:
 
         Logger.info(f'GAMESTATE: {self.StateMachine.GameState}')
 
-        # check for ending the game
-        if not self.StateMachine.GameState == state.GameState.END:
-            if self.win():
-                self.StateMachine.new_state('endgame')
-                self.Messenger.add_text('You won!')
-            elif self.lose():
-                self.StateMachine.new_state('endgame')
-                self.Messenger.add_text('You died!')
-
         # increment the turn
         self.turn += 1
 
@@ -247,12 +239,21 @@ class Game:
             self.LevelManager.update_all(energy, self.turn)
 
             # end the player charge, get back into playing mode
-            if (self.StateMachine.GameState == state.GameState.RUNNING and
+            if (self.StateMachine.GameState == state.GameState.CHARGING and
                 not self.LevelManager.Player.Charge.charging):
                 self.StateMachine.new_state('endrun')
 
         # update player FOV
         self.LevelManager.Player.update_mental_map(self.LevelManager.get_curr_level())
+
+        # check for ending the game
+        if not self.StateMachine.GameState == state.GameState.END:
+            if self.win():
+                self.StateMachine.new_state('endgame')
+                self.Messenger.add_text('You won!')
+            elif self.lose():
+                self.StateMachine.new_state('endgame')
+                self.Messenger.add_text('You died!')
 
         # update all menus
         self.update_menus()
@@ -319,7 +320,7 @@ class Game:
 
     def win(self):
         '''Returns true if the game has been won'''
-        if self.LevelManager.Player.z == self.LevelManager.totallevels-1:
+        if self.LevelManager.Levels[-1].MonsTracker.total_mons == 0:
             return True
         return False
 
@@ -342,7 +343,11 @@ class Game:
 
     def messages(self):
         '''Deal with messages in the queue'''
-        self.MenuManager.MessageMenu.update(self.LevelManager.Player.Brain.fovpoints, self.LevelManager.currentz, self.LevelManager.Player.status)
+        self.MenuManager.MessageMenu.update(
+                self.LevelManager.Player.Brain.fovpoints,
+                self.LevelManager.currentz,
+                self.LevelManager.Player.status
+        )
         if self.Messenger.MsgQueue:
             # still more messages to process, msg queue should never be full if
             # non blocking mode is on

@@ -50,6 +50,7 @@ class DamageType(enum.IntEnum):
     SNOW     = 5
     POISON   = 6
     BLAST    = 7
+    ENERGY   = 8
 
 class Combat:
     '''Combat component, every entity that can engage in damage must have one'''
@@ -452,6 +453,16 @@ class Inventory:
             items.append(self.ability)
         return items
 
+    def get_all_runes(self):
+        contents = set()
+        library = {}
+        for idx,invitem in enumerate(self.contents):
+            if 'Rune' in invitem.name:
+                contents.add(invitem.name)
+                char = chr(idx + 97)
+                library[invitem.name] = char
+        return contents, library
+
     def autopickup(self, levelmanager, entitylist):
         '''
         Check entity list for any items to pick up
@@ -673,6 +684,7 @@ class Inventory:
 
     def action(self, parent, levelmanager, messenger, event, row, col, z, rng):
         '''Handle an inventory action'''
+        cost = self.cost
         action = event[0]
         if len(event) > 1:
             key = event[1]
@@ -692,7 +704,10 @@ class Inventory:
             # Apply
             elif action == 'a':
                 Logger.info(f'Applying: {entity}')
-                self.apply(entity, cmd, parent, row, col, z, messenger, rng)
+                success = self.apply(entity, cmd, parent,
+                                     row, col, z, messenger, rng)
+                if success:
+                    cost = parent.speed
             # Drop
             elif action == 'd':
                 Logger.info(f'Drop: {entity}')
@@ -702,16 +717,20 @@ class Inventory:
             if action == ',':
                 Logger.info(f'Pick up')
                 self.pickup(parent, levelmanager)
+        return cost
 
     def apply(self, entity, cmd, parent, row, col, z, messenger, rng):
         '''Trigger the apply on an entity'''
+        success = False
         result = entity.on_apply(cmd, parent, row, col, z)
         if result is None:
             messenger.add_text('Nothing happens')
         if 'Rune' in entity.name:
+            success = True
             keep_rune = self.SpellLibrary.use_rune(entity, rng)
             if not keep_rune:
                 self.contents = [item for item in self.contents if item.id != entity.id]
+        return success
 
     def get_apply_info(self, char):
         '''Return the ApplyInfo data for an object'''
