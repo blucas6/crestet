@@ -38,6 +38,7 @@ class GameState(enum.Enum):
 class StateMachine:
     def __init__(self):
         self.GameState = GameState.PLAYING
+        self.LastState = GameState.PLAYING
         '''Current state of the game'''
         self.callback = None
 
@@ -57,13 +58,14 @@ class StateMachine:
             self.GameState = GameState.PLAYING
         elif newstate == 'motion' and self.GameState == GameState.PLAYING:
             # start the key motion
+            self.LastState = self.GameState
             self.GameState = GameState.MOTION
         elif newstate == 'done' and (self.GameState == GameState.MOTION or
                                      self.GameState == GameState.INTERACTING or
                                      self.GameState == GameState.LOOKING or
                                      self.GameState == GameState.VIEWING):
             # end the key motion
-            self.GameState = GameState.PLAYING
+            self.GameState = self.LastState
         elif newstate == 'startrun' and self.GameState == GameState.PLAYING:
             # start the charge
             self.GameState = GameState.CHARGING
@@ -73,11 +75,14 @@ class StateMachine:
         elif (newstate == 'interact' and
              (self.GameState == GameState.PLAYING or self.GameState == self.GameState.CHARGING)):
             self.GameState = GameState.INTERACTING
-        elif newstate == 'looking' and self.GameState == GameState.PLAYING:
+            self.LastState = GameState.PLAYING
+        elif newstate == 'looking':
+            self.LastState = self.GameState
             self.GameState = GameState.LOOKING
-        elif newstate == 'viewing' and self.GameState == GameState.PLAYING:
+        elif newstate == 'viewing':
+            self.LastState = self.GameState
             self.GameState = GameState.VIEWING
 
-        Logger.info(f'NEW STATE: {newstate} RESULT: {self.GameState}')
+        Logger.info(f'{newstate}->{self.GameState} ({self.LastState})')
 
 

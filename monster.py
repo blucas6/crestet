@@ -22,7 +22,7 @@ class Wizard(entity.Entity):
                          glyph='@',
                          layer=layer.Layer.MONSTER_LAYER,
                          size=entity.Size.MEDIUM,
-                         fg=color.COLOR.MAGENTA)
+                         fg=color.COLOR.PINK)
         self.Health = component.Health(health=config.WIZARD_HEALTH)
         self.eyes = config.WIZARD_SIGHTRANGE
         self.xp = config.WIZARD_XP
@@ -35,7 +35,10 @@ class Wizard(entity.Entity):
     def on_init(self, levelmanager, generator, rng, animator, messenger, menumanager, statemachine):
         args = [levelmanager, generator, rng, animator, messenger, menumanager, statemachine]
         super().on_init(*args)
-        for _ in range(rng.randint(4,8)):
+
+        expertise = self.RNG.randint(50, 80)
+        self.Inventory.SpellLibrary.library['Magic Rune'] = expertise
+        for _ in range(self.RNG.randint(4,8)):
             mrune = rune.MagicRune()
             mrune.on_init(*args)
             self.Inventory.collect(mrune)

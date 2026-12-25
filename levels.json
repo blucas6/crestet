@@ -1,5 +1,8 @@
 {
    "total_levels": 5,
+   "special_levels": {
+       "boss": [4,4]
+   },
    "wall_shapes": [
       [
             ["0","",""],
@@ -40,8 +43,7 @@
         "mons": true,
         "plants": 7,
         "rooms": 35,
-        "keys": true,
-        "special_monsters": ""
+        "keys": true
    },
    "1": {
         "floor": true,
@@ -56,23 +58,6 @@
         "mons": true,
         "plants": 7,
         "rooms": 35,
-        "keys": true,
-        "special_monsters": ""
-   },
-   "4": {
-        "floor": true,
-        "outer_walls": true,
-        "upstair": false,
-        "downstair": true,
-        "min_walls": 0,
-        "min_barrels": 0,
-        "lights": 0,
-        "items": 0,
-        "runes": 0,
-        "mons": false,
-        "plants": 0,
-        "rooms": 0,
-        "keys": false,
-        "special_monsters": "boss"
-    }
+        "keys": true
+   }
 }

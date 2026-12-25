@@ -17,10 +17,16 @@ import algo
 import tower
 import json
 import level
+import enum
 from dataclasses import dataclass
 import logging
 
 Logger = logging.getLogger(__name__)
+
+@enum.unique
+class SpecialLevel(enum.StrEnum):
+    BOSS = 'boss'
+    FOREST = 'forest'
 
 @dataclass
 class LevelLayout:
@@ -50,7 +56,6 @@ class LevelLayout:
     rooms: int
     '''Chance that a room spawns on the level'''
     keys: bool
-    special_monsters: str
 
     upstair_pos: tuple = ()
     '''Location of the upstairs on the level'''
@@ -83,6 +88,7 @@ class Generator:
         '''Collection of rune classes'''
         self.all_pts = []
         '''All points in the level'''
+        self.special_levels = {}
         self.LevelManager = None
         self.RNG = None
         self.Animator = None
@@ -138,6 +144,7 @@ class Generator:
             # set up the generator class members
             self.total_levels = data['total_levels']
             self.wall_shapes = data['wall_shapes']
+            self.special_levels = data['special_levels']
 
             # load each level config
             levellayout = LevelLayout(**data['0'])
@@ -152,6 +159,57 @@ class Generator:
         except Exception as ex:
             Logger.error(f'Generator parsing error: {ex}')
             raise
+
+    def generate_tower(self):
+        self.generate_levels()
+        Logger.info(f'----- Generating Special Levels -----')
+        self.generate_special_levels()
+        Logger.info(f'----- FINISHED LEVEL GENERATION -----')
+
+    def generate_special_levels(self):
+        for level_name, level_range in self.special_levels.items():
+            try:
+                level_type = SpecialLevel(level_name)
+            except Exception as e:
+                Logger.error(f'{e}')
+                break
+            levelz = self.RNG.randint(level_range[0], level_range[1])
+            special_level = level.Level(rows=self.levelrows,
+                                        cols=self.levelcols,
+                                        z=levelz,
+                                        generator=self)
+            self.LevelManager.Levels[levelz] = special_level
+            if level_type == SpecialLevel.BOSS:
+                self.generate_boss(special_level, self.level_layouts[levelz])
+
+    def generate_boss(self, currlevel, level_layout):
+        self.generate_floor(currlevel)
+        self.generate_outer_walls(currlevel)
+        if level_layout.downstair:
+            downstair_pos = self.generate_downstair(currlevel, level_layout)
+
+        special_mon = monster.Wizard()
+        self.place_mon_randomly(currlevel, special_mon)
+
+    def place_mon_randomly(self, currlevel, new_mon):
+        attempt = 0
+        randpts = utility.generate_rand_pts(self.all_pts, self.RNG)
+        while attempt < config.MAX_RETRIES:
+            attempt += 1
+            r,c = next(randpts, (None,None))
+            Logger.info(f'Attempt mon gen: {attempt} {(r,c)} mon: {new_mon}')
+            if r is None or c is None:
+                Logger.warning(f'Gen mon max rand pts!')
+                break
+            if not self.LevelManager.is_entity_pos_valid(currlevel,
+                                                         new_mon, (r,c)):
+                continue
+            if self.LevelManager.add_to_level(new_mon, (r,c), currlevel.z):
+                Logger.info(f'Added mon to level: {new_mon}')
+                break
+
+        if attempt >= config.MAX_RETRIES:
+            Logger.warning('Generate random mon max retries!')
 
     def generate_levels(self):
         '''Go through each level layout and set up the level'''
@@ -170,7 +228,7 @@ class Generator:
             self.LevelManager.Levels.append(currlevel)
 
             currlevel.key_spawned = not level_layout.keys
-
+            
             if level_layout.floor:
                 self.generate_floor(currlevel)
             if level_layout.outer_walls:
@@ -232,16 +290,12 @@ class Generator:
             if level_layout.lights > 0:
                 self.generate_lights(currlevel, level_layout.lights,
                                      level_layout.all_rooms)
-            if level_layout.special_monsters:
-                self.generate_special_monsters(currlevel,
-                                               level_layout.special_monsters)
             # make sure player can be placed, even after placing all items down
             if z == config.PLAYERZ:
                 self.LevelManager.add_to_level(tower.Floor(),
                                           config.PLAYERPOS,
                                           currlevel.z,
                                           overwrite=True)
-        Logger.info(f'----- FINISHED LEVEL GENERATION -----')
 
     def generate_floor(self, currlevel):
         '''Adds floors to the entity array'''
@@ -251,6 +305,9 @@ class Generator:
                                           [r,c],
                                           currlevel.z,
                                           overwrite=True)
+        Logger.info(f'Generate floor: {currlevel.z}')
+        for row in currlevel.EntityLayer:
+            Logger.info(f'{row}')
 
     def generate_outer_walls(self, currlevel):
         '''Adds surrounding walls to the entity array'''
@@ -270,7 +327,7 @@ class Generator:
         for room in level_layout.all_rooms:
             for pt in room.pts:
                 pts.remove(pt)
-        if level_layout.downstair_pos:
+        if level_layout.downstair_pos in pts:
             Logger.info(f'Remove downstair from upstair gen: {level_layout.downstair_pos}')
             pts.remove(level_layout.downstair_pos)
         r,c = utility.get_random_pt(self.RNG, pts)

@@ -121,7 +121,7 @@ class Game:
             # load generator and run the generation
             self.Generator.load_config(config.LEVELROWS,
                                        config.LEVELCOLS)
-            self.Generator.generate_levels()
+            self.Generator.generate_tower()
 
             # menus
             leveling = self.LevelManager.Player.Leveling
@@ -321,13 +321,14 @@ class Game:
     def win(self):
         '''Returns true if the game has been won'''
         if self.LevelManager.Levels[-1].MonsTracker.total_mons == 0:
+            Logger.info(f'Game Won: {self.LevelManager.Levels[-1].z} no mons')
             return True
         return False
 
     def lose(self):
         '''Returns if the game is lost'''
-        Logger.info(f'CHECK FOR LOSE: {self.LevelManager.Player.Health.alive}')
         if not self.LevelManager.Player.Health.alive:
+            Logger.info(f'Game Lost')
             return True
         return False 
 
@@ -352,7 +353,7 @@ class Game:
             # still more messages to process, msg queue should never be full if
             # non blocking mode is on
             self.StateMachine.new_state('msgQFull')
-        else:
+        elif self.StateMachine.GameState == state.GameState.PAUSEONMSG:
             self.StateMachine.new_state('msgQEmpty')
 
     def observation_event(self, event):
