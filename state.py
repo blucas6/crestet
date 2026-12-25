@@ -48,6 +48,7 @@ class StateMachine:
         '''
         if newstate == 'msgQFull' and self.GameState != GameState.END:
             # too many messages to display, block user input until resolved
+            self.LastState = self.GameState
             self.GameState = GameState.PAUSEONMSG
         elif newstate == 'msgQEmpty' and self.GameState == GameState.PAUSEONMSG:
             # if paused and msg queue is cleared, go back to normal
@@ -63,7 +64,8 @@ class StateMachine:
         elif newstate == 'done' and (self.GameState == GameState.MOTION or
                                      self.GameState == GameState.INTERACTING or
                                      self.GameState == GameState.LOOKING or
-                                     self.GameState == GameState.VIEWING):
+                                     self.GameState == GameState.VIEWING or 
+                                     self.GameState == GameState.PAUSEONMSG):
             # end the key motion
             self.GameState = self.LastState
         elif newstate == 'startrun' and self.GameState == GameState.PLAYING:
@@ -76,10 +78,12 @@ class StateMachine:
              (self.GameState == GameState.PLAYING or self.GameState == self.GameState.CHARGING)):
             self.GameState = GameState.INTERACTING
             self.LastState = GameState.PLAYING
-        elif newstate == 'looking':
+        elif newstate == 'looking' and (self.GameState == GameState.PLAYING or
+                                        self.GameState == GameState.END):
             self.LastState = self.GameState
             self.GameState = GameState.LOOKING
-        elif newstate == 'viewing':
+        elif newstate == 'viewing' and (self.GameState == GameState.PLAYING or
+                                        self.GameState == GameState.END):
             self.LastState = self.GameState
             self.GameState = GameState.VIEWING
 

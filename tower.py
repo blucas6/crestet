@@ -9,6 +9,26 @@ import typeid
 
 Logger = logging.getLogger(__name__)
 
+class Desk(entity.Entity):
+    def __init__(self):
+        super().__init__(typeid=typeid.TID.DESK,
+                         name='Desk',
+                         glyph='Ŧ',
+                         layer=layer.Layer.WALL_LAYER,
+                         size=entity.Size.LARGE,
+                         fg=color.COLOR.YELLOW)
+        self.Breakable = component.Breakable(max_dmg=1, smashed_item=item.Wood())
+
+class Bookcase(entity.Entity):
+    def __init__(self):
+        super().__init__(typeid=typeid.TID.BOOKCASE,
+                         name='Bookcase',
+                         glyph='≡',
+                         layer=layer.Layer.BARREL_LAYER,
+                         size=entity.Size.LARGE,
+                         fg=color.COLOR.BLUE)
+        self.Breakable = component.Breakable(max_dmg=1, smashed_item=item.Wood())
+
 class UnknownEntity(entity.Entity):
     def __init__(self):
         super().__init__(typeid=typeid.TID.UNKNOWN,

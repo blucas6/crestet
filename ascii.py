@@ -22,7 +22,7 @@ def label(code: int) -> str:
     return chr(code)  # codes 128-255 map to Latin-1
 
 def show_ascii():
-    start, end = (32, 400)
+    start, end = (32, 600)
     codes = list(range(start, end))
 
     cell_width = 14

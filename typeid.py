@@ -23,6 +23,8 @@ class TID(IntEnum):
     BED             = 28
     DRESSER         = 29
     KEY             = 30
+    BOOKCASE        = 31
+    DESK            = 32
 
     PLANT           = 41
 

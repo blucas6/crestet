@@ -26,7 +26,7 @@ LEVELORIGIN = (2,2)
 '''Where the levels are displayed on the screen'''
 LEVELROWS = 14
 '''Amount of rows in the level grid'''
-LEVELCOLS = 33
+LEVELCOLS = 34
 '''Amount of columns in the level grid'''
 MAX_RETRIES = 1000
 '''Amount of retries during generation for randomness'''

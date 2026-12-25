@@ -185,9 +185,46 @@ class Generator:
     def generate_boss(self, currlevel, level_layout):
         self.generate_floor(currlevel)
         self.generate_outer_walls(currlevel)
+
+        bookcase = tower.Bookcase()
+        corners = [(1,1), (1,self.levelcols-2), (self.levelrows-2,1), (self.levelrows-2, self.levelcols-2)]
+        for corner in corners:
+            self.LevelManager.add_to_level(bookcase, corner, currlevel.z)
+        bookrows = int(self.levelrows/2)-4
+        bookcols = int(self.levelcols/2)-7
+        for idx in range(bookrows):
+            poswest = (2+idx, 1)
+            self.LevelManager.add_to_level(bookcase, poswest, currlevel.z)
+            poseast = (2+idx, self.levelcols-2)
+            self.LevelManager.add_to_level(bookcase, poseast, currlevel.z)
+            poswest = (self.levelrows-3-idx, 1)
+            self.LevelManager.add_to_level(bookcase, poswest, currlevel.z)
+            poseast = (self.levelrows-3-idx, self.levelcols-2)
+            self.LevelManager.add_to_level(bookcase, poseast, currlevel.z)
+        for idx in range(bookcols):
+            posnorth = (1, 2+idx)
+            self.LevelManager.add_to_level(bookcase, posnorth, currlevel.z)
+            possouth = (self.levelrows-2, 2+idx)
+            self.LevelManager.add_to_level(bookcase, possouth, currlevel.z)
+            posnorth = (1, self.levelcols-2-idx)
+            self.LevelManager.add_to_level(bookcase, posnorth, currlevel.z)
+            possouth = (self.levelrows-2, self.levelcols-2-idx)
+            self.LevelManager.add_to_level(bookcase, possouth, currlevel.z)
+
+        desk_amount = int(self.levelcols/7)
+        desk_row = 3
+        if self.RNG.randint(0,1) == 0:
+            desk_row = self.levelrows-4
+        for idx in range(desk_amount):
+            mid = int(self.levelcols/2)
+            poseast = (desk_row, mid+idx)
+            self.LevelManager.add_to_level(tower.Desk(), poseast, currlevel.z)
+            poswest = (desk_row, mid-idx)
+            self.LevelManager.add_to_level(tower.Desk(), poswest, currlevel.z)
+
         if level_layout.downstair:
             downstair_pos = self.generate_downstair(currlevel, level_layout)
-
+            
         special_mon = monster.Wizard()
         self.place_mon_randomly(currlevel, special_mon)
 
@@ -305,9 +342,6 @@ class Generator:
                                           [r,c],
                                           currlevel.z,
                                           overwrite=True)
-        Logger.info(f'Generate floor: {currlevel.z}')
-        for row in currlevel.EntityLayer:
-            Logger.info(f'{row}')
 
     def generate_outer_walls(self, currlevel):
         '''Adds surrounding walls to the entity array'''
