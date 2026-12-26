@@ -197,9 +197,22 @@ class Generator:
         currlevel.spawn_classes = self.forest_mon_classes
         self.generate_floor(currlevel)
         self.generate_outer_walls(currlevel)
-        self.generate_plants(currlevel, 30)
+        self.generate_plants(currlevel, 50)
         downstair_pos = self.generate_downstair(currlevel, level_layout)
         upstair_pos = self.generate_upstair(currlevel, level_layout)
+
+        corners = [(1,1), (1,self.levelcols-2), (self.levelrows-2,1), (self.levelrows-2, self.levelcols-2)]
+        rowadd = int(self.levelrows/5)
+        coladd = int(self.levelcols/7)
+        nw = (corners[0][0] + rowadd, corners[0][1] + coladd)
+        self.LevelManager.add_to_level(forest.Fountain(), nw, currlevel.z)
+        ne = (corners[1][0] + rowadd, corners[1][1] - coladd)
+        self.LevelManager.add_to_level(forest.Fountain(), ne, currlevel.z)
+        sw = (corners[2][0] - rowadd, corners[2][1] + coladd)
+        self.LevelManager.add_to_level(forest.Fountain(), sw, currlevel.z)
+        se = (corners[3][0] - rowadd, corners[3][1] - coladd)
+        self.LevelManager.add_to_level(forest.Fountain(), se, currlevel.z)
+
         deers = self.RNG.randint(1, 5)
         for _ in range(deers):
             deer = forest.Deer()
@@ -212,30 +225,29 @@ class Generator:
         self.generate_floor(currlevel)
         self.generate_outer_walls(currlevel)
 
-        bookcase = tower.Bookcase()
         corners = [(1,1), (1,self.levelcols-2), (self.levelrows-2,1), (self.levelrows-2, self.levelcols-2)]
         for corner in corners:
-            self.LevelManager.add_to_level(bookcase, corner, currlevel.z)
+            self.LevelManager.add_to_level(tower.Bookcase(), corner, currlevel.z)
         bookrows = int(self.levelrows/2)-4
         bookcols = int(self.levelcols/2)-7
         for idx in range(bookrows):
             poswest = (2+idx, 1)
-            self.LevelManager.add_to_level(bookcase, poswest, currlevel.z)
+            self.LevelManager.add_to_level(tower.Bookcase(), poswest, currlevel.z)
             poseast = (2+idx, self.levelcols-2)
-            self.LevelManager.add_to_level(bookcase, poseast, currlevel.z)
+            self.LevelManager.add_to_level(tower.Bookcase(), poseast, currlevel.z)
             poswest = (self.levelrows-3-idx, 1)
-            self.LevelManager.add_to_level(bookcase, poswest, currlevel.z)
+            self.LevelManager.add_to_level(tower.Bookcase(), poswest, currlevel.z)
             poseast = (self.levelrows-3-idx, self.levelcols-2)
-            self.LevelManager.add_to_level(bookcase, poseast, currlevel.z)
+            self.LevelManager.add_to_level(tower.Bookcase(), poseast, currlevel.z)
         for idx in range(bookcols):
             posnorth = (1, 2+idx)
-            self.LevelManager.add_to_level(bookcase, posnorth, currlevel.z)
+            self.LevelManager.add_to_level(tower.Bookcase(), posnorth, currlevel.z)
             possouth = (self.levelrows-2, 2+idx)
-            self.LevelManager.add_to_level(bookcase, possouth, currlevel.z)
+            self.LevelManager.add_to_level(tower.Bookcase(), possouth, currlevel.z)
             posnorth = (1, self.levelcols-2-idx)
-            self.LevelManager.add_to_level(bookcase, posnorth, currlevel.z)
+            self.LevelManager.add_to_level(tower.Bookcase(), posnorth, currlevel.z)
             possouth = (self.levelrows-2, self.levelcols-2-idx)
-            self.LevelManager.add_to_level(bookcase, possouth, currlevel.z)
+            self.LevelManager.add_to_level(tower.Bookcase(), possouth, currlevel.z)
 
         desk_amount = int(self.levelcols/7)
         desk_row = 3
@@ -250,8 +262,7 @@ class Generator:
 
         downstair_pos = self.generate_downstair(currlevel, level_layout)
             
-        special_mon = monster.Wizard()
-        self.place_mon_randomly(currlevel, special_mon)
+        self.place_mon_randomly(currlevel, monster.Wizard())
 
     def place_mon_randomly(self, currlevel, new_mon):
         attempt = 0
@@ -352,7 +363,7 @@ class Generator:
             if level_layout.plants > 0:
                 self.generate_plants(currlevel, level_layout.plants)
             if level_layout.lights > 0:
-                self.generate_lights(currlevel, level_layout.lights,
+                self.generate_lights(currlevel, level_layout,
                                      level_layout.all_rooms)
             # make sure player can be placed, even after placing all items down
             if z == config.PLAYERZ:
@@ -506,13 +517,16 @@ class Generator:
                 return
         Logger.warning(f'BARREL GEN MAX RETRIES')
 
-    def generate_lights(self, currlevel, light_amount, all_rooms):
+    def generate_lights(self, currlevel, level_layout, all_rooms):
         '''Add lights to the level'''
         pts = copy.copy(self.all_pts)
         for theroom in all_rooms:
             for pt in theroom.pts:
                 pts.remove(pt)
-        for _ in range(light_amount):
+        for stairpos in [level_layout.upstair_pos,level_layout.downstair_pos]:
+            if stairpos and stairpos in pts:
+                pts.remove(stairpos)
+        for _ in range(level_layout.lights):
             r,c = utility.get_random_pt(self.RNG, pts)
             _,myentity  = utility.get_max_entity(currlevel.EntityLayer[r][c])
             valid = all([False if type(ent) == tower.Light else True for ent in currlevel.EntityLayer[r][c]])

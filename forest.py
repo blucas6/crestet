@@ -9,6 +9,33 @@ import layer
 import color
 import item
 
+class Fountain(entity.Entity):
+    def __init__(self):
+        super().__init__(typeid=typeid.TID.ANTLER,
+                         name='Fountain',
+                         glyph='{',
+                         layer=layer.Layer.OBJECT_LAYER,
+                         size=entity.Size.MEDIUM,
+                         fg=color.COLOR.BLUE)
+    def on_top(self, entity):
+        if entity.layer < layer.Layer.BARREL_LAYER:
+            self.LevelManager.permanently_remove_entity(entity)
+            self.Messenger.add_object_sunk_message(self.z, entity)
+        else:
+            self.Messenger.add_wet_message(self.z, entity)
+
+class Antler(entity.Entity):
+    def __init__(self):
+        super().__init__(typeid=typeid.TID.ANTLER,
+                         name='Antler',
+                         glyph='}',
+                         layer=layer.Layer.OBJECT_LAYER,
+                         size=entity.Size.MEDIUM,
+                         fg=color.COLOR.WHITE)
+        self.ItemTraits = component.ItemTraits(itemtype=component.ItemType.HAND,
+                                               melee_damage=3,
+                                               throw_damage=1)
+
 class Buck(entity.Entity):
     difficulty = 5
     def __init__(self):
@@ -28,7 +55,9 @@ class Buck(entity.Entity):
         self.Inventory = component.Inventory()
         self.Body = component.Body(item.Corpse(),
                                    self.fg,
-                                   self.name)
+                                   self.name,
+                                   Antler(),
+                                   50)
 
     def on_init(self, levelmanager, generator, rng, animator, messenger, menumanager, statemachine):
         args = [levelmanager, generator, rng, animator, messenger, menumanager, statemachine]

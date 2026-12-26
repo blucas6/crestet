@@ -15,7 +15,7 @@ class Key(entity.Entity):
     def __init__(self):
         super().__init__(typeid=typeid.TID.KEY,
                          name='Key',
-                         glyph='{',
+                         glyph='}',
                          layer=layer.Layer.OBJECT_LAYER,
                          size=entity.Size.VERY_SMALL,
                          fg=color.COLOR.YELLOW)

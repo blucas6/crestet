@@ -304,5 +304,20 @@ class Messenger:
             pos = parent.pos()
         self.add_notif(levelz, msg, pos, unseen)
 
+    def add_object_sunk_message(self, levelz, ent):
+        msg = f"The {entity.name} sinks into the fountain"
+        unseen = f"You hear splashing."
+        pos = ent.pos()
+        self.add_notif(levelz, msg, pos, unseen)
+
+    def add_wet_message(self, levelz, ent):
+        pos = ent.pos()
+        if ent.typeid == typeid.TID.PLAYER:
+            msg = f"You get wet."
+            unseen = f"You feel wet."
+        else:
+            msg = f"The {ent.name} gets wet."
+            unseen = f"You hear splashing."
+        self.add_notif(levelz, msg, pos, unseen)
 
 

@@ -25,6 +25,7 @@ class TID(IntEnum):
     KEY             = 30
     BOOKCASE        = 31
     DESK            = 32
+    FOUNTAIN        = 33
 
     PLANT           = 41
 
@@ -42,6 +43,7 @@ class TID(IntEnum):
     CHAINMAIL       = 62
     BOW             = 63
     STAFF           = 64
+    ANTLER          = 65
 
     RAVEN           = 101
     GOBLIN          = 102

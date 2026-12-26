@@ -16,7 +16,6 @@ class Staff(entity.Entity):
                                                melee_damage=2,
                                                throw_damage=1)
 
-
 class Corpse(entity.Entity):
     def __init__(self):
         super().__init__(typeid=typeid.TID.CORPSE,
