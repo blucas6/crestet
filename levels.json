@@ -2,7 +2,7 @@
    "total_levels": 5,
    "special_levels": {
        "boss": [5,5],
-       "forest": [1,1]
+       "forest": [2,2]
    },
    "wall_shapes": [
       [

@@ -198,10 +198,14 @@ class Generator:
         self.generate_floor(currlevel)
         self.generate_outer_walls(currlevel)
         self.generate_plants(currlevel, 30)
-        self.generate_mons(self.forest_mon_classes, currlevel, 0,
-                           currlevel.LevelDifficulty.max)
         downstair_pos = self.generate_downstair(currlevel, level_layout)
         upstair_pos = self.generate_upstair(currlevel, level_layout)
+        deers = self.RNG.randint(1, 5)
+        for _ in range(deers):
+            deer = forest.Deer()
+            self.place_mon_randomly(currlevel, deer)
+        buck = forest.Buck()
+        self.place_mon_randomly(currlevel, buck)
 
     def generate_boss(self, currlevel, level_layout):
         currlevel.spawn_classes = None

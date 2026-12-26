@@ -193,6 +193,38 @@ class SimpleBrain(Brain):
                 return '4'
         return '.'
 
+class BuckBrain(SimpleBrain):
+    def __init__(self, sightrange, blockinglayer):
+        super().__init__(sightrange, blockinglayer)
+        self.aggressor = None
+
+    def check_for_player(self, currlevel, mypos, inventory, status, fovpoints):
+        if self.aggressor:
+            aggressors = utility.find_entities_by_typeid(currlevel, fovpoints,
+                                                      self.aggressor.typeid)
+            aggressor_pos = None
+            if aggressors:
+                aggressor_pos = aggressors[0]
+
+            if aggressor_pos:
+                grid = utility.entitylayer_to_grid(currlevel.EntityLayer,
+                                                   layer.Layer.OBJECT_LAYER)
+                return self.find_path(grid, mypos, aggressor_pos)
+            else:
+                self.aggressor = None
+        return None
+    
+    def new_aggressor(self, aggressor, currlevel, mypos, status):
+        if self.aggressor is None or self.aggressor.id != aggressor.id:
+            fovpts = self.getFOV(currlevel, mypos, status)
+            aggressors = utility.find_entities_by_typeid(currlevel, fovpts,
+                                                      aggressor.typeid)
+
+            if aggressors:
+                self.aggressor = aggressor
+                return True
+        return False
+
 class PascifistBrain(SimpleBrain):
     def __init__(self, sightrange, blockinglayer):
         super().__init__(sightrange, blockinglayer)

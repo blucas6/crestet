@@ -54,6 +54,7 @@ class TID(IntEnum):
     ELF             = 109
     WIZARD          = 110
     DEER            = 111
+    BUCK            = 112
 
     EMBER           = 501
     SNOW            = 502
@@ -65,3 +66,4 @@ class TID(IntEnum):
     PECK            = 803
     CLAW            = 804
     LICK            = 805
+    HEADBUTT        = 806

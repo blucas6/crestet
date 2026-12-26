@@ -6,6 +6,19 @@ import component
 import utility
 import typeid
 
+class HeadButt(entity.Entity):
+    def __init__(self):
+        super().__init__(typeid=typeid.TID.HEADBUTT,
+                         name='HeadButt',
+                         glyph=config.ABILITY_GLYPH,
+                         layer=layer.Layer.OBJECT_LAYER,
+                         size=entity.Size.VERY_SMALL,
+                         fg=color.COLOR.PINK)
+        self.ItemTraits = component.ItemTraits(itemtype=component.ItemType.ABILITY,
+                                               melee_damage=4,
+                                               melee_you_action='head butt',
+                                               melee_it_action='head butts')
+    
 class Lick(entity.Entity):
     def __init__(self):
         super().__init__(typeid=typeid.TID.LICK,

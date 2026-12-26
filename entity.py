@@ -243,7 +243,8 @@ class Entity:
         for status_effect in self.status.keys():
             self.status_effect_upkeep(status_effect)
             if status_effect == StatusEffect.POISON and hasattr(self, 'Health'):
-                if self.Health.change_health(-1):
+                self.Health.change_health(-1)
+                if not self.Health.alive:
                     self.death()
                 frames = []
                 frames.append([
@@ -515,6 +516,10 @@ class Entity:
             self.Messenger.add_blocked_door_message(self)
             return
         currlevel.EntityLayer[row][col][door_idx].toggle(currlevel)
+
+    def on_damage(self, aggressor, damage):
+        if hasattr(self, 'Health'):
+            self.Health.change_health(damage)
     
     def do_action(self, event):
         '''Pass an event for the entity to preform a certain action'''

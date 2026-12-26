@@ -289,5 +289,20 @@ class Messenger:
             msg = "No key."
             self.add_text(msg)
 
+    def add_aggressor_message(self, levelz, parent, victim):
+        if parent.typeid == typeid.TID.PLAYER:
+            msg = f"You get aggressive at the {victim.name}."
+            unseen = f"You feel angry."
+            pos = parent.pos()
+        elif victim.typeid == typeid.TID.PLAYER:
+            msg = f"The {parent.name} gets aggressive towards you!"
+            unseen = f"You feel anger towards you!"
+            pos = victim.pos()
+        else:
+            msg = f"The {parent.name} gets aggressive towards the {victim.name}"
+            unseen = f"You sense anger."
+            pos = parent.pos()
+        self.add_notif(levelz, msg, pos, unseen)
+
 
 

@@ -289,8 +289,9 @@ class Combat:
 
             Logger.info(f'{parent} dealing damage to {victim}: {damage} {damage_type.name}')
 
+            victim.on_damage(parent, -damage)
             # check for kill
-            if victim.Health.change_health(-damage):
+            if not victim.Health.alive:
                 victim.death()
                 messenger.add_kill_message(levelmanager.currentz, parent, victim)
                 # gain xp
@@ -1032,8 +1033,6 @@ class Health:
             self.currenthealth += amount
         if self.alive and self.currenthealth <= 0:
             self.alive = False
-            return True
-        return False
 
 class AttackResult(enum.IntEnum):
     INVALID = -1

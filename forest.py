@@ -1,4 +1,6 @@
 import entity
+import animation
+import config
 import ability
 import brain
 import component
@@ -6,6 +8,56 @@ import typeid
 import layer
 import color
 import item
+
+class Buck(entity.Entity):
+    difficulty = 5
+    def __init__(self):
+        super().__init__(typeid=typeid.TID.BUCK,
+                         name='Buck',
+                         glyph='D',
+                         layer=layer.Layer.MONSTER_LAYER,
+                         size=entity.Size.MEDIUM,
+                         fg=color.COLOR.YELLOW)
+        self.Health = component.Health(health=10)
+        self.eyes = 13
+        self.xp = 5
+        self.Brain = brain.BuckBrain(sightrange=self.eyes,
+                                     blockinglayer=layer.Layer.MONSTER_LAYER)
+        self.speed = entity.Speed.SLOW
+        self.Combat = component.Combat()
+        self.Inventory = component.Inventory()
+        self.Body = component.Body(item.Corpse(),
+                                   self.fg,
+                                   self.name)
+
+    def on_init(self, levelmanager, generator, rng, animator, messenger, menumanager, statemachine):
+        args = [levelmanager, generator, rng, animator, messenger, menumanager, statemachine]
+        super().on_init(*args)
+        headbutt = ability.HeadButt()
+        headbutt.on_init(*args)
+        self.Inventory.equip(headbutt)
+    
+    def on_damage(self, aggressor, damage):
+        super().on_damage(aggressor, damage)
+        self.new_aggressor(aggressor)
+    
+    def new_aggressor(self, aggressor):
+        currlevel = self.LevelManager.Levels[self.z]
+        if self.Brain.new_aggressor(aggressor,
+                                    currlevel,
+                                    [self.row,self.col],
+                                    self.status):
+            self.Messenger.add_aggressor_message(currlevel.z, self, aggressor)
+            frames = []
+            frames.append([['!']])
+            delays = []
+            delays.append(config.ANGER_ANIM_DELAY)
+            origin = self.pos()
+            anim = animation.Animation(pos=origin,
+                                       frames=frames,
+                                       delays=delays,
+                                       fg=color.COLOR.RED)
+            self.Animator.queueUp(self.LevelManager, anim)
 
 class Deer(entity.Entity):
     difficulty = 2
@@ -17,7 +69,7 @@ class Deer(entity.Entity):
                          size=entity.Size.MEDIUM,
                          fg=color.COLOR.YELLOW)
         self.Health = component.Health(health=3)
-        self.eyes = 7
+        self.eyes = 5
         self.xp = 1
         self.Brain = brain.PascifistBrain(sightrange=self.eyes,
                                      blockinglayer=layer.Layer.MONSTER_LAYER)
@@ -28,9 +80,11 @@ class Deer(entity.Entity):
                                    self.fg,
                                    self.name)
 
-    def on_init(self, levelmanager, generator, rng, animator, messenger, menumanager, statemachine):
-        args = [levelmanager, generator, rng, animator, messenger, menumanager, statemachine]
-        super().on_init(*args)
-        bite = ability.Bite()
-        bite.on_init(*args)
-        self.Inventory.equip(bite)
+    def on_damage(self, aggressor, damage):
+        super().on_damage(aggressor, damage)
+        for row in self.LevelManager.Levels[self.z].EntityLayer:
+            for entitylist in row:
+                for ent in entitylist:
+                    if ent.typeid == typeid.TID.BUCK:
+                        ent.new_aggressor(aggressor)
+
