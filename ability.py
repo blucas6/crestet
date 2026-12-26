@@ -1,4 +1,5 @@
 import entity
+import inventory
 import layer
 import config
 import color
@@ -14,7 +15,7 @@ class HeadButt(entity.Entity):
                          layer=layer.Layer.OBJECT_LAYER,
                          size=entity.Size.VERY_SMALL,
                          fg=color.COLOR.PINK)
-        self.ItemTraits = component.ItemTraits(itemtype=component.ItemType.ABILITY,
+        self.ItemTraits = component.ItemTraits(itemtype=inventory.ItemType.ABILITY,
                                                melee_damage=4,
                                                melee_you_action='head butt',
                                                melee_it_action='head butts')
@@ -27,7 +28,7 @@ class Lick(entity.Entity):
                          layer=layer.Layer.OBJECT_LAYER,
                          size=entity.Size.VERY_SMALL,
                          fg=color.COLOR.PINK)
-        self.ItemTraits = component.ItemTraits(itemtype=component.ItemType.ABILITY,
+        self.ItemTraits = component.ItemTraits(itemtype=inventory.ItemType.ABILITY,
                                                melee_damage=1,
                                                melee_you_action='lick',
                                                melee_it_action='licks')
@@ -45,7 +46,7 @@ class Claw(entity.Entity):
                          layer=layer.Layer.OBJECT_LAYER,
                          size=entity.Size.VERY_SMALL,
                          fg=color.COLOR.PINK)
-        self.ItemTraits = component.ItemTraits(itemtype=component.ItemType.ABILITY,
+        self.ItemTraits = component.ItemTraits(itemtype=inventory.ItemType.ABILITY,
                                                melee_damage=4,
                                                melee_you_action='claw',
                                                melee_it_action='claws')
@@ -58,7 +59,7 @@ class Bite(entity.Entity):
                          layer=layer.Layer.OBJECT_LAYER,
                          size=entity.Size.VERY_SMALL,
                          fg=color.COLOR.PINK)
-        self.ItemTraits = component.ItemTraits(itemtype=component.ItemType.ABILITY,
+        self.ItemTraits = component.ItemTraits(itemtype=inventory.ItemType.ABILITY,
                                                melee_damage=2,
                                                melee_you_action='bite',
                                                melee_it_action='bites')
@@ -71,7 +72,7 @@ class Fist(entity.Entity):
                          layer=layer.Layer.OBJECT_LAYER,
                          size=entity.Size.VERY_SMALL,
                          fg=color.COLOR.PINK)
-        self.ItemTraits = component.ItemTraits(itemtype=component.ItemType.ABILITY,
+        self.ItemTraits = component.ItemTraits(itemtype=inventory.ItemType.ABILITY,
                                                melee_damage=2,
                                                melee_you_action='punch',
                                                melee_it_action='punches')
@@ -84,7 +85,7 @@ class Peck(entity.Entity):
                          layer=layer.Layer.OBJECT_LAYER,
                          size=entity.Size.VERY_SMALL,
                          fg=color.COLOR.PINK)
-        self.ItemTraits = component.ItemTraits(itemtype=component.ItemType.ABILITY,
+        self.ItemTraits = component.ItemTraits(itemtype=inventory.ItemType.ABILITY,
                                                melee_damage=2,
                                                melee_you_action='peck',
                                                melee_it_action='pecks')

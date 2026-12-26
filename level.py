@@ -372,7 +372,7 @@ class LevelManager:
 
         timing.Timing.start('Game Loop')
 
-        Logger.info(f'-- UPDATE ALL {currentturn} --')
+        Logger.info(f'-- TURN:{currentturn} ENERGY: {energy} --')
 
         for level in self.Levels:
             self.update_level(level,

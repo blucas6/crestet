@@ -1,4 +1,5 @@
 import entity
+import inventory
 import layer
 import typeid
 import color
@@ -20,7 +21,7 @@ class Key(entity.Entity):
                          size=entity.Size.VERY_SMALL,
                          fg=color.COLOR.YELLOW)
         self.ItemTraits = component.ItemTraits(
-                itemtype=component.ItemType.NOEQUIP)
+                itemtype=inventory.ItemType.NOEQUIP)
 
 class Chest(entity.Entity):
     def __init__(self):

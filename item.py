@@ -1,4 +1,5 @@
 import entity
+import inventory
 import layer
 import color
 import component
@@ -12,7 +13,7 @@ class Staff(entity.Entity):
                          layer=layer.Layer.OBJECT_LAYER,
                          size=entity.Size.SMALL,
                          fg=color.COLOR.WHITE)
-        self.ItemTraits = component.ItemTraits(itemtype=component.ItemType.HAND,
+        self.ItemTraits = component.ItemTraits(itemtype=inventory.ItemType.HAND,
                                                melee_damage=2,
                                                throw_damage=1)
 
@@ -24,7 +25,7 @@ class Corpse(entity.Entity):
                          layer=layer.Layer.OBJECT_LAYER,
                          size=entity.Size.MEDIUM,
                          fg=color.COLOR.WHITE)
-        self.ItemTraits = component.ItemTraits(itemtype=component.ItemType.HAND,
+        self.ItemTraits = component.ItemTraits(itemtype=inventory.ItemType.HAND,
                                                melee_damage=1,
                                                throw_damage=1)
         self.rot_counter = 30
@@ -44,7 +45,7 @@ class PreciousStone(entity.Entity):
                          layer=layer.Layer.OBJECT_LAYER,
                          size=entity.Size.VERY_SMALL,
                          fg=color.COLOR.GREY)
-        self.ItemTraits = component.ItemTraits(itemtype=component.ItemType.QUIVER,
+        self.ItemTraits = component.ItemTraits(itemtype=inventory.ItemType.QUIVER,
                                                melee_damage=1,
                                                throw_damage=1)
 
@@ -56,7 +57,7 @@ class SnailShell(entity.Entity):
                          layer=layer.Layer.OBJECT_LAYER,
                          size=entity.Size.SMALL,
                          fg=color.COLOR.GREY)
-        self.ItemTraits = component.ItemTraits(itemtype=component.ItemType.HAND,
+        self.ItemTraits = component.ItemTraits(itemtype=inventory.ItemType.HAND,
                                                melee_damage=1,
                                                throw_damage=1)
 
@@ -70,7 +71,7 @@ class Arrow(entity.Entity):
                          layer=layer.Layer.OBJECT_LAYER,
                          size=entity.Size.VERY_SMALL,
                          fg=color.COLOR.CYAN)
-        self.ItemTraits = component.ItemTraits(itemtype=component.ItemType.QUIVER,
+        self.ItemTraits = component.ItemTraits(itemtype=inventory.ItemType.QUIVER,
                                                throw_damage=1)
         self.Group = component.Group(
                 parent = self,
@@ -90,7 +91,7 @@ class Fruit(entity.Entity):
                          size=entity.Size.VERY_SMALL,
                          fg=color.COLOR.GREEN)
         self.Edible = component.Edible(self, nutrition=5)
-        self.ItemTraits = component.ItemTraits(itemtype=component.ItemType.HAND,
+        self.ItemTraits = component.ItemTraits(itemtype=inventory.ItemType.HAND,
                                                melee_damage=1,
                                                throw_damage=1)
 
@@ -102,7 +103,7 @@ class Wood(entity.Entity):
                          layer=layer.Layer.OBJECT_LAYER,
                          size=entity.Size.SMALL,
                          fg=color.COLOR.YELLOW)
-        self.ItemTraits = component.ItemTraits(itemtype=component.ItemType.HAND,
+        self.ItemTraits = component.ItemTraits(itemtype=inventory.ItemType.HAND,
                                                melee_damage=1,
                                                throw_damage=1)
         self.Group = component.Group(parent = self,
@@ -120,7 +121,7 @@ class ShortSword(entity.Entity):
                          layer=layer.Layer.OBJECT_LAYER,
                          size=entity.Size.SMALL,
                          fg=color.COLOR.GREY)
-        self.ItemTraits = component.ItemTraits(itemtype=component.ItemType.HAND,
+        self.ItemTraits = component.ItemTraits(itemtype=inventory.ItemType.HAND,
                                                melee_damage=2,
                                                throw_damage=1,
                                                melee_you_action='slash',
@@ -136,7 +137,7 @@ class Dart(entity.Entity):
                          layer=layer.Layer.OBJECT_LAYER,
                          size=entity.Size.VERY_SMALL,
                          fg=color.COLOR.RED)
-        self.ItemTraits = component.ItemTraits(itemtype=component.ItemType.QUIVER,
+        self.ItemTraits = component.ItemTraits(itemtype=inventory.ItemType.QUIVER,
                                                throw_damage=1)
         self.Group = component.Group(parent=self,
                                      unstack_name=self.name,
@@ -153,7 +154,7 @@ class ChainMail(entity.Entity):
                          layer=layer.Layer.OBJECT_LAYER,
                          size=entity.Size.SMALL,
                          fg=color.COLOR.CYAN)
-        self.ItemTraits = component.ItemTraits(itemtype=component.ItemType.BODY,
+        self.ItemTraits = component.ItemTraits(itemtype=inventory.ItemType.BODY,
                                                armor=2)
 class Brigandine(entity.Entity):
     chest_value = 2
@@ -164,7 +165,7 @@ class Brigandine(entity.Entity):
                          layer=layer.Layer.OBJECT_LAYER,
                          size=entity.Size.SMALL,
                          fg=color.COLOR.GREY)
-        self.ItemTraits = component.ItemTraits(itemtype=component.ItemType.BODY,
+        self.ItemTraits = component.ItemTraits(itemtype=inventory.ItemType.BODY,
                                                armor=1)
 
 class Gambeson(entity.Entity):
@@ -176,7 +177,7 @@ class Gambeson(entity.Entity):
                          layer=layer.Layer.OBJECT_LAYER,
                          size=entity.Size.SMALL,
                          fg=color.COLOR.WHITE)
-        self.ItemTraits = component.ItemTraits(itemtype=component.ItemType.BODY,
+        self.ItemTraits = component.ItemTraits(itemtype=inventory.ItemType.BODY,
                                                accuracy=20)
 
 class BlowPipe(entity.Entity):
@@ -188,7 +189,7 @@ class BlowPipe(entity.Entity):
                          layer=layer.Layer.OBJECT_LAYER,
                          size=entity.Size.SMALL,
                          fg=color.COLOR.RED)
-        self.ItemTraits = component.ItemTraits(itemtype=component.ItemType.HAND,
+        self.ItemTraits = component.ItemTraits(itemtype=inventory.ItemType.HAND,
                                                melee_damage=1,
                                                fire_accuracy=40,
                                                fire_bonus_items=[typeid.TID.DART],
@@ -204,7 +205,7 @@ class Bow(entity.Entity):
                          layer=layer.Layer.OBJECT_LAYER,
                          size=entity.Size.SMALL,
                          fg=color.COLOR.YELLOW)
-        self.ItemTraits = component.ItemTraits(itemtype=component.ItemType.HAND,
+        self.ItemTraits = component.ItemTraits(itemtype=inventory.ItemType.HAND,
                                                melee_damage=1,
                                                fire_accuracy=40,
                                                fire_bonus_items=[typeid.TID.ARROW],

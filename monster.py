@@ -1,4 +1,5 @@
 import entity
+import inventory
 import rune
 import layer
 import color
@@ -30,7 +31,7 @@ class Wizard(entity.Entity):
                                      blockinglayer=layer.Layer.MONSTER_LAYER)
         self.speed = entity.Speed.SLOW
         self.Combat = component.Combat()
-        self.Inventory = component.Inventory(autopickuplist=['Rune'])
+        self.Inventory = inventory.Inventory(autopickuplist=['Rune'])
 
     def on_init(self, levelmanager, generator, rng, animator, messenger, menumanager, statemachine):
         args = [levelmanager, generator, rng, animator, messenger, menumanager, statemachine]
@@ -69,7 +70,7 @@ class Elf(entity.Entity):
                                      ally=typeid.TID.ELF)
         self.speed = entity.Speed.SLOW
         self.Combat = component.Combat()
-        self.Inventory = component.Inventory()
+        self.Inventory = inventory.Inventory()
 
     def on_init(self, levelmanager, generator, rng, animator, messenger, menumanager, statemachine):
         args = [levelmanager, generator, rng, animator, messenger, menumanager, statemachine]
@@ -101,7 +102,7 @@ class GoblinLeader(entity.Entity):
                                      blockinglayer=layer.Layer.MONSTER_LAYER)
         self.speed = entity.Speed.SLOW
         self.Combat = component.Combat()
-        self.Inventory = component.Inventory()
+        self.Inventory = inventory.Inventory()
 
     def on_init(self, levelmanager, generator, rng, animator, messenger, menumanager, statemachine):
         args = [levelmanager, generator, rng, animator, messenger, menumanager, statemachine]
@@ -127,7 +128,7 @@ class Snail(entity.Entity):
                                      blockinglayer=layer.Layer.MONSTER_LAYER)
         self.speed = entity.Speed.CRAWLING
         self.Combat = component.Combat()
-        self.Inventory = component.Inventory()
+        self.Inventory = inventory.Inventory()
         self.Body = component.Body(item.Corpse(),
                                    self.fg,
                                    self.name,
@@ -157,7 +158,7 @@ class Lynx(entity.Entity):
                                      blockinglayer=layer.Layer.MONSTER_LAYER)
         self.speed = entity.Speed.AVERAGE
         self.Combat = component.Combat()
-        self.Inventory = component.Inventory()
+        self.Inventory = inventory.Inventory()
         self.Body = component.Body(item.Corpse(), self.fg, self.name)
 
     def on_init(self, levelmanager, generator, rng, animator, messenger, menumanager, statemachine):
@@ -181,7 +182,7 @@ class Raven(entity.Entity):
         self.Brain = brain.SimpleBrain(sightrange=self.eyes,
                                      blockinglayer=layer.Layer.MONSTER_LAYER)
         self.Combat = component.Combat()
-        self.Inventory = component.Inventory(autopickuplist=['Seed'])
+        self.Inventory = inventory.Inventory(autopickuplist=['Seed'])
         self.speed = entity.Speed.MEDIUM
         self.xp = config.RAVEN_XP
 
@@ -212,7 +213,7 @@ class Goblin(entity.Entity):
                                      blockinglayer=layer.Layer.MONSTER_LAYER,
                                      pack_leader=typeid.TID.GOBLINLEADER)
         self.Combat = component.Combat()
-        self.Inventory = component.Inventory(autopickuplist=['Dart'])
+        self.Inventory = inventory.Inventory(autopickuplist=['Dart'])
         self.speed = entity.Speed.SLOW
         self.xp = config.GOBLIN_XP
         self.Body = component.Body(item.Corpse(), self.fg, self.name)
@@ -268,7 +269,7 @@ class Newt(entity.Entity):
         self.Health = component.Health(health=config.NEWT_HEALTH)
         self.Brain = brain.SimpleBrain(sightrange=self.eyes,
                                      blockinglayer=layer.Layer.MONSTER_LAYER)
-        self.Inventory = component.Inventory()
+        self.Inventory = inventory.Inventory()
         self.speed = entity.Speed.VERY_SLOW
         self.xp = config.NEWT_XP
         self.Combat = component.Combat()

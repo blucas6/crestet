@@ -1,4 +1,5 @@
 import entity
+import inventory
 import animation
 import config
 import ability
@@ -32,7 +33,7 @@ class Antler(entity.Entity):
                          layer=layer.Layer.OBJECT_LAYER,
                          size=entity.Size.MEDIUM,
                          fg=color.COLOR.WHITE)
-        self.ItemTraits = component.ItemTraits(itemtype=component.ItemType.HAND,
+        self.ItemTraits = component.ItemTraits(itemtype=inventory.ItemType.HAND,
                                                melee_damage=3,
                                                throw_damage=1)
 
@@ -52,7 +53,7 @@ class Buck(entity.Entity):
                                      blockinglayer=layer.Layer.MONSTER_LAYER)
         self.speed = entity.Speed.SLOW
         self.Combat = component.Combat()
-        self.Inventory = component.Inventory()
+        self.Inventory = inventory.Inventory()
         self.Body = component.Body(item.Corpse(),
                                    self.fg,
                                    self.name,
@@ -104,7 +105,7 @@ class Deer(entity.Entity):
                                      blockinglayer=layer.Layer.MONSTER_LAYER)
         self.speed = entity.Speed.MEDIUM
         self.Combat = component.Combat()
-        self.Inventory = component.Inventory()
+        self.Inventory = inventory.Inventory()
         self.Body = component.Body(item.Corpse(),
                                    self.fg,
                                    self.name)

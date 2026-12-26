@@ -418,6 +418,7 @@ class Game:
             try:
                 applyinfo = self.LevelManager.Player.Inventory.get_apply_info(event)
             except Exception as e:
+                Logger.warning(f'Invalid inventory key! -> {event}')
                 self.Messenger.add_text('Invalid inventory key!')
                 self.StateMachine.new_state('done')
                 return state.Event.CLEAR,event

@@ -1,4 +1,5 @@
 import brain
+import inventory
 import layer
 import ability
 import item
@@ -38,7 +39,7 @@ class Player(entity.Entity):
         '''Player can run'''
         self.Leveling = component.Leveling()
         '''Player can level up'''
-        self.Inventory = component.Inventory(autopickuplist=['Dart', 'Arrow', 'Rune', 'Key'])
+        self.Inventory = inventory.Inventory(autopickuplist=['Dart', 'Arrow', 'Rune', 'Key'])
         '''Inventory component'''
         self.Combat = component.Combat()
         self.Body = component.Body(item.Corpse(), self.fg, self.name)

@@ -1,4 +1,5 @@
 import entity
+import inventory
 import layer
 import item
 import config
@@ -21,7 +22,7 @@ class SnowRune(entity.Entity):
                          layer=layer.Layer.OBJECT_LAYER,
                          size=entity.Size.VERY_SMALL,
                          fg=color.COLOR.BLUE)
-        self.ItemTraits = component.ItemTraits(itemtype=component.ItemType.NOEQUIP,
+        self.ItemTraits = component.ItemTraits(itemtype=inventory.ItemType.NOEQUIP,
                                                apply_damage=1)
         self.ApplyInfo = component.ApplyInfo.DIRECTION
 
@@ -76,7 +77,7 @@ class EmberRune(entity.Entity):
                          size=entity.Size.VERY_SMALL,
                          fg=color.COLOR.RED)
         self.ItemTraits = component.ItemTraits(
-                itemtype=component.ItemType.NOEQUIP,
+                itemtype=inventory.ItemType.NOEQUIP,
                 apply_damage=2)
         self.ApplyInfo = component.ApplyInfo.DIRECTION
 
@@ -129,7 +130,7 @@ class DashRune(entity.Entity):
                          size=entity.Size.VERY_SMALL,
                          fg=color.COLOR.GREEN)
         self.ItemTraits = component.ItemTraits(
-                itemtype=component.ItemType.NOEQUIP,
+                itemtype=inventory.ItemType.NOEQUIP,
                 apply_damage=1)
         self.ApplyInfo = component.ApplyInfo.DIRECTION
 
@@ -182,7 +183,7 @@ class MagicRune(entity.Entity):
                          size=entity.Size.VERY_SMALL,
                          fg=color.COLOR.MAGENTA)
         self.ItemTraits = component.ItemTraits(
-                itemtype=component.ItemType.NOEQUIP,
+                itemtype=inventory.ItemType.NOEQUIP,
                 apply_damage=1)
         self.ApplyInfo = component.ApplyInfo.DIRECTION
 
