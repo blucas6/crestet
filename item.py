@@ -81,20 +81,6 @@ class Arrow(entity.Entity):
                 stack_glyph = '≡',
             )
 
-
-class Fruit(entity.Entity):
-    def __init__(self):
-        super().__init__(typeid=typeid.TID.FRUIT,
-                         name='Fruit',
-                         glyph='&',
-                         layer=layer.Layer.OBJECT_LAYER,
-                         size=entity.Size.VERY_SMALL,
-                         fg=color.COLOR.GREEN)
-        self.Edible = component.Edible(self, nutrition=5)
-        self.ItemTraits = component.ItemTraits(itemtype=inventory.ItemType.HAND,
-                                               melee_damage=1,
-                                               throw_damage=1)
-
 class Wood(entity.Entity):
     def __init__(self):
         super().__init__(typeid=typeid.TID.WOOD,

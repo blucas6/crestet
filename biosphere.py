@@ -18,8 +18,12 @@ class PlantStage(enum.IntEnum):
     DECAY = 3
 
 class Plant(entity.Entity):
-    def __init__(self):
-        super().__init__(typeid=typeid.TID.PLANT,
+    def __init__(self,
+                 fruit_name,
+                 typeid=typeid.TID.PLANT,
+                 fruit_color=color.COLOR.GREEN,
+                 fruit_nutrition=2):
+        super().__init__(typeid=typeid,
                          name='Plant',
                          glyph='.',
                          layer=layer.Layer.PLANT_LAYER,
@@ -46,13 +50,20 @@ class Plant(entity.Entity):
         '''Different sprout glyphs'''
         self.sprout_glyph = '.'
         '''Sprout glyph'''
+        self.sprout_name = 'Sprout'
+        self.growth_name = 'Growth'
+        self.fruit_name = fruit_name
+        self.fruit_color = fruit_color
+        self.fruit_nutrition = fruit_nutrition
 
     def on_init(self, levelmanager, generator, rng, animator, messenger, menumanager, statemachine):
         super().on_init(levelmanager, generator, rng, animator, messenger, menumanager, statemachine)
         '''When a plant is placed on the level'''
         self.nutrients = self.RNG.randint(0, self.fruit)
-        self.growth_glyph = self.growth_glyphs[self.RNG.randint(0,len(self.growth_glyphs))-1]
-        self.sprout_glyph = self.sprout_glyphs[self.RNG.randint(0,len(self.sprout_glyphs))-1]
+        self.growth_glyph = self.growth_glyphs[self.RNG.randint(0,
+                                                len(self.growth_glyphs))-1]
+        self.sprout_glyph = self.sprout_glyphs[self.RNG.randint(0,
+                                                len(self.sprout_glyphs))-1]
         self.advance()
 
     def on_top(self, *_):
@@ -70,23 +81,25 @@ class Plant(entity.Entity):
         '''Change to a different stage'''
         if plantstage == PlantStage.FRUIT:
             self.PlantStage = PlantStage.FRUIT
-            self.name = 'Fruit'
+            self.name = self.fruit_name
             self.glyph = '&'
-            self.Edible = component.Edible(self, nutrition=5)
+            self.fg = self.fruit_color
+            self.Edible = component.Edible(self, nutrition=self.fruit_nutrition)
         elif plantstage == PlantStage.GROWTH:
             self.PlantStage = PlantStage.GROWTH
-            self.name = 'Growth'
+            self.name = self.growth_name
             self.glyph = self.growth_glyph
+            self.fg = color.COLOR.GREEN
             self.Edible = None
         elif plantstage == PlantStage.SPROUT:
             self.PlantStage = PlantStage.SPROUT
-            self.name = 'Sprout'
+            self.name = self.sprout_name
             self.glyph = self.sprout_glyph
             self.fg = color.COLOR.GREEN
             self.Edible = None
         elif plantstage == PlantStage.DECAY:
             self.PlantStage = PlantStage.DECAY
-            self.name = 'Ripe Fruit'
+            self.name = 'Ripe ' + self.fruit_name
             self.glyph = '&'
             self.fg = color.COLOR.GREY
             self.Edible = component.Edible(self, nutrition=1)

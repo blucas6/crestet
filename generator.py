@@ -1,4 +1,5 @@
 import config
+import fruit
 import forest
 import layer
 import animation
@@ -88,6 +89,7 @@ class Generator:
         self.rune_classes = []
         '''Collection of rune classes'''
         self.forest_mon_classes = []
+        self.plant_classes = []
         self.all_pts = []
         '''All points in the level'''
         self.special_levels = {}
@@ -129,6 +131,11 @@ class Generator:
         self.forest_mon_classes = [
             obj for name,obj in inspect.getmembers(forest, inspect.isclass)
             if obj.__module__ == forest.__name__ and hasattr(obj, 'difficulty')
+        ]
+
+        self.plant_classes = [
+            obj for name,obj in inspect.getmembers(fruit, inspect.isclass)
+            if obj.__module__ == fruit.__name__
         ]
 
         Logger.info(f'Classes Loaded: {self.monster_classes}')
@@ -695,16 +702,22 @@ class Generator:
                 self.Animator.queueUp(self.LevelManager, anim)
 
     def generate_plants(self, currlevel, plant_amount):
-        plants = 0
+        current_plants = 0
         attempt = 0
         pts = copy.copy(self.all_pts)
-        while plants < plant_amount and attempt < config.MAX_RETRIES and pts:
+        while (current_plants < plant_amount and
+               attempt < config.MAX_RETRIES and pts):
             attempt += 1
             idx = self.RNG.randint(0,len(pts)-1)
             pt = pts.pop(idx)
-            first_pad = utility.get_one_layer_pts(pt, self.levelrows, self.levelcols, shape='cross')
+            first_pad = utility.get_one_layer_pts(pt, self.levelrows,
+                                                  self.levelcols, shape='cross')
+            n = self.RNG.randint(0, len(self.plant_classes)-1)
+            plant_class = self.plant_classes[n]
             for pos in first_pad:
-                second_pad = utility.get_one_layer_pts(pos, self.levelrows, self.levelcols, shape='cross')
+                second_pad = utility.get_one_layer_pts(pos, self.levelrows,
+                                                       self.levelcols,
+                                                       shape='cross')
                 for pos2 in second_pad:
                     plant_present = False
                     for ent in currlevel.EntityLayer[pos2[0]][pos2[1]]:
@@ -712,13 +725,15 @@ class Generator:
                             plant_present = True
                     if plant_present:
                         continue
+                    plant = plant_class()
                     if self.RNG.randint(1,3) == 1:
-                        plant = biosphere.Plant()
-                        if not self.LevelManager.is_entity_pos_valid(currlevel, plant, pos2):
+                        if not self.LevelManager.is_entity_pos_valid(currlevel,
+                                                                 plant, pos2):
                             continue
-                        if self.LevelManager.add_to_level(plant, pos2, currlevel.z):
-                            plants += 1
-                        if plants >= plant_amount:
+                        if self.LevelManager.add_to_level(plant,
+                                                          pos2, currlevel.z):
+                            current_plants += 1
+                        if current_plants >= plant_amount:
                             return
         Logger.warning(f'PLANT GEN MAX RETRIES')
 

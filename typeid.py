@@ -28,9 +28,11 @@ class TID(IntEnum):
     FOUNTAIN        = 33
 
     PLANT           = 41
+    MULBERRIES      = 42
+    PEAR            = 43
 
-    ARROW           = 51
-    FRUIT           = 52
+
+    ARROW           = 52
     WOOD            = 53
     SHORT_SWORD     = 54
     DART            = 55
