@@ -1,4 +1,5 @@
 import config
+import forest
 import layer
 import animation
 import color
@@ -86,6 +87,7 @@ class Generator:
         '''Collection of possible chest item classes'''
         self.rune_classes = []
         '''Collection of rune classes'''
+        self.forest_mon_classes = []
         self.all_pts = []
         '''All points in the level'''
         self.special_levels = {}
@@ -124,11 +126,17 @@ class Generator:
         for runeclass in self.rune_classes:
             self.chest_items.append(runeclass)
 
+        self.forest_mon_classes = [
+            obj for name,obj in inspect.getmembers(forest, inspect.isclass)
+            if obj.__module__ == forest.__name__ and hasattr(obj, 'difficulty')
+        ]
+
         Logger.info(f'Classes Loaded: {self.monster_classes}')
         Logger.info(f'Classes Loaded: {self.wall_classes}')
         Logger.info(f'Classes Loaded: {self.spawn_items}')
         Logger.info(f'Classes Loaded: {self.chest_items}')
         Logger.info(f'Classes Loaded: {self.rune_classes}')
+        Logger.info(f'Classes Loaded: {self.forest_mon_classes}')
 
     def load_config(self, levelrows, levelcols):
         '''Read the config file and load the level layout objects'''
@@ -173,16 +181,30 @@ class Generator:
             except Exception as e:
                 Logger.error(f'{e}')
                 break
-            levelz = self.RNG.randint(level_range[0], level_range[1])
+            levelz = self.RNG.randint(level_range[0], level_range[1]) - 1
             special_level = level.Level(rows=self.levelrows,
                                         cols=self.levelcols,
                                         z=levelz,
                                         generator=self)
+            special_level.key_spawned = True
             self.LevelManager.Levels[levelz] = special_level
             if level_type == SpecialLevel.BOSS:
                 self.generate_boss(special_level, self.level_layouts[levelz])
+            elif level_type == SpecialLevel.FOREST:
+                self.generate_forest(special_level, self.level_layouts[levelz])
+
+    def generate_forest(self, currlevel, level_layout):
+        currlevel.spawn_classes = self.forest_mon_classes
+        self.generate_floor(currlevel)
+        self.generate_outer_walls(currlevel)
+        self.generate_plants(currlevel, 30)
+        self.generate_mons(self.forest_mon_classes, currlevel, 0,
+                           currlevel.LevelDifficulty.max)
+        downstair_pos = self.generate_downstair(currlevel, level_layout)
+        upstair_pos = self.generate_upstair(currlevel, level_layout)
 
     def generate_boss(self, currlevel, level_layout):
+        currlevel.spawn_classes = None
         self.generate_floor(currlevel)
         self.generate_outer_walls(currlevel)
 
@@ -215,15 +237,14 @@ class Generator:
         desk_row = 3
         if self.RNG.randint(0,1) == 0:
             desk_row = self.levelrows-4
-        for idx in range(desk_amount):
+        for idx in range(1,desk_amount):
             mid = int(self.levelcols/2)
             poseast = (desk_row, mid+idx)
             self.LevelManager.add_to_level(tower.Desk(), poseast, currlevel.z)
             poswest = (desk_row, mid-idx)
             self.LevelManager.add_to_level(tower.Desk(), poswest, currlevel.z)
 
-        if level_layout.downstair:
-            downstair_pos = self.generate_downstair(currlevel, level_layout)
+        downstair_pos = self.generate_downstair(currlevel, level_layout)
             
         special_mon = monster.Wizard()
         self.place_mon_randomly(currlevel, special_mon)
@@ -265,6 +286,7 @@ class Generator:
             self.LevelManager.Levels.append(currlevel)
 
             currlevel.key_spawned = not level_layout.keys
+            currlevel.spawn_classes = self.monster_classes
             
             if level_layout.floor:
                 self.generate_floor(currlevel)
@@ -282,6 +304,7 @@ class Generator:
                 # downstairs position
                 upstair_pos = self.generate_upstair(currlevel,
                                                 level_layout)
+                self.level_layouts[z].upstair_pos = upstair_pos
                 if z+1 < len(self.level_layouts):
                     self.level_layouts[z+1].downstair_pos = upstair_pos
             if level_layout.downstair:
@@ -316,7 +339,7 @@ class Generator:
                                       level_layout.all_rooms)
             if level_layout.mons:
                 Logger.info(f'Generating mons z:{z}')
-                self.generate_mons(currlevel, 0,
+                self.generate_mons(self.monster_classes, currlevel, 0,
                                    currlevel.LevelDifficulty.max)
             if level_layout.items > 0:
                 self.generate_items(currlevel, level_layout.items)
@@ -364,7 +387,10 @@ class Generator:
         if level_layout.downstair_pos in pts:
             Logger.info(f'Remove downstair from upstair gen: {level_layout.downstair_pos}')
             pts.remove(level_layout.downstair_pos)
-        r,c = utility.get_random_pt(self.RNG, pts)
+        if level_layout.upstair_pos:
+            r,c = level_layout.upstair_pos
+        else:
+            r,c = utility.get_random_pt(self.RNG, pts)
         self.LevelManager.add_to_level(tower.StairUp(),
                                   [r,c],
                                   currlevel.z,
@@ -490,35 +516,43 @@ class Generator:
                 light = tower.Light()
                 self.LevelManager.add_to_level(light, (r,c), currlevel.z)
 
-    def generate_mons(self, currlevel, starting_difficulty, level_difficulty):
+    def generate_mons(self, spawn_classes, currlevel, starting_difficulty, level_difficulty):
         '''Add monsters to the level'''
 
-        all_mons = [m for m in self.monster_classes
-                    if m.difficulty <= level_difficulty]
+        all_mons = [m for m in spawn_classes if m.difficulty <= level_difficulty]
+        if len(all_mons) <= 0:
+            Logger.error(f'Level:{currlevel.z} Monster spawner empty!')
+            return
         attempt = 0
         while (starting_difficulty < level_difficulty and
                attempt < config.MAX_RETRIES):
             attempt += 1
             Logger.info(f'Attempt mons gen: {attempt} difficulty: {starting_difficulty} ({level_difficulty})')
             r,c = utility.get_random_pt(self.RNG, self.all_pts)
-            n = self.RNG.randint(0, len(all_mons)-1)
+            if len(all_mons) <= 1:
+                n = 0
+            else:
+                n = self.RNG.randint(0, len(all_mons)-1)
             new_mon = all_mons[n]()
             if not self.LevelManager.is_entity_pos_valid(currlevel, new_mon, (r,c)):
                 continue
             if self.LevelManager.add_to_level(new_mon, (r,c), currlevel.z):
                 starting_difficulty += new_mon.difficulty
                 Logger.info(f'Adding new mon to level: {new_mon}')
-                self.generate_pack_mons(currlevel, all_mons[n], (r,c))
+                self.generate_pack_mons(spawn_classes,
+                                        currlevel,
+                                        all_mons[n],
+                                        (r,c))
         if attempt >= config.MAX_RETRIES:
             Logger.warning('Generate mons max retries!')
 
-    def generate_pack_mons(self, currlevel, mon, pos):
+    def generate_pack_mons(self, spawn_classes, currlevel, mon, pos):
         '''Generate pack monsters based on pack leader'''
 
         if not hasattr(mon, 'pack') or not hasattr(mon, 'packtype'):
             return
 
-        packmons = [m for m in self.monster_classes if m.__name__ in mon.packtype]
+        packmons = [m for m in spawn_classes if m.__name__ in mon.packtype]
         if not packmons:
             Logger.warning(f'Monster pack list empty!')
             return
@@ -548,10 +582,10 @@ class Generator:
             if attempt >= config.MAX_RETRIES:
                 Logger.warning('Generate pack mons max retries!')
 
-    def generate_mon_amount(self, currlevel, starting_difficulty, level_difficulty, fixed_amount, fovpoints):
+    def generate_mon_amount(self, spawn_classes, currlevel, starting_difficulty, level_difficulty, fixed_amount, fovpoints):
         '''Add monsters to level by a certain amount'''
         generated_amount = 0
-        all_mons = [m for m in self.monster_classes if m.difficulty <= level_difficulty]
+        all_mons = [m for m in spawn_classes if m.difficulty <= level_difficulty]
         attempt = 0
         while (starting_difficulty < level_difficulty and
                attempt < config.MAX_RETRIES and
@@ -569,7 +603,10 @@ class Generator:
                 starting_difficulty += new_mon.difficulty
                 generated_amount += 1
                 Logger.info(f'Adding new mon to level: {new_mon}')
-                self.generate_pack_mons(currlevel, all_mons[n], (r,c))
+                self.generate_pack_mons(spawn_classes,
+                                        currlevel,
+                                        all_mons[n],
+                                        (r,c))
         if attempt >= config.MAX_RETRIES:
             Logger.warning('Generate mons max retries!')
 
@@ -723,27 +760,4 @@ class Generator:
             Logger.info(f'Chest generation adding: {bag_item}')
         return chest_bag
 
-    def generate_special_monsters(self, currlevel, special_monsters):
-        Logger.info(f'Special monster gen: {currlevel.z} {special_monsters}')
-        special_mon = None
-        if special_monsters == 'boss':
-            special_mon = monster.Wizard()
 
-        attempt = 0
-        randpts = utility.generate_rand_pts(self.all_pts, self.RNG)
-        while (special_mon is not None and
-               attempt < config.MAX_RETRIES):
-            attempt += 1
-            r,c = next(randpts, (None,None))
-            Logger.info(f'Attempt special mons gen: {attempt} {(r,c)} special mon: {special_mon}')
-            if r is None or c is None:
-                Logger.warning(f'Generate special monsters max rand pts!')
-                break
-            if not self.LevelManager.is_entity_pos_valid(currlevel, special_mon, (r,c)):
-                continue
-            if self.LevelManager.add_to_level(special_mon, (r,c), currlevel.z):
-                Logger.info(f'Adding special mon to level: {special_mon}')
-                break
-
-        if attempt >= config.MAX_RETRIES:
-            Logger.warning('Generate speical mon max retries!')

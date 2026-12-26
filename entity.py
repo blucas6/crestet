@@ -274,8 +274,8 @@ class Entity:
 
     def move(self, pos):
         '''Entity moves to a new position'''
+        self.energy -= self.speed
         if self.LevelManager.move_entity(self, pos):
-            self.energy -= self.speed
             return MoveAction.MOVED
         else:
             return MoveAction.INVALID

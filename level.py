@@ -73,6 +73,7 @@ class Level:
         self.player_has_visited = False
         '''Track if player has entered the level'''
         self.key_spawned = False
+        self.spawn_classes = None
         self.Generator = generator
 
     def add_entity_record(self, entity, levelmanager, rng):
@@ -80,19 +81,21 @@ class Level:
         if entity.layer == layer.Layer.MONSTER_LAYER:
             # track when player first visits the level
             # adjust level difficulty based on player level
-            if not self.player_has_visited and entity.typeid == typeid.TID.PLAYER:
+            if entity.typeid == typeid.TID.PLAYER and not self.player_has_visited:
                 self.player_has_visited = True
                 if hasattr(entity, 'Leveling'):
                     plevel = entity.Leveling.curr_level
                     new_difficulty = int(1 + plevel + plevel/2)
                     Logger.info(f'Adding difficulty: {self.LevelDifficulty.max} -> {new_difficulty}')
-                    self.Generator.generate_mons(self, self.LevelDifficulty.max, new_difficulty)
+                    self.Generator.generate_mons(self.spawn_classes,
+                                                 self,
+                                                 self.LevelDifficulty.max,
+                                                 new_difficulty)
                     self.LevelDifficulty.max = new_difficulty
             # update level difficulty based on monsters
             elif entity.typeid != typeid.TID.PLAYER:
                 self.MonsTracker.add_mon()
                 self.LevelDifficulty.current += entity.difficulty
-                Logger.info(f'adding: {entity} mon:{self.MonsTracker.total_mons} cd:{self.LevelDifficulty.current}')
 
     def remove_entity_record(self, entity):
         '''Record an entity leaving the level'''
@@ -118,7 +121,8 @@ class Level:
             self.regen_timer[0] -= 1
             if self.regen_timer[0] <= 0:
                 self.regen_timer[0] = self.regen_timer[1]
-                self.Generator.generate_mon_amount(self,
+                self.Generator.generate_mon_amount(self.spawn_classes,
+                                                   self,
                                                    self.LevelDifficulty.current,
                                                    self.LevelDifficulty.max,
                                                    1, fovpoints)

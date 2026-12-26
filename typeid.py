@@ -53,6 +53,7 @@ class TID(IntEnum):
     GOBLINLEADER    = 108
     ELF             = 109
     WIZARD          = 110
+    DEER            = 111
 
     EMBER           = 501
     SNOW            = 502
