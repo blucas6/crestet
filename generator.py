@@ -204,7 +204,7 @@ class Generator:
         currlevel.spawn_classes = self.forest_mon_classes
         self.generate_floor(currlevel)
         self.generate_outer_walls(currlevel)
-        self.generate_plants(currlevel, 50)
+        self.generate_plants(currlevel, 150)
         downstair_pos = self.generate_downstair(currlevel, level_layout)
         upstair_pos = self.generate_upstair(currlevel, level_layout)
 

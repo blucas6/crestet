@@ -30,7 +30,9 @@ class TID(IntEnum):
     PLANT           = 41
     MULBERRIES      = 42
     PEAR            = 43
-
+    POTMARIGOLD     = 44
+    SNOWDROP        = 45
+    PRIMROSE        = 46
 
     ARROW           = 52
     WOOD            = 53

@@ -20,7 +20,7 @@ class Key(entity.Entity):
                          layer=layer.Layer.OBJECT_LAYER,
                          size=entity.Size.VERY_SMALL,
                          fg=color.COLOR.YELLOW)
-        self.ItemTraits = component.ItemTraits(
+        self.ItemTraits = inventory.ItemTraits(
                 itemtype=inventory.ItemType.NOEQUIP)
 
 class Chest(entity.Entity):

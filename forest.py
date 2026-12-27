@@ -33,7 +33,7 @@ class Antler(entity.Entity):
                          layer=layer.Layer.OBJECT_LAYER,
                          size=entity.Size.MEDIUM,
                          fg=color.COLOR.WHITE)
-        self.ItemTraits = component.ItemTraits(itemtype=inventory.ItemType.HAND,
+        self.ItemTraits = inventory.ItemTraits(itemtype=inventory.ItemType.HAND,
                                                melee_damage=3,
                                                throw_damage=1)
 

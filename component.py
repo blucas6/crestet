@@ -14,18 +14,6 @@ import dataclasses
 
 Logger = logging.getLogger(__name__)
 
-@enum.unique
-class DamageType(enum.IntEnum):
-    NONE     = 0
-    BLUDGEON = 1
-    PIERCING = 2
-    SLASH    = 3
-    FIRE     = 4
-    SNOW     = 5
-    POISON   = 6
-    BLAST    = 7
-    ENERGY   = 8
-
 class Combat:
     '''Combat component, every entity that can engage in damage must have one'''
     def __init__(self):
@@ -155,7 +143,7 @@ class Combat:
                 damage,dmgtype = parent.Inventory.calculate_range_damage(projectile)
             else:
                 damage = projectile.size * 2
-                dmgtype = DamageType.BLUDGEON
+                dmgtype = inventory.DamageType.BLUDGEON
 
             Logger.info(f'THROW: {parent}  DMG: {damage} TYPE:{dmgtype}')
             attacktraits.damage = damage
@@ -366,7 +354,7 @@ class Edible:
         if hasattr(entity_eater, 'Health'):
             entity_eater.Health.change_health(self.nutrition)
             messenger.add_eat_message(levelmanager.currentz, entity_eater, self.parent_entity)
-            if not hasattr(self.parent_entity, 'PlantStage'):
+            if not hasattr(self.parent_entity, 'PlantStages'):
                 levelmanager.remove_entity(self.parent_entity)
 
 class ApplyInfo(enum.Enum):
@@ -376,19 +364,6 @@ class ApplyInfo(enum.Enum):
     '''
     NONE = 0
     DIRECTION = 1
-
-class ItemType(enum.Enum):
-    '''
-    Inventory needs to know types of items to slot them correctly
-    No equip sends straight to the bag
-    '''
-    QUIVER = 0
-    HEAD = 1
-    BODY = 2
-    FEET = 3
-    HAND = 4
-    ABILITY = 5
-    NOEQUIP = 6
 
 class Group:
     '''Group component, if an entity can group up with others of the same type'''
@@ -487,46 +462,6 @@ class Health:
         if self.alive and self.currenthealth <= 0:
             self.alive = False
 
-class AttackResult(enum.IntEnum):
-    INVALID = -1
-    FAIL = 0
-    SUCCESS = 1
-
-@dataclasses.dataclass
-class AttackTraits:
-    item: typing.Any = None
-    result: AttackResult = AttackResult.INVALID
-    damage: int = 0
-    dmgtype: DamageType = DamageType.NONE
-    you_action: str = ''
-    it_action: str = ''
-
-@dataclasses.dataclass
-class ItemTraits:
-    itemtype: ItemType
-
-    melee_damage: int = 0
-    melee_damage_type: DamageType = DamageType.NONE 
-    melee_you_action: str = 'smack'
-    melee_it_action: str = 'smacks'
-
-    throw_damage: int = 0 
-    throw_damage_type: DamageType = DamageType.NONE
-    throw_you_action: str = 'throw'
-    throw_it_action: str = 'throws'
-
-    accuracy: int = 0 
-
-    armor: int = 0 
-
-    apply_damage: int = 0 
-
-    fire_damage: int = 0
-    fire_accuracy: int = 0
-    fire_bonus_items: list[typeid.TID] = dataclasses.field(default_factory=list)
-    fire_you_action: str = 'shoot'
-    fire_it_action: str = 'shoots'
-
 class Charge:
     '''
     Charge component, if an entity can run and charge
@@ -551,7 +486,7 @@ class Charge:
         self.charging = False
         dmg = self.distance
         self.distance = 0
-        return dmg, DamageType.BLUDGEON
+        return dmg, inventory.DamageType.BLUDGEON
 
 class Body:
     '''

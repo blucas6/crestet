@@ -1,11 +1,39 @@
 import math
 import typeid
-import component
 import enum
 import logging
 import layer
+import dataclasses
+import typing
 
 Logger = logging.getLogger(__name__)
+
+@enum.unique
+class DamageType(enum.IntEnum):
+    NONE     = 0
+    BLUDGEON = 1
+    PIERCING = 2
+    SLASH    = 3
+    FIRE     = 4
+    SNOW     = 5
+    POISON   = 6
+    BLAST    = 7
+    ENERGY   = 8
+
+class AttackResult(enum.IntEnum):
+    INVALID = -1
+    FAIL = 0
+    SUCCESS = 1
+
+@dataclasses.dataclass
+class AttackTraits:
+    item: typing.Any = None
+    result: AttackResult = AttackResult.INVALID
+    damage: int = 0
+    dmgtype: DamageType = DamageType.NONE
+    you_action: str = ''
+    it_action: str = ''
+
 
 class ItemType(enum.Enum):
     '''
@@ -19,6 +47,32 @@ class ItemType(enum.Enum):
     HAND = 4
     ABILITY = 5
     NOEQUIP = 6
+
+@dataclasses.dataclass
+class ItemTraits:
+    itemtype: ItemType
+
+    melee_damage: int = 0
+    melee_damage_type: DamageType = DamageType.NONE 
+    melee_you_action: str = 'smack'
+    melee_it_action: str = 'smacks'
+
+    throw_damage: int = 0 
+    throw_damage_type: DamageType = DamageType.NONE
+    throw_you_action: str = 'throw'
+    throw_it_action: str = 'throws'
+
+    accuracy: int = 0 
+
+    armor: int = 0 
+
+    apply_damage: int = 0 
+
+    fire_damage: int = 0
+    fire_accuracy: int = 0
+    fire_bonus_items: list[typeid.TID] = dataclasses.field(default_factory=list)
+    fire_you_action: str = 'shoot'
+    fire_it_action: str = 'shoots'
 
 
 '''
@@ -515,13 +569,13 @@ class Inventory:
 
     def roll_melee_attack(self, item, rng, base_accuracy):
         '''Create the attack traits structure based on the roll'''
-        attacktraits = component.AttackTraits()
+        attacktraits = AttackTraits()
         if item:
             attacktraits.item = item
-            attacktraits.result = component.AttackResult.FAIL
+            attacktraits.result = AttackResult.FAIL
             roll = rng.randint(1,100)
             if roll <= self.calculate_melee_accuracy(base_accuracy):
-                attacktraits.result = component.AttackResult.SUCCESS
+                attacktraits.result = AttackResult.SUCCESS
                 attacktraits.damage, attacktraits.dmgtype = self.get_item_melee_dmg(item)
                 if hasattr(item, 'ItemTraits'):
                     attacktraits.you_action = item.ItemTraits.melee_you_action
