@@ -5,8 +5,8 @@ LEVEL_CONFIG_FILE = 'levels.json'
 ### SETTINGS
 THROWING_BREAKS = True
 '''Projectiles may break on impact'''
-GENERATE_KEYS = True
-'''Clearing a level generates a key'''
+ENABLE_WIN = True
+'''Check for a win, off for testing'''
 
 ### ANIMATIONS
 THROW_ANIM_DELAY = 0.01
@@ -22,13 +22,16 @@ POISON_ANIM_DELAY = 0.1
 DROP_ANIM_DELAY = 0.2
 '''Key drop animation'''
 DASH_ANIM_DELAY = 0.2
+'''Dash rune animation'''
+ANGER_ANIM_DELAY = 0.3
+'''New aggressor animation'''
 
 ### LEVEL
 LEVELORIGIN = (2,2)
 '''Where the levels are displayed on the screen'''
 LEVELROWS = 14
 '''Amount of rows in the level grid'''
-LEVELCOLS = 33
+LEVELCOLS = 34
 '''Amount of columns in the level grid'''
 MAX_RETRIES = 1000
 '''Amount of retries during generation for randomness'''
@@ -90,6 +93,11 @@ SNAIL_XP = 5
 ELF_HEALTH = 6
 ELF_SIGHTRANGE = 7
 ELF_XP = 3
+
+## WIZARD
+WIZARD_HEALTH = 10
+WIZARD_SIGHTRANGE = 10
+WIZARD_XP = 10
 
 ### MENUS
 STATUSMENU_ORIGIN = (20,1)

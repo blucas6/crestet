@@ -1,5 +1,6 @@
 import entity
-import layer
+import inventory
+import rune
 import layer
 import color
 import typeid
@@ -13,6 +14,42 @@ import ability
 import brain
 
 Logger = logging.getLogger(__name__)
+
+class Wizard(entity.Entity):
+    difficulty = 10
+    def __init__(self):
+        super().__init__(typeid=typeid.TID.WIZARD,
+                         name='Wizard',
+                         glyph='@',
+                         layer=layer.Layer.MONSTER_LAYER,
+                         size=entity.Size.MEDIUM,
+                         fg=color.COLOR.PINK)
+        self.Health = component.Health(health=config.WIZARD_HEALTH)
+        self.eyes = config.WIZARD_SIGHTRANGE
+        self.xp = config.WIZARD_XP
+        self.Brain = brain.SpellCaster(sightrange=self.eyes,
+                                     blockinglayer=layer.Layer.MONSTER_LAYER)
+        self.speed = entity.Speed.SLOW
+        self.Combat = component.Combat()
+        self.Inventory = inventory.Inventory(autopickuplist=['Rune'])
+
+    def on_init(self, levelmanager, generator, rng, animator, messenger, menumanager, statemachine):
+        args = [levelmanager, generator, rng, animator, messenger, menumanager, statemachine]
+        super().on_init(*args)
+
+        expertise = self.RNG.randint(50, 80)
+        self.Inventory.SpellLibrary.library['Magic Rune'] = expertise
+        for _ in range(self.RNG.randint(4,8)):
+            mrune = rune.MagicRune()
+            mrune.on_init(*args)
+            self.Inventory.collect(mrune)
+
+        fist = ability.Fist()
+        fist.on_init(*args)
+        self.Inventory.equip(fist)
+        staff = item.Staff()
+        staff.on_init(*args)
+        self.Inventory.equip(staff)
 
 class Elf(entity.Entity):
     difficulty = 3
@@ -33,12 +70,12 @@ class Elf(entity.Entity):
                                      ally=typeid.TID.ELF)
         self.speed = entity.Speed.SLOW
         self.Combat = component.Combat()
-        self.Inventory = component.Inventory()
+        self.Inventory = inventory.Inventory()
 
     def on_init(self, levelmanager, generator, rng, animator, messenger, menumanager, statemachine):
         args = [levelmanager, generator, rng, animator, messenger, menumanager, statemachine]
         super().on_init(*args)
-        for _ in range(rng.randint(15,18)):
+        for _ in range(rng.randint(10,18)):
             arrow = item.Arrow()
             arrow.on_init(*args)
             self.Inventory.collect(arrow)
@@ -65,7 +102,7 @@ class GoblinLeader(entity.Entity):
                                      blockinglayer=layer.Layer.MONSTER_LAYER)
         self.speed = entity.Speed.SLOW
         self.Combat = component.Combat()
-        self.Inventory = component.Inventory()
+        self.Inventory = inventory.Inventory()
 
     def on_init(self, levelmanager, generator, rng, animator, messenger, menumanager, statemachine):
         args = [levelmanager, generator, rng, animator, messenger, menumanager, statemachine]
@@ -91,7 +128,7 @@ class Snail(entity.Entity):
                                      blockinglayer=layer.Layer.MONSTER_LAYER)
         self.speed = entity.Speed.CRAWLING
         self.Combat = component.Combat()
-        self.Inventory = component.Inventory()
+        self.Inventory = inventory.Inventory()
         self.Body = component.Body(item.Corpse(),
                                    self.fg,
                                    self.name,
@@ -121,7 +158,7 @@ class Lynx(entity.Entity):
                                      blockinglayer=layer.Layer.MONSTER_LAYER)
         self.speed = entity.Speed.AVERAGE
         self.Combat = component.Combat()
-        self.Inventory = component.Inventory()
+        self.Inventory = inventory.Inventory()
         self.Body = component.Body(item.Corpse(), self.fg, self.name)
 
     def on_init(self, levelmanager, generator, rng, animator, messenger, menumanager, statemachine):
@@ -145,7 +182,7 @@ class Raven(entity.Entity):
         self.Brain = brain.SimpleBrain(sightrange=self.eyes,
                                      blockinglayer=layer.Layer.MONSTER_LAYER)
         self.Combat = component.Combat()
-        self.Inventory = component.Inventory(autopickuplist=['Seed'])
+        self.Inventory = inventory.Inventory(autopickuplist=['Seed'])
         self.speed = entity.Speed.MEDIUM
         self.xp = config.RAVEN_XP
 
@@ -176,7 +213,7 @@ class Goblin(entity.Entity):
                                      blockinglayer=layer.Layer.MONSTER_LAYER,
                                      pack_leader=typeid.TID.GOBLINLEADER)
         self.Combat = component.Combat()
-        self.Inventory = component.Inventory(autopickuplist=['Dart'])
+        self.Inventory = inventory.Inventory(autopickuplist=['Dart'])
         self.speed = entity.Speed.SLOW
         self.xp = config.GOBLIN_XP
         self.Body = component.Body(item.Corpse(), self.fg, self.name)
@@ -232,7 +269,7 @@ class Newt(entity.Entity):
         self.Health = component.Health(health=config.NEWT_HEALTH)
         self.Brain = brain.SimpleBrain(sightrange=self.eyes,
                                      blockinglayer=layer.Layer.MONSTER_LAYER)
-        self.Inventory = component.Inventory()
+        self.Inventory = inventory.Inventory()
         self.speed = entity.Speed.VERY_SLOW
         self.xp = config.NEWT_XP
         self.Combat = component.Combat()
@@ -304,5 +341,4 @@ class Jelly(entity.Entity):
                                         self.Messenger,
                                         victim,
                                         self.splashdamage,
-                                        component.DamageType.BLAST)
-
+                                        inventory.DamageType.BLAST)

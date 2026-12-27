@@ -101,15 +101,15 @@ class SpellMenu(Menu):
         self.text[0] = '=Runes='
         if spell_library:
             idx = 2
-            for rune_name, retention in spell_library.library.items():
-                if retention == 0:
+            for rune_name, rune_retent in spell_library.library.items():
+                if rune_retent.retention == 0:
                     show = ' '*self.bar_size
                 else:
-                    retain = int(retention/self.bar_size)
+                    retain = int(rune_retent.retention/self.bar_size)
                     unretain = self.bar_size-retain
                     show = '.'*(retain-1) + '+' + ' '*unretain
                 space = ' ' * (self.name_size-len(rune_name))
-                self.text[idx] = f'{rune_name}{space}: {show}  {retention}%'
+                self.text[idx] = f'{rune_name}{space}: {show}  {rune_retent.retention}%'
                 idx += 1
 
 class InventoryMenu(Menu):

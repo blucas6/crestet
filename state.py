@@ -24,13 +24,13 @@ class GameState(enum.Enum):
         2: Game is over (winning/losing)
         3: Pausing will block player actions
         4: Motion will block player actions until the second event arrives
-        5: Running will update the game without user interactions
+        5: Charging will update the game without user interactions
     '''
     PLAYING = 1
     END = 2
     PAUSEONMSG = 3
     MOTION = 4
-    RUNNING = 5
+    CHARGING = 5
     INTERACTING = 6
     LOOKING = 7
     VIEWING = 8
@@ -38,6 +38,7 @@ class GameState(enum.Enum):
 class StateMachine:
     def __init__(self):
         self.GameState = GameState.PLAYING
+        self.LastState = GameState.PLAYING
         '''Current state of the game'''
         self.callback = None
 
@@ -45,8 +46,9 @@ class StateMachine:
         '''
         Change the game state
         '''
-        if newstate == 'msgQFull':
+        if newstate == 'msgQFull' and self.GameState != GameState.END:
             # too many messages to display, block user input until resolved
+            self.LastState = self.GameState
             self.GameState = GameState.PAUSEONMSG
         elif newstate == 'msgQEmpty' and self.GameState == GameState.PAUSEONMSG:
             # if paused and msg queue is cleared, go back to normal
@@ -57,27 +59,34 @@ class StateMachine:
             self.GameState = GameState.PLAYING
         elif newstate == 'motion' and self.GameState == GameState.PLAYING:
             # start the key motion
+            self.LastState = self.GameState
             self.GameState = GameState.MOTION
         elif newstate == 'done' and (self.GameState == GameState.MOTION or
                                      self.GameState == GameState.INTERACTING or
                                      self.GameState == GameState.LOOKING or
-                                     self.GameState == GameState.VIEWING):
+                                     self.GameState == GameState.VIEWING or 
+                                     self.GameState == GameState.PAUSEONMSG):
             # end the key motion
-            self.GameState = GameState.PLAYING
+            self.GameState = self.LastState
         elif newstate == 'startrun' and self.GameState == GameState.PLAYING:
             # start the charge
-            self.GameState = GameState.RUNNING
-        elif newstate == 'endrun' and self.GameState == GameState.RUNNING:
+            self.GameState = GameState.CHARGING
+        elif newstate == 'endrun' and self.GameState == GameState.CHARGING:
             # end the charge
             self.GameState = GameState.PLAYING
         elif (newstate == 'interact' and
-             (self.GameState == GameState.PLAYING or self.GameState == self.GameState.RUNNING)):
+             (self.GameState == GameState.PLAYING or self.GameState == self.GameState.CHARGING)):
             self.GameState = GameState.INTERACTING
-        elif newstate == 'looking' and self.GameState == GameState.PLAYING:
+            self.LastState = GameState.PLAYING
+        elif newstate == 'looking' and (self.GameState == GameState.PLAYING or
+                                        self.GameState == GameState.END):
+            self.LastState = self.GameState
             self.GameState = GameState.LOOKING
-        elif newstate == 'viewing' and self.GameState == GameState.PLAYING:
+        elif newstate == 'viewing' and (self.GameState == GameState.PLAYING or
+                                        self.GameState == GameState.END):
+            self.LastState = self.GameState
             self.GameState = GameState.VIEWING
 
-        Logger.info(f'NEW STATE: {newstate} RESULT: {self.GameState}')
+        Logger.info(f'{newstate}->{self.GameState} ({self.LastState})')
 
 

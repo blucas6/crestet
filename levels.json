@@ -1,6 +1,9 @@
 {
-   "total_levels": 12,
-   "light_amount": 5,
+   "total_levels": 5,
+   "special_levels": {
+       "boss": [5,5],
+       "forest": [2,4]
+   },
    "wall_shapes": [
       [
             ["0","",""],
@@ -29,31 +32,33 @@
       ]
    ],
    "0": {
-      "floor": true,
-      "outer_walls": true,
-      "upstair": true,
-      "downstair": false,
-      "min_walls": 80,
-      "min_barrels": 20,
-      "lights": 5,
-      "items": 2,
-      "runes": 1,
-      "mons": true,
-      "plants": 7,
-      "rooms": 35
+        "floor": true,
+        "outer_walls": true,
+        "upstair": true,
+        "downstair": false,
+        "min_walls": 80,
+        "min_barrels": 20,
+        "lights": 7,
+        "items": 2,
+        "runes": 1,
+        "mons": true,
+        "plants": 7,
+        "rooms": 35,
+        "keys": true
    },
    "1": {
-      "floor": true,
-      "outer_walls": true,
-      "upstair": true,
-      "downstair": true,
-      "min_walls": 80,
-      "min_barrels": 20,
-      "lights": 5,
-      "items": 1,
-      "runes": 1,
-      "mons": true,
-      "plants": 10,
-      "rooms": 35
+        "floor": true,
+        "outer_walls": true,
+        "upstair": true,
+        "downstair": true,
+        "min_walls": 80,
+        "min_barrels": 20,
+        "lights": 5,
+        "items": 2,
+        "runes": 1,
+        "mons": true,
+        "plants": 7,
+        "rooms": 35,
+        "keys": true
    }
 }

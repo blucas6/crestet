@@ -1,4 +1,5 @@
 import entity
+import inventory
 import layer
 import typeid
 import color
@@ -15,12 +16,12 @@ class Key(entity.Entity):
     def __init__(self):
         super().__init__(typeid=typeid.TID.KEY,
                          name='Key',
-                         glyph='{',
+                         glyph='}',
                          layer=layer.Layer.OBJECT_LAYER,
                          size=entity.Size.VERY_SMALL,
                          fg=color.COLOR.YELLOW)
-        self.ItemTraits = component.ItemTraits(
-                itemtype=component.ItemType.NOEQUIP)
+        self.ItemTraits = inventory.ItemTraits(
+                itemtype=inventory.ItemType.NOEQUIP)
 
 class Chest(entity.Entity):
     def __init__(self):
@@ -45,7 +46,7 @@ class Chest(entity.Entity):
         '''Fill chest with items'''
         super().on_init(levelmanager, generator, rng, animator, messenger, menumanager, statemachine)
         Logger.info(f'Chest initialization')
-        self.bag = self.Generator.get_chest_items(rng, self.max_value)
+        self.bag = self.Generator.get_chest_items(self.max_value)
         self.update_state()
 
     def on_top(self, entity):
@@ -54,7 +55,9 @@ class Chest(entity.Entity):
             return
         Logger.info(f'Chest on top trigger')
         if self.bag:
-            if entity.Inventory.has_key():
+            if not entity.Inventory.has_key():
+                self.Messenger.add_no_key_message(entity)
+            else:
                 key = entity.Inventory.get_key()
                 currlevel = self.LevelManager.Levels[self.z]
                 for pt in utility.generate_surrounding_pts(self.RNG):

@@ -283,6 +283,41 @@ class Messenger:
         if ent.typeid == typeid.TID.PLAYER:
             msg = "Doorway is blocked."
             self.add_text(msg)
+    
+    def add_no_key_message(self, ent):
+        if ent.typeid == typeid.TID.PLAYER:
+            msg = "No key."
+            self.add_text(msg)
 
+    def add_aggressor_message(self, levelz, parent, victim):
+        if parent.typeid == typeid.TID.PLAYER:
+            msg = f"You get aggressive at the {victim.name}."
+            unseen = f"You feel angry."
+            pos = parent.pos()
+        elif victim.typeid == typeid.TID.PLAYER:
+            msg = f"The {parent.name} gets aggressive towards you!"
+            unseen = f"You feel anger towards you!"
+            pos = victim.pos()
+        else:
+            msg = f"The {parent.name} gets aggressive towards the {victim.name}"
+            unseen = f"You sense anger."
+            pos = parent.pos()
+        self.add_notif(levelz, msg, pos, unseen)
+
+    def add_object_sunk_message(self, levelz, ent):
+        msg = f"The {ent.name} sinks into the fountain"
+        unseen = f"You hear splashing."
+        pos = ent.pos()
+        self.add_notif(levelz, msg, pos, unseen)
+
+    def add_wet_message(self, levelz, ent):
+        pos = ent.pos()
+        if ent.typeid == typeid.TID.PLAYER:
+            msg = f"You get wet."
+            unseen = f"You feel wet."
+        else:
+            msg = f"The {ent.name} gets wet."
+            unseen = f"You hear splashing."
+        self.add_notif(levelz, msg, pos, unseen)
 
 

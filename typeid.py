@@ -23,11 +23,18 @@ class TID(IntEnum):
     BED             = 28
     DRESSER         = 29
     KEY             = 30
+    BOOKCASE        = 31
+    DESK            = 32
+    FOUNTAIN        = 33
 
     PLANT           = 41
+    MULBERRIES      = 42
+    PEAR            = 43
+    POTMARIGOLD     = 44
+    SNOWDROP        = 45
+    PRIMROSE        = 46
 
-    ARROW           = 51
-    FRUIT           = 52
+    ARROW           = 52
     WOOD            = 53
     SHORT_SWORD     = 54
     DART            = 55
@@ -39,6 +46,8 @@ class TID(IntEnum):
     BRIGANDINE      = 61
     CHAINMAIL       = 62
     BOW             = 63
+    STAFF           = 64
+    ANTLER          = 65
 
     RAVEN           = 101
     GOBLIN          = 102
@@ -49,13 +58,18 @@ class TID(IntEnum):
     SNAIL           = 107
     GOBLINLEADER    = 108
     ELF             = 109
+    WIZARD          = 110
+    DEER            = 111
+    BUCK            = 112
 
     EMBER           = 501
     SNOW            = 502
     DASH            = 503
+    MAGIC           = 504
 
     BITE            = 801
     FIST            = 802
     PECK            = 803
     CLAW            = 804
     LICK            = 805
+    HEADBUTT        = 806

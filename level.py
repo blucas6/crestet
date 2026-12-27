@@ -42,15 +42,16 @@ class MonsTracker:
         if self.total_mons < 0:
             self.total_mons = 0
     
-    def upkeep(self, messenger, playerpos):
+    def upkeep(self, playerpos):
         '''Update the total monster number and check for clearing'''
-        if not self.level_cleared and self.total_mons_last > 0 and self.total_mons <= 0:
+        if (not self.level_cleared and
+                self.total_mons_last > 0 and
+                self.total_mons <= 0):
             self.level_cleared = True
-            messenger.add_level_clear_message(self.z, playerpos)
         self.total_mons_last = self.total_mons
 
 class Level:
-    def __init__(self, rows, cols, z, generator):
+    def __init__(self, rows, cols, z, generator, messenger):
         self.rows = rows
         '''Total height of the level'''
         self.cols = cols
@@ -72,26 +73,40 @@ class Level:
         self.player_has_visited = False
         '''Track if player has entered the level'''
         self.key_spawned = False
+        '''Should a key spawn upon level clear'''
+        self.spawn_classes = []
+        '''Types of monsters that can spawn'''
+        self.special_message = ''
         self.Generator = generator
+        '''Connection to generator'''
+        self.Messenger = messenger
 
     def add_entity_record(self, entity, levelmanager, rng):
         '''Record an entity entering the level'''
         if entity.layer == layer.Layer.MONSTER_LAYER:
+            # check for a special entrance message
+            if entity.typeid == typeid.TID.PLAYER and self.special_message:
+                self.Messenger.add_text(self.special_message)
+
             # track when player first visits the level
             # adjust level difficulty based on player level
-            if not self.player_has_visited and entity.typeid == typeid.TID.PLAYER:
+            if entity.typeid == typeid.TID.PLAYER and not self.player_has_visited:
                 self.player_has_visited = True
+                # spawn more monsters if the player is under leveled
                 if hasattr(entity, 'Leveling'):
                     plevel = entity.Leveling.curr_level
                     new_difficulty = int(1 + plevel + plevel/2)
-                    Logger.info(f'Adding difficulty: {self.LevelDifficulty.max} -> {new_difficulty}')
-                    self.Generator.generate_mons(levelmanager, self, self.LevelDifficulty.max, new_difficulty, rng)
-                    self.LevelDifficulty.max = new_difficulty
+                    if new_difficulty > self.LevelDifficulty.max:
+                        Logger.info(f'Adding difficulty: {self.LevelDifficulty.max} -> {new_difficulty}')
+                        self.Generator.generate_mons(self.spawn_classes,
+                                                     self,
+                                                     self.LevelDifficulty.max,
+                                                     new_difficulty)
+                        self.LevelDifficulty.max = new_difficulty
             # update level difficulty based on monsters
             elif entity.typeid != typeid.TID.PLAYER:
                 self.MonsTracker.add_mon()
                 self.LevelDifficulty.current += entity.difficulty
-                Logger.info(f'adding: {entity} mon:{self.MonsTracker.total_mons} cd:{self.LevelDifficulty.current}')
 
     def remove_entity_record(self, entity):
         '''Record an entity leaving the level'''
@@ -100,15 +115,16 @@ class Level:
             self.LevelDifficulty.current -= entity.difficulty
             Logger.info(f'removing: {entity} mon:{self.MonsTracker.total_mons} cd:{self.LevelDifficulty.current}')
 
-    def upkeep(self, levelmanager, messenger, playerpos, fovpoints, rng, animator):
+    def upkeep(self, messenger, playerpos, fovpoints):
         '''Do level upkeep'''
 
         # check if level has been cleared
-        self.MonsTracker.upkeep(messenger, playerpos)
+        self.MonsTracker.upkeep(playerpos)
 
         if self.MonsTracker.level_cleared and not self.key_spawned:
+            messenger.add_level_clear_message(self.z, playerpos)
             self.key_spawned = True
-            self.Generator.generate_key(levelmanager, self, rng, animator)
+            self.Generator.generate_key(self)
 
         # spawn new monsters if level is cleared
         if (self.MonsTracker.level_cleared and
@@ -116,12 +132,11 @@ class Level:
             self.regen_timer[0] -= 1
             if self.regen_timer[0] <= 0:
                 self.regen_timer[0] = self.regen_timer[1]
-                self.Generator.generate_mon_amount(levelmanager,
+                self.Generator.generate_mon_amount(self.spawn_classes,
                                                    self,
                                                    self.LevelDifficulty.current,
                                                    self.LevelDifficulty.max,
-                                                   1, fovpoints, rng)
-
+                                                   1, fovpoints)
 
 class LevelManager:
     '''
@@ -305,12 +320,9 @@ class LevelManager:
         self.level_update_loop(level, currentturn)
 
         # level upkeep
-        level.upkeep(self,
-                     self.Messenger,
+        level.upkeep(self.Messenger,
                      self.Player.pos(),
-                     self.Player.Brain.fovpoints,
-                     self.RNG,
-                     self.Animator)
+                     self.Player.Brain.fovpoints)
 
     def level_update_loop(self, level, currentturn):
         '''Run the update loop'''
@@ -371,7 +383,7 @@ class LevelManager:
 
         timing.Timing.start('Game Loop')
 
-        Logger.info(f'-- UPDATE ALL {currentturn} --')
+        Logger.info(f'-- TURN:{currentturn} ENERGY: {energy} --')
 
         for level in self.Levels:
             self.update_level(level,

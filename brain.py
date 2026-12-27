@@ -95,8 +95,7 @@ class SimpleBrain(Brain):
             for key in actions:
                 direction = utility.key_to_direction(key)
                 r,c = mypos[0] + direction[0], mypos[1] + direction[1]
-                if (r < len(currlevel.EntityLayer) and r >= 0 and
-                    c < len(currlevel.EntityLayer[r]) and c >= 0):
+                if utility.inbounds(currlevel.EntityLayer, r, c):
                     maxlayer = utility.get_max_layer(currlevel.EntityLayer[r][c])
                     if (maxlayer < layer.Layer.MONSTER_LAYER or
                         maxlayer == layer.Layer.DOOR_LAYER):
@@ -194,6 +193,183 @@ class SimpleBrain(Brain):
                 return '4'
         return '.'
 
+class BuckBrain(SimpleBrain):
+    def __init__(self, sightrange, blockinglayer):
+        super().__init__(sightrange, blockinglayer)
+        self.aggressor = None
+
+    def check_for_player(self, currlevel, mypos, inventory, status, fovpoints):
+        if self.aggressor:
+            aggressors = utility.find_entities_by_typeid(currlevel, fovpoints,
+                                                      self.aggressor.typeid)
+            aggressor_pos = None
+            if aggressors:
+                aggressor_pos = aggressors[0]
+
+            if aggressor_pos:
+                grid = utility.entitylayer_to_grid(currlevel.EntityLayer,
+                                                   layer.Layer.OBJECT_LAYER)
+                return self.find_path(grid, mypos, aggressor_pos)
+            else:
+                self.aggressor = None
+        return None
+    
+    def new_aggressor(self, aggressor, currlevel, mypos, status):
+        if self.aggressor is None or self.aggressor.id != aggressor.id:
+            fovpts = self.getFOV(currlevel, mypos, status)
+            aggressors = utility.find_entities_by_typeid(currlevel, fovpts,
+                                                      aggressor.typeid)
+
+            if aggressors:
+                self.aggressor = aggressor
+                return True
+        return False
+
+class PacifistBrain(SimpleBrain):
+    def __init__(self, sightrange, blockinglayer):
+        super().__init__(sightrange, blockinglayer)
+
+    def get_action(self, currlevel, mypos, energy, rng, speed, status, inventory=None):
+        action = self.check_for_energy(energy, speed)
+        if action:
+            return action
+
+        fovpts = self.getFOV(currlevel, mypos, status)
+        action = self.check_for_player(currlevel, mypos, inventory, status, fovpts, rng)
+        if action:
+            return action
+
+        action = self.random_move(currlevel, mypos, rng)
+        if action:
+            return action
+
+        return '.'
+
+    def check_for_player(self, currlevel, mypos, inventory, status, fovpoints, rng):
+        players = utility.find_entities_by_typeid(currlevel, fovpoints,
+                                                  typeid.TID.PLAYER)
+        playerpos = None
+        if players:
+            playerpos = players[0]
+
+        if playerpos:
+            return self.get_escape(currlevel, mypos, playerpos, rng)
+
+        return None
+    
+    def get_escape(self, currlevel, mypos, playerpos, rng):
+        possible_moves = ['.']
+        if mypos[0] < playerpos[0]:
+            if mypos[1] > playerpos[1]:
+                possible_moves = [['9'], ['8','6'], ['7','3'], ['4','2'], ['1']]
+            elif mypos[1] < playerpos[1]:
+                possible_moves = [['7'], ['8','4'], ['9','1'], ['6','2'], ['3']]
+            else:
+                possible_moves = [['8'], ['7','9'], ['4','6'], ['1','3'], ['2']]
+        elif mypos[0] > playerpos[0]:
+            if mypos[1] > playerpos[1]:
+                possible_moves = [['3'], ['2','6'], ['1','9'], ['4','8'], ['7']]
+            elif mypos[1] < playerpos[1]:
+                possible_moves = [['1'], ['2','4'], ['7','3'], ['8','6'], ['9']]
+            else:
+                possible_moves = [['2'], ['1','3'], ['4','6'], ['7','9'], ['8']]
+        else:
+            if mypos[1] < playerpos[1]:
+                possible_moves = [['4'], ['7','1'], ['8','2'], ['9','3'], ['6']]
+            elif mypos[1] > playerpos[1]:
+                possible_moves = [['6'], ['9','3'], ['8','2'], ['7','1'], ['4']]
+        for moves in possible_moves:
+            while moves:
+                if len(moves) <= 1:
+                    n = 0
+                else:
+                    n = rng.randint(0, len(moves)-1)
+                Logger.info(f'Pacifist: moves:{moves} n:{n}')
+                key = moves.pop(n)
+                dx,dy = utility.key_to_direction(key)
+                r,c = mypos[0]+dx, mypos[1]+dy
+                if not utility.inbounds(currlevel.EntityLayer, r, c):
+                    continue
+                maxlayer = utility.get_max_layer(currlevel.EntityLayer[r][c])
+                if (maxlayer < layer.Layer.MONSTER_LAYER or
+                    maxlayer == layer.Layer.DOOR_LAYER):
+                    return key
+        return '.'
+    
+    def move_away(self, currlevel, mypos, playerpos):
+        if mypos[0] < playerpos[0]:
+            if mypos[1] > playerpos[1]:
+                return '9'
+            elif mypos[1] < playerpos[1]:
+                return '7'
+            else:
+                return '8'
+        elif mypos[0] > playerpos[0]:
+            if mypos[1] > playerpos[1]:
+                return '3'
+            elif mypos[1] < playerpos[1]:
+                return '1'
+            else:
+                return '2'
+        else:
+            if mypos[1] < playerpos[1]:
+                return '4'
+            elif mypos[1] > playerpos[1]:
+                return '6'
+        return '.'
+
+class SpellCaster(SimpleBrain):
+    def __init__(self, sightrange, blockinglayer):
+        super().__init__(sightrange, blockinglayer)
+
+    def get_action(self, currlevel, mypos, energy, rng, speed, status, inventory=None):
+        action = self.check_for_energy(energy, speed)
+        if action:
+            return action
+
+        fovpts = self.getFOV(currlevel, mypos, status)
+        action = self.check_for_player(currlevel, mypos, inventory, status, fovpts)
+        if action:
+            return action
+
+        action = self.random_move(currlevel, mypos, rng)
+        if action:
+            return action
+
+        return '.'
+
+    def check_for_player(self, currlevel, mypos, inventory, status, fovpoints):
+        players = utility.find_entities_by_typeid(currlevel, fovpoints,
+                                                  typeid.TID.PLAYER)
+        playerpos = None
+        if players:
+            playerpos = players[0]
+
+        if playerpos:
+            spell_attack = self.spell_attack_possible(mypos,
+                                                      playerpos,
+                                                      inventory,
+                                                      currlevel.EntityLayer)
+            if spell_attack:
+                return spell_attack
+            elif self.throw_attack_possible(mypos, playerpos, inventory, currlevel.EntityLayer):
+                return self.throw_attack(mypos, playerpos)
+            else:
+                grid = utility.entitylayer_to_grid(currlevel.EntityLayer,
+                                                   layer.Layer.OBJECT_LAYER)
+                return self.find_path(grid, mypos, playerpos)
+        return None
+
+    def spell_attack_possible(self, mypos, playerpos, inventory, entitylayer):
+        runes_available, library = inventory.get_all_runes()
+        if ('Magic Rune' in runes_available and
+            utility.points_aligned(mypos, playerpos)):
+            apply = 'a'
+            char = library['Magic Rune']
+            d = self.move_towards_pt(mypos, playerpos)
+            return apply + char + d
+        return ''
+
 class PackBrain(SimpleBrain):
     '''
     Same as SimpleBrain, but will stay close to the pack leader
@@ -212,7 +388,6 @@ class PackBrain(SimpleBrain):
             return action
 
         fovpts = self.getFOV(currlevel, mypos, status)
-
         action = self.check_for_player(currlevel, mypos, inventory, status, fovpts)
         if action:
             return action
@@ -316,6 +491,10 @@ class TroopBrain(SimpleBrain):
         return '.'
 
     def throw_attack_possible(self, mypos, playerpos, inventory, entitylayer):
+        '''
+        Checks if a throw attack will hit the player
+        Checks if a throw attack will hit an ally
+        '''
         if not inventory.has_ammo():
             return False
 

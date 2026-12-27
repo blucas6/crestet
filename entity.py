@@ -243,7 +243,8 @@ class Entity:
         for status_effect in self.status.keys():
             self.status_effect_upkeep(status_effect)
             if status_effect == StatusEffect.POISON and hasattr(self, 'Health'):
-                if self.Health.change_health(-1):
+                self.Health.change_health(-1)
+                if not self.Health.alive:
                     self.death()
                 frames = []
                 frames.append([
@@ -274,8 +275,8 @@ class Entity:
 
     def move(self, pos):
         '''Entity moves to a new position'''
+        self.energy -= self.speed
         if self.LevelManager.move_entity(self, pos):
-            self.energy -= self.speed
             return MoveAction.MOVED
         else:
             return MoveAction.INVALID
@@ -451,9 +452,9 @@ class Entity:
     def handle_inventory(self, event):
         '''Talks to the inventory component'''
         Logger.info(f'{self.Inventory}')
-        if self.energy >= self.Inventory.cost:
-            self.energy -= self.Inventory.cost
-            self.Inventory.action(self,
+        if ((event == 'a' and self.energy >= self.speed) or 
+            event != 'a' and self.energy >= self.Inventory.cost):
+            cost = self.Inventory.action(self,
                                   self.LevelManager,
                                   self.Messenger,
                                   event,
@@ -461,6 +462,7 @@ class Entity:
                                   self.col,
                                   self.z,
                                   self.RNG)
+            self.energy -= cost
             Logger.info(f'{self.Inventory}')
 
     def handle_charging(self, event):
@@ -514,6 +516,11 @@ class Entity:
             self.Messenger.add_blocked_door_message(self)
             return
         currlevel.EntityLayer[row][col][door_idx].toggle(currlevel)
+
+    def on_damage(self, aggressor, damage):
+        '''When an entity receives damage'''
+        if hasattr(self, 'Health'):
+            self.Health.change_health(damage)
     
     def do_action(self, event):
         '''Pass an event for the entity to preform a certain action'''
@@ -530,14 +537,14 @@ class Entity:
         if hasattr(self, 'Health') and not self.Health.alive:
             return
 
-        if self.z == self.LevelManager.currentz:
-            Logger.info(f'Do action {self} t:{self.turn}: "{event}" energy:{self.energy}')
-
         # check for status effects
         if StatusEffect.FROZEN in self.status:
             Logger.info(f'[{self.name}|{self.id}]: FROZEN')
             self.energy = 0
             return
+
+        if self.z == self.LevelManager.currentz:
+            Logger.info(f'Do action {self} t:{self.turn}: "{event}" energy:{self.energy}')
 
         # Run
         # currently charging
@@ -557,7 +564,10 @@ class Entity:
         # Inventory
         elif (hasattr(self, 'Inventory') and
             ((len(event) > 1 and
-                (event[0] == 'e' or event[0] == 'u' or event[0] == 'a' or event[0] == 'd')
+                (event[0] == 'e' or
+                 event[0] == 'u' or
+                 event[0] == 'a' or
+                 event[0] == 'd')
               ) or
               event[0] == ',')):
             self.handle_inventory(event)
