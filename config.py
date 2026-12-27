@@ -5,6 +5,7 @@ LEVEL_CONFIG_FILE = 'levels.json'
 ### SETTINGS
 THROWING_BREAKS = True
 '''Projectiles may break on impact'''
+ENABLE_WIN = True
 
 ### ANIMATIONS
 THROW_ANIM_DELAY = 0.01

@@ -63,7 +63,7 @@ class SnowRune(entity.Entity):
                                           self.Messenger,
                                           victim,
                                           self.ItemTraits.apply_damage,
-                                          component.DamageType.SNOW)
+                                          inventory.DamageType.SNOW)
             victim.apply_status(entity.StatusEffect.FROZEN)
         return False
 
@@ -117,7 +117,7 @@ class EmberRune(entity.Entity):
                                           self.Messenger,
                                           victim,
                                           self.ItemTraits.apply_damage,
-                                          component.DamageType.FIRE)
+                                          inventory.DamageType.FIRE)
         return False
 
 class DashRune(entity.Entity):
@@ -213,6 +213,6 @@ class MagicRune(entity.Entity):
                                           self.Messenger,
                                           victim,
                                           damage,
-                                          component.DamageType.ENERGY)
+                                          inventory.DamageType.ENERGY)
         return False
 

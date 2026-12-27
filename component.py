@@ -48,7 +48,7 @@ class Combat:
         Send an object flying through the air, if the accuracy check succeeds, stop the
         object at a target otherwise keep going until something blocks the trajectory
         '''
-        success = AttackResult.FAIL
+        success = inventory.AttackResult.FAIL
         entitylayer = levelmanager.Levels[z].EntityLayer
         direction = utility.ONE_LAYER_CIRCLE[int(direction_key)-1]
         objr = start_row
@@ -71,7 +71,7 @@ class Combat:
                                 self.base_throw_accuracy, projectile)
                     Logger.info(f'THROW: {parent}  RNG:{rng_throw} <= ACC:{throw_accuracy}')
                     if rng_throw <= throw_accuracy:
-                        success = AttackResult.SUCCESS
+                        success = inventory.AttackResult.SUCCESS
                         break
                 elif maxlayer == layer.Layer.WALL_LAYER:
                     break
@@ -124,7 +124,7 @@ class Combat:
                                          start_row, start_col, z)
 
         # load the traits
-        attacktraits = AttackTraits(result=success,
+        attacktraits = inventory.AttackTraits(result=success,
                                     you_action='throw',
                                     it_action='throws')
         # check for special firing actions
@@ -137,7 +137,7 @@ class Combat:
         messenger.add_fire_message(parent.z, parent, projectile, you_action, it_action)
 
         # send the damage
-        if success == AttackResult.SUCCESS:
+        if success == inventory.AttackResult.SUCCESS:
             # get projectile damage
             if hasattr(parent, 'Inventory'):
                 damage,dmgtype = parent.Inventory.calculate_range_damage(projectile)
@@ -180,7 +180,7 @@ class Combat:
             # MAINHAND
             attacktraits = parent.Inventory.roll_mainHand_attack(rng,
                                                      self.base_melee_accuracy)
-            if attacktraits.result != AttackResult.INVALID:
+            if attacktraits.result != inventory.AttackResult.INVALID:
                 self.handle_melee_attack(parent,
                                          levelmanager,
                                          messenger,
@@ -210,7 +210,7 @@ class Combat:
     def handle_melee_attack(self, parent, levelmanager, messenger, victim, atraits, rng):
         '''Deal with a melee attack based on the attack traits'''
         # SUCCESS
-        if atraits.result == AttackResult.SUCCESS:
+        if atraits.result == inventory.AttackResult.SUCCESS:
             # damage
             messenger.add_attack_message(parent.z, parent, victim,
                                 atraits.you_action, atraits.it_action)

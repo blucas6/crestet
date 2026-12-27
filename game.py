@@ -95,16 +95,6 @@ class Game:
                 self.seed = secrets.randbits(64)
             self.RNG = random.Random(self.seed)
 
-            Logger.info(f'Game Settings:')
-            Logger.info(f'  Running: {self.running}')
-            Logger.info(f'  Seed: {self.seed}')
-            Logger.info(f'  Messages Will Block: {self.messageblocking}')
-            Logger.info(f'  Display: {self.Display.displayon}')
-            Logger.info(f'  Turn: {self.turn}')
-            Logger.info(f'  Player FOV: {self.playerFOV}')
-            Logger.info(f'  Timing: {tt.Timing.allowTiming}')
-            Logger.info(f'  Total Levels: {self.LevelManager.totallevels}')
-
             # level manager
             self.LevelManager.init(config.LEVELROWS,
                                    config.LEVELCOLS,
@@ -121,6 +111,17 @@ class Game:
             # load generator and run the generation
             self.Generator.load_config(config.LEVELROWS,
                                        config.LEVELCOLS)
+
+            Logger.info(f'Game Settings:')
+            Logger.info(f'  Running: {self.running}')
+            Logger.info(f'  Seed: {self.seed}')
+            Logger.info(f'  Messages Will Block: {self.messageblocking}')
+            Logger.info(f'  Display: {self.Display.displayon}')
+            Logger.info(f'  Turn: {self.turn}')
+            Logger.info(f'  Player FOV: {self.playerFOV}')
+            Logger.info(f'  Timing: {tt.Timing.allowTiming}')
+            Logger.info(f'  Total Levels: {self.LevelManager.totallevels}')
+
             self.Generator.generate_tower()
 
             # menus
@@ -320,7 +321,8 @@ class Game:
 
     def win(self):
         '''Returns true if the game has been won'''
-        if self.LevelManager.Levels[-1].MonsTracker.total_mons == 0:
+        if (config.ENABLE_WIN and
+            self.LevelManager.Levels[-1].MonsTracker.total_mons == 0):
             Logger.info(f'Game Won: {self.LevelManager.Levels[-1].z} no mons')
             return True
         return False

@@ -341,4 +341,4 @@ class Jelly(entity.Entity):
                                         self.Messenger,
                                         victim,
                                         self.splashdamage,
-                                        component.DamageType.BLAST)
+                                        inventory.DamageType.BLAST)

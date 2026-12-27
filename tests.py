@@ -47,6 +47,7 @@ class TestSuite(unittest.TestCase):
 
         # turn off breaking
         config.THROWING_BREAKS = False
+        config.ENABLE_WIN = False
 
         # create .tmp for config files
         if not os.path.exists(os.path.dirname(config.SIM_LEVEL_CONFIG)):
@@ -58,7 +59,7 @@ class TestSuite(unittest.TestCase):
             data = json.load(jfile)
 
         data['total_levels'] = 2
-        data['keys'] = False
+        data['special_levels'] = {}
         data['0']['floor'] = True
         data['0']['outer_walls'] = True
         data['0']['upstair'] = False
@@ -71,6 +72,7 @@ class TestSuite(unittest.TestCase):
         data['0']['mons'] = False
         data['0']['plants'] = 0
         data['0']['rooms'] = 0
+        data['0']['keys'] = False
         data['1']['floor'] = True
         data['1']['outer_walls'] = True
         data['1']['upstair'] = False
@@ -83,6 +85,7 @@ class TestSuite(unittest.TestCase):
         data['1']['mons'] = False
         data['1']['plants'] = 0
         data['1']['rooms'] = 0
+        data['1']['keys'] = False
 
         with open(config.SIM_LEVEL_CONFIG, 'w+') as jfile:
             json.dump(data, jfile, indent=4)

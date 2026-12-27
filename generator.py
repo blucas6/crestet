@@ -296,6 +296,8 @@ class Generator:
 
         self.LevelManager.totallevels = self.total_levels
 
+        Logger.info(f'Generating Levels: {self.total_levels}')
+
         for z,level_layout in enumerate(self.level_layouts):
             # keep track of stair positions
             upstair_pos = []
