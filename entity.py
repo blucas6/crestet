@@ -518,6 +518,7 @@ class Entity:
         currlevel.EntityLayer[row][col][door_idx].toggle(currlevel)
 
     def on_damage(self, aggressor, damage):
+        '''When an entity receives damage'''
         if hasattr(self, 'Health'):
             self.Health.change_health(damage)
     

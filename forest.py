@@ -101,7 +101,7 @@ class Deer(entity.Entity):
         self.Health = component.Health(health=3)
         self.eyes = 5
         self.xp = 1
-        self.Brain = brain.PascifistBrain(sightrange=self.eyes,
+        self.Brain = brain.PacifistBrain(sightrange=self.eyes,
                                      blockinglayer=layer.Layer.MONSTER_LAYER)
         self.speed = entity.Speed.MEDIUM
         self.Combat = component.Combat()

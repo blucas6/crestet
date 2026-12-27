@@ -84,6 +84,7 @@ x *= 0.9
 '''
 
 class RuneRetention:
+    '''Calculate and store the retention rate of a rune'''
     def __init__(self):
         self.xstep = 0
         self.retention = 0

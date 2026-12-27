@@ -12,6 +12,7 @@ ONE_LAYER_CROSS = [(0,0), (-1,0), (1,0), (0,-1), (0,1)]
 TWO_LAYER_CIRCLE = [(-2,-2),(-2,-1),(-2,0),(-2,1),(-2,2),(-1,-2),(-1,2),(0,-2),(0,2),(1,-2),(1,2),(2,-2),(2,-1),(2,0),(2,1),(2,2)]
 
 def generate_rand_pts(pts, rng):
+    '''Yield random points without repeating values'''
     allpts = copy.copy(pts)
     while allpts:
         yield allpts.pop(rng.randint(0, len(allpts)-1))

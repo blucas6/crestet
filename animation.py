@@ -63,6 +63,7 @@ class Animator:
                            objr, objc, z,
                            color,
                            glyph='*'):
+        '''Queue up a simple line animation from pt1 to pt2'''
         entitylayer = levelmanager.Levels[z].EntityLayer
         grid,pts = utility.get_path_pts(entitylayer, row, col, objr, objc)
         pts = pts[1:]

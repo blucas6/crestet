@@ -89,13 +89,19 @@ class Generator:
         self.rune_classes = []
         '''Collection of rune classes'''
         self.forest_mon_classes = []
+        '''Collection of forest monster classes'''
         self.plant_classes = []
+        '''Collection of plant classes'''
         self.all_pts = []
         '''All points in the level'''
         self.special_levels = {}
+        '''Special levels'''
         self.LevelManager = None
+        '''Connection to Level Manager'''
         self.RNG = None
+        '''Connection to rng seed'''
         self.Animator = None
+        '''Connection to Animator'''
 
     def init(self, levelmanager, rng, animator):
         self.LevelManager = levelmanager
@@ -144,6 +150,7 @@ class Generator:
         Logger.info(f'Classes Loaded: {self.chest_items}')
         Logger.info(f'Classes Loaded: {self.rune_classes}')
         Logger.info(f'Classes Loaded: {self.forest_mon_classes}')
+        Logger.info(f'Classes Loaded: {self.plant_classes}')
 
     def load_config(self, levelrows, levelcols):
         '''Read the config file and load the level layout objects'''
@@ -176,12 +183,14 @@ class Generator:
             raise
 
     def generate_tower(self):
+        '''Generate the entire tower'''
         self.generate_levels()
         Logger.info(f'----- Generating Special Levels -----')
         self.generate_special_levels()
         Logger.info(f'----- FINISHED LEVEL GENERATION -----')
 
     def generate_special_levels(self):
+        '''Generate special levels and swap them for the normal levels'''
         for level_name, level_range in self.special_levels.items():
             try:
                 level_type = SpecialLevel(level_name)
@@ -201,6 +210,7 @@ class Generator:
                 self.generate_forest(special_level, self.level_layouts[levelz])
 
     def generate_forest(self, currlevel, level_layout):
+        '''Generate the forest special level'''
         currlevel.spawn_classes = self.forest_mon_classes
         self.generate_floor(currlevel)
         self.generate_outer_walls(currlevel)
@@ -228,6 +238,7 @@ class Generator:
         self.place_mon_randomly(currlevel, buck)
 
     def generate_boss(self, currlevel, level_layout):
+        '''Generate the boss level'''
         currlevel.spawn_classes = None
         self.generate_floor(currlevel)
         self.generate_outer_walls(currlevel)
@@ -272,6 +283,7 @@ class Generator:
         self.place_mon_randomly(currlevel, monster.Wizard())
 
     def place_mon_randomly(self, currlevel, new_mon):
+        '''Place a monster randomly on the level'''
         attempt = 0
         randpts = utility.generate_rand_pts(self.all_pts, self.RNG)
         while attempt < config.MAX_RETRIES:
@@ -651,6 +663,7 @@ class Generator:
                 item_amount -= 1
 
     def generate_runes(self, currlevel, rune_amount):
+        '''Add runes to the level'''
         attempt = 0
         while rune_amount > 0 and attempt < config.MAX_RETRIES:
             r,c = utility.get_random_pt(self.RNG, self.all_pts)
@@ -662,6 +675,7 @@ class Generator:
                 rune_amount -= 1
 
     def generate_key(self, currlevel, key_amount=1):
+        '''Drop a key onto the level'''
         pts = copy.copy(self.all_pts)
         attempt = 0
         while attempt < config.MAX_RETRIES and pts and key_amount > 0:
@@ -704,6 +718,7 @@ class Generator:
                 self.Animator.queueUp(self.LevelManager, anim)
 
     def generate_plants(self, currlevel, plant_amount):
+        '''Add plants to the level'''
         current_plants = 0
         attempt = 0
         pts = copy.copy(self.all_pts)
@@ -740,6 +755,7 @@ class Generator:
         Logger.warning(f'PLANT GEN MAX RETRIES')
 
     def generate_rooms(self, currlevel, room_chance):
+        '''Add a random room to the level'''
         if self.RNG.randint(1,100) > room_chance:
             return []
         gen_rooms = []
@@ -774,12 +790,14 @@ class Generator:
         return self.wall_classes[self.RNG.randint(0, len(self.wall_classes)-1)]()
 
     def in_any_rooms(self, pt, all_rooms):
+        '''Returns if a point is in a room on the level'''
         for theroom in all_rooms:
             if theroom.inroom(pt):
                 return True
         return False
     
     def get_chest_items(self, max_value=1):
+        '''Return a list of chest items for a max value'''
         all_items = [i for i in self.chest_items if i.chest_value <= max_value]
         for i in self.chest_items:
             Logger.info(f'{i}')

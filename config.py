@@ -6,6 +6,7 @@ LEVEL_CONFIG_FILE = 'levels.json'
 THROWING_BREAKS = True
 '''Projectiles may break on impact'''
 ENABLE_WIN = True
+'''Check for a win, off for testing'''
 
 ### ANIMATIONS
 THROW_ANIM_DELAY = 0.01
@@ -21,7 +22,9 @@ POISON_ANIM_DELAY = 0.1
 DROP_ANIM_DELAY = 0.2
 '''Key drop animation'''
 DASH_ANIM_DELAY = 0.2
+'''Dash rune animation'''
 ANGER_ANIM_DELAY = 0.3
+'''New aggressor animation'''
 
 ### LEVEL
 LEVELORIGIN = (2,2)

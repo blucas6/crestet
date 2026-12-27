@@ -225,7 +225,7 @@ class BuckBrain(SimpleBrain):
                 return True
         return False
 
-class PascifistBrain(SimpleBrain):
+class PacifistBrain(SimpleBrain):
     def __init__(self, sightrange, blockinglayer):
         super().__init__(sightrange, blockinglayer)
 
@@ -284,7 +284,7 @@ class PascifistBrain(SimpleBrain):
                     n = 0
                 else:
                     n = rng.randint(0, len(moves)-1)
-                Logger.info(f'Pascifist: moves:{moves} n:{n}')
+                Logger.info(f'Pacifist: moves:{moves} n:{n}')
                 key = moves.pop(n)
                 dx,dy = utility.key_to_direction(key)
                 r,c = mypos[0]+dx, mypos[1]+dy
