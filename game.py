@@ -105,7 +105,10 @@ class Game:
                                    self.MenuManager,
                                    self.StateMachine,
                                    self.RNG)
-            self.Generator.init(self.LevelManager, self.RNG, self.Animator)
+            self.Generator.init(self.LevelManager,
+                                self.RNG,
+                                self.Animator,
+                                self.Messenger)
             # load generator with object classes
             self.Generator.load_classes()
             # load generator and run the generation

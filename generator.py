@@ -102,11 +102,13 @@ class Generator:
         '''Connection to rng seed'''
         self.Animator = None
         '''Connection to Animator'''
+        self.Messenger = None
 
-    def init(self, levelmanager, rng, animator):
+    def init(self, levelmanager, rng, animator, messenger):
         self.LevelManager = levelmanager
         self.RNG = rng
         self.Animator = animator
+        self.Messenger = messenger
 
     def load_classes(self):
         '''Gather all object classes from files'''
@@ -201,7 +203,8 @@ class Generator:
             special_level = level.Level(rows=self.levelrows,
                                         cols=self.levelcols,
                                         z=levelz,
-                                        generator=self)
+                                        generator=self,
+                                        messenger=self.Messenger)
             special_level.key_spawned = True
             self.LevelManager.Levels[levelz] = special_level
             if level_type == SpecialLevel.BOSS:
@@ -212,6 +215,7 @@ class Generator:
     def generate_forest(self, currlevel, level_layout):
         '''Generate the forest special level'''
         currlevel.spawn_classes = self.forest_mon_classes
+        currlevel.special_message = 'You feel a sense of calm in the garden.'
         self.generate_floor(currlevel)
         self.generate_outer_walls(currlevel)
         self.generate_plants(currlevel, 150)
@@ -240,6 +244,7 @@ class Generator:
     def generate_boss(self, currlevel, level_layout):
         '''Generate the boss level'''
         currlevel.spawn_classes = None
+        currlevel.special_message = 'You are in grave danger.'
         self.generate_floor(currlevel)
         self.generate_outer_walls(currlevel)
 
@@ -318,7 +323,8 @@ class Generator:
             currlevel = level.Level(rows=self.levelrows,
                                     cols=self.levelcols,
                                     z=z,
-                                    generator=self)
+                                    generator=self,
+                                    messenger=self.Messenger)
             self.LevelManager.Levels.append(currlevel)
 
             currlevel.key_spawned = not level_layout.keys

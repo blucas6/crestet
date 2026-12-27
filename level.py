@@ -51,7 +51,7 @@ class MonsTracker:
         self.total_mons_last = self.total_mons
 
 class Level:
-    def __init__(self, rows, cols, z, generator):
+    def __init__(self, rows, cols, z, generator, messenger):
         self.rows = rows
         '''Total height of the level'''
         self.cols = cols
@@ -73,25 +73,36 @@ class Level:
         self.player_has_visited = False
         '''Track if player has entered the level'''
         self.key_spawned = False
-        self.spawn_classes = None
+        '''Should a key spawn upon level clear'''
+        self.spawn_classes = []
+        '''Types of monsters that can spawn'''
+        self.special_message = ''
         self.Generator = generator
+        '''Connection to generator'''
+        self.Messenger = messenger
 
     def add_entity_record(self, entity, levelmanager, rng):
         '''Record an entity entering the level'''
         if entity.layer == layer.Layer.MONSTER_LAYER:
+            # check for a special entrance message
+            if entity.typeid == typeid.TID.PLAYER and self.special_message:
+                self.Messenger.add_text(self.special_message)
+
             # track when player first visits the level
             # adjust level difficulty based on player level
             if entity.typeid == typeid.TID.PLAYER and not self.player_has_visited:
                 self.player_has_visited = True
+                # spawn more monsters if the player is under leveled
                 if hasattr(entity, 'Leveling'):
                     plevel = entity.Leveling.curr_level
                     new_difficulty = int(1 + plevel + plevel/2)
-                    Logger.info(f'Adding difficulty: {self.LevelDifficulty.max} -> {new_difficulty}')
-                    self.Generator.generate_mons(self.spawn_classes,
-                                                 self,
-                                                 self.LevelDifficulty.max,
-                                                 new_difficulty)
-                    self.LevelDifficulty.max = new_difficulty
+                    if new_difficulty > self.LevelDifficulty.max:
+                        Logger.info(f'Adding difficulty: {self.LevelDifficulty.max} -> {new_difficulty}')
+                        self.Generator.generate_mons(self.spawn_classes,
+                                                     self,
+                                                     self.LevelDifficulty.max,
+                                                     new_difficulty)
+                        self.LevelDifficulty.max = new_difficulty
             # update level difficulty based on monsters
             elif entity.typeid != typeid.TID.PLAYER:
                 self.MonsTracker.add_mon()
