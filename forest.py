@@ -18,12 +18,12 @@ class Fountain(entity.Entity):
                          layer=layer.Layer.OBJECT_LAYER,
                          size=entity.Size.MEDIUM,
                          fg=color.COLOR.BLUE)
-    def on_top(self, entity):
-        if entity.layer < layer.Layer.BARREL_LAYER:
-            self.LevelManager.permanently_remove_entity(entity)
-            self.Messenger.add_object_sunk_message(self.z, entity)
+    def on_top(self, ent):
+        if ent.layer < layer.Layer.BARREL_LAYER:
+            self.LevelManager.permanently_remove_entity(ent)
+            self.Messenger.add_object_sunk_message(self.z, ent)
         else:
-            self.Messenger.add_wet_message(self.z, entity)
+            self.Messenger.add_wet_message(self.z, ent)
 
 class Antler(entity.Entity):
     def __init__(self):

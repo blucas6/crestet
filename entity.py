@@ -323,7 +323,8 @@ class Entity:
                                          self.LevelManager,
                                          self.Messenger,
                                          entity,
-                                         self.RNG)
+                                         self.RNG,
+                                         key)
                 return MoveAction.ATTACKED
             else:
                 return MoveAction.INVALID
@@ -431,11 +432,15 @@ class Entity:
                         hasattr(self, 'Combat')):
                         # auto fight the entity
                         self.energy -= self.speed
+                        key = '>'
+                        if incrementz > 0:
+                            key = '<'
                         self.Combat.attack_melee(self,
                                                  self.LevelManager,
                                                  self.Messenger,
                                                  an_entity,
-                                                 self.RNG)
+                                                 self.RNG,
+                                                 key)
                         return
                     # success
                     else:
@@ -494,7 +499,8 @@ class Entity:
                                      self.LevelManager,
                                      self.Messenger,
                                      entity,
-                                     self.RNG)
+                                     self.RNG,
+                                     key)
             return MoveAction.ATTACKED
         return MoveAction.INVALID
 

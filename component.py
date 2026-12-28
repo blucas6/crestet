@@ -160,7 +160,7 @@ class Combat:
                                  attacktraits.damage,
                                  attacktraits.dmgtype)
 
-    def attack_melee(self, parent, levelmanager, messenger, victim, rng):
+    def attack_melee(self, parent, levelmanager, messenger, victim, rng, key):
         '''Attack the entity passed in'''
 
         # CHARGE
@@ -177,37 +177,83 @@ class Combat:
         # INVENTORY
         elif hasattr(parent, 'Inventory'):
             Logger.info(f'Melee Attacks: {parent.Inventory.hands} {parent.Inventory.ability}')
+            # HANDS
             if parent.Inventory.hands:
                 for hand in parent.Inventory.hands:
 
+                    # weapon or empty handed
                     hand_or_ability = None
                     if hand is not None:
                         hand_or_ability = hand
                     else:
                         hand_or_ability = parent.Inventory.ability
 
-                    attacktraits = parent.Inventory.roll_melee_attack(
-                        hand_or_ability, rng, self.base_melee_accuracy
-                    )
-                    if attacktraits.result != inventory.AttackResult.INVALID:
-                        self.handle_melee_attack(parent,
-                                                 levelmanager,
-                                                 messenger,
-                                                 victim,
-                                                 attacktraits,
-                                                 rng)
-            else:
-                attacktraits = parent.Inventory.roll_melee_attack(
-                    parent.Inventory.ability, rng, self.base_melee_accuracy
-                )
-                if attacktraits.result != inventory.AttackResult.INVALID:
-                    self.handle_melee_attack(parent,
-                                             levelmanager,
-                                             messenger,
-                                             victim,
-                                             attacktraits,
-                                             rng)
+                    if not hasattr(hand_or_ability, 'ItemTraits'):
+                        continue
 
+                    victim_list = self.get_victim_list(hand_or_ability,
+                                                       parent,
+                                                       victim,
+                                                       inventory,
+                                                       key,
+                                                       levelmanager)
+                    for vic in victim_list:
+                        # roll attack
+                        attacktraits = parent.Inventory.roll_melee_attack(
+                            hand_or_ability, rng, self.base_melee_accuracy
+                        )
+                        # deal damage
+                        if attacktraits.result != inventory.AttackResult.INVALID:
+                            self.handle_melee_attack(parent,
+                                                     levelmanager,
+                                                     messenger,
+                                                     vic,
+                                                     attacktraits,
+                                                     rng)
+            # ABILITY
+            else:
+                abil = parent.Inventory.ability
+                if hasattr(abil, 'ItemTraits'):
+                    victim_list = self.get_victim_list(abil,
+                                                       parent,
+                                                       victim,
+                                                       inventory,
+                                                       key,
+                                                       levelmanager)
+                    for vic in victim_list:
+                        attacktraits = parent.Inventory.roll_melee_attack(
+                            parent.Inventory.ability, rng, self.base_melee_accuracy
+                        )
+                        if attacktraits.result != inventory.AttackResult.INVALID:
+                            self.handle_melee_attack(parent,
+                                                     levelmanager,
+                                                     messenger,
+                                                     vic,
+                                                     attacktraits,
+                                                     rng)
+
+    def get_victim_list(self, hand_or_ability, parent, victim, inventory, key, levelmanager):
+        victim_list = []
+        if hand_or_ability.ItemTraits.radius == inventory.AttackRadius.SINGLE:
+            victim_list.append(victim)
+        elif hand_or_ability.ItemTraits.radius == inventory.AttackRadius.CONE:
+            pts = utility.get_cone_from_key(key)
+            if pts:
+                entitylayer = levelmanager.Levels[parent.z].EntityLayer
+                for pt in pts:
+                    newr, newc = parent.row+pt[0], parent.col+pt[1]
+                    Logger.info(f'Checking: {newr,newc}')
+                    if utility.inbounds(entitylayer, newr, newc):
+                        _,mon = utility.get_max_entity(entitylayer[newr][newc])
+                        if (mon.layer == layer.Layer.MONSTER_LAYER or
+                            mon.layer == layer.Layer.BARREL_LAYER):
+                            victim_list.append(mon)
+            else:
+                victim_list.append(victim)
+        else:
+            victim_list.append(victim)
+        Logger.info(f'Get victim list: {victim_list}')
+        return victim_list
 
     def handle_melee_attack(self, parent, levelmanager, messenger, victim, atraits, rng):
         '''Deal with a melee attack based on the attack traits'''

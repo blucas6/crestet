@@ -15,6 +15,7 @@ class LongSword(entity.Entity):
                          size=entity.Size.SMALL,
                          fg=color.COLOR.WHITE)
         self.ItemTraits = inventory.ItemTraits(itemtype=inventory.ItemType.HAND2,
+                                               radius=inventory.AttackRadius.CONE,
                                                melee_damage=2,
                                                melee_you_action='slash',
                                                melee_it_action='slashes')

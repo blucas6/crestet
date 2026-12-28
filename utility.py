@@ -11,6 +11,27 @@ ONE_LAYER_CIRCLE = [(1,-1),(1,0),(1,1),(0,-1),(0,0),(0,1),(-1,-1),(-1,0),(-1,1)]
 ONE_LAYER_CROSS = [(0,0), (-1,0), (1,0), (0,-1), (0,1)]
 TWO_LAYER_CIRCLE = [(-2,-2),(-2,-1),(-2,0),(-2,1),(-2,2),(-1,-2),(-1,2),(0,-2),(0,2),(1,-2),(1,2),(2,-2),(2,-1),(2,0),(2,1),(2,2)]
 
+def get_cone_from_key(key):
+    if key == 1:
+        return [(0,-1),(1,-1),(1,0)]
+    elif key == 2:
+        return [(1,-1),(1,0),(1,1)]
+    elif key == 3:
+        return [(1,0),(1,1),(0,1)]
+    elif key == 4:
+        return [(-1,-1),(0,-1),(1,-1)]
+    elif key == 6:
+        return [(-1,1),(0,1),(1,1)]
+    elif key == 7:
+        return [(0,-1),(-1,-1),(-1,0)]
+    elif key == 8:
+        return [(-1,-1),(-1,0),(-1,1)]
+    elif key == 9:
+        return [(-1,0),(-1,1),(0,1)]
+    else:
+        return []
+
+
 def generate_rand_pts(allpts, rng):
     '''Yield random points without repeating values'''
     pts = copy.copy(allpts)

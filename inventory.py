@@ -50,9 +50,18 @@ class ItemType(enum.Enum):
     ABILITY = 6
     NOEQUIP = 7
 
+class AttackRadius:
+    SINGLE = 1
+    CONE = 2
+    WIDE = 3
+    AROUND = 4
+    LANCE = 5
+
 @dataclasses.dataclass
 class ItemTraits:
     itemtype: ItemType
+
+    radius: AttackRadius = AttackRadius.SINGLE
 
     melee_damage: int = 0
     melee_damage_type: DamageType = DamageType.NONE 
