@@ -1,4 +1,6 @@
 import entity
+import weapon
+import armor
 import inventory
 import rune
 import layer
@@ -47,7 +49,7 @@ class Wizard(entity.Entity):
         fist = ability.Fist()
         fist.on_init(*args)
         self.Inventory.equip(fist)
-        staff = item.Staff()
+        staff = weapon.Staff()
         staff.on_init(*args)
         self.Inventory.equip(staff)
 
@@ -79,11 +81,11 @@ class Elf(entity.Entity):
         fist.on_init(*args)
         self.Inventory.equip(fist)
         for _ in range(rng.randint(10,18)):
-            arrow = item.Arrow()
+            arrow = weapon.Arrow()
             arrow.on_init(*args)
             self.Inventory.collect(arrow)
         if rng.randint(1,10) <= 9:
-            bow = item.Bow()
+            bow = weapon.Bow()
             bow.on_init(*args)
             self.Inventory.equip(bow)
 
@@ -114,7 +116,7 @@ class GoblinLeader(entity.Entity):
         claw.on_init(*args)
         self.Inventory.equip(claw)
         if self.RNG.randint(0,1):
-            ssword = item.ShortSword()
+            ssword = weapon.ShortSword()
             ssword.on_init(*args)
             self.Inventory.equip(ssword)
 
@@ -233,17 +235,17 @@ class Goblin(entity.Entity):
         self.Inventory.equip(claw)
         darts = rng.randint(3, 7)
         for _ in range(darts):
-            dart = item.Dart()
+            dart = weapon.Dart()
             dart.on_init(*args)
             self.Inventory.collect(dart)
         
         if rng.randint(0,10) < 3:
-            gambeson = item.Gambeson()
+            gambeson = armor.Gambeson()
             gambeson.on_init(*args)
             self.Inventory.equip(gambeson)
 
         if rng.randint(0,10) < 7:
-            blowpipe = item.BlowPipe()
+            blowpipe = weapon.BlowPipe()
             blowpipe.on_init(*args)
             self.Inventory.equip(blowpipe)
 

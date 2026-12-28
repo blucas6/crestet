@@ -1,4 +1,5 @@
 import config
+import typeid
 import logging
 
 Logger = logging.getLogger(__name__)
@@ -126,9 +127,11 @@ class InventoryMenu(Menu):
             if hasattr(item, 'Group'):
                 amount = len(item.Group.stack) + 1
                 self.text[self.idx] += f' {item.name} ({amount})'
+            elif item.typeid == typeid.TID.OCCUPY:
+                self.text[self.idx] += f' ----------'
             else:
                 self.text[self.idx] += f' {item.name}'
-        self.idx += 2
+        self.idx += 1
     
     def update(self, inventory):
         '''Update the current inventory menu'''
@@ -139,14 +142,19 @@ class InventoryMenu(Menu):
         self.idx += 2
         if inventory:
             self.show_item(f'(Q)uiver:', inventory.quiver)
+            self.idx += 1
             for hand,char in zip(inventory.hands,['M','O','P','I']):
                 if self.idx == 4:
                     self.show_item(f'({char})ain Hand:', hand)
                 else:
                     self.show_item(f'({char})ff Hand:', hand)
+                self.idx += 1
             self.show_item(f'(H)ead:', inventory.head)
+            self.idx += 1
             self.show_item(f'(B)ody:', inventory.body)
+            self.idx += 1
             self.show_item(f'(F)eet:', inventory.feet)
+            self.idx += 1
             self.text[self.idx] = 'Bag:'
             self.idx += 1
             if inventory.contents:

@@ -7,6 +7,15 @@ import component
 import utility
 import typeid
 
+class OccupyHand(entity.Entity):
+    def __init__(self):
+        super().__init__(typeid=typeid.TID.OCCUPY,
+                         name='Occupy Hand',
+                         glyph=config.ABILITY_GLYPH,
+                         layer=layer.Layer.OBJECT_LAYER,
+                         size=entity.Size.VERY_SMALL,
+                         fg=color.COLOR.PINK)
+
 class HeadButt(entity.Entity):
     def __init__(self):
         super().__init__(typeid=typeid.TID.HEADBUTT,

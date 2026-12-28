@@ -428,6 +428,8 @@ class Game:
                 self.StateMachine.new_state('done')
                 return state.Event.CLEAR,event
 
+            Logger.info(f'applyinfo: {applyinfo}')
+
             # direction request
             if applyinfo == component.ApplyInfo.DIRECTION:
                 self.Messenger.add_text('Direction?')

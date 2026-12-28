@@ -1,4 +1,5 @@
 import math
+import ability
 import typeid
 import enum
 import logging
@@ -45,8 +46,9 @@ class ItemType(enum.Enum):
     BODY = 2
     FEET = 3
     HAND = 4
-    ABILITY = 5
-    NOEQUIP = 6
+    HAND2 = 5
+    ABILITY = 6
+    NOEQUIP = 7
 
 @dataclasses.dataclass
 class ItemTraits:
@@ -285,46 +287,49 @@ class Inventory:
                 self.add_to_bag(self.feet)
             self.feet = entobj 
         # MAIN / OFF HAND
-        elif itemtype == ItemType.HAND:
-            inhands = False
-            for hand in self.hands:
-                if hand == entobj.id:
-                    inhands = True
-            if inhands:
-                for idx in range(len(self.hands)):
-                    if idx > 0 and entobj.id == self.hands[idx].id:
-                        self.hands[idx] = self.hands[0]
-                        self.hands[0] = entobj
-            elif self.hands:
-                for idx in range(len(self.hands)-1, -1, -1):
-                    if self.hands[idx] is not None:
-                        if idx+1 < len(self.hands):
-                            self.hands[idx+1] = self.hands[idx]
-                        else:
-                            self.add_to_bag(self.hands[idx])
-                        self.hands[idx] = None
+        elif itemtype == ItemType.HAND and len(self.hands) > 0:
+            if not self.item_in_hands(entobj):
+                self.shift_hand_items()
                 self.hands[0] = entobj
-
+        elif itemtype == ItemType.HAND2 and len(self.hands) > 1:
+            if not self.item_in_hands(entobj):
+                self.shift_hand_items()
+                self.shift_hand_items()
+                self.hands[0] = entobj
+                self.hands[1] = ability.OccupyHand()
         # ABILITY
         elif itemtype == ItemType.ABILITY and (not self.ability or self.ability != entobj.id):
             self.ability = entobj 
+
+    def shift_hand_items(self):
+        Logger.info(f'Before shift:')
+        Logger.info(f'{self}')
+        for idx in range(len(self.hands)-1, -1, -1):
+            if self.hands[idx] is None:
+                continue
+            if idx+1 < len(self.hands):
+                self.hands[idx+1] = self.hands[idx]
+            else:
+                self.add_to_bag(self.hands[idx])
+                if self.hands[idx].typeid == typeid.TID.OCCUPY and idx-1 >= 0:
+                    self.add_to_bag(self.hands[idx-1])
+                    self.hands[idx-1] = None
+            self.hands[idx] = None
+        Logger.info(f'After shift:')
+        Logger.info(f'{self}')
+
+    def item_in_hands(self, entobj):
+        for hand in self.hands:
+            if hand and hand.id == entobj.id:
+                return True
+        return False
     
     def unequip(self, entobj):
         '''
         Pass in an entity and set the corresponding slot to empty and place
         the entity into the bag
         '''
-        if self.quiver and self.quiver.id == entobj.id:
-            self.quiver = None
-        elif self.head and self.head.id == entobj.id:
-            self.head = None
-        elif self.body and self.body.id == entobj.id:
-            self.body = None
-        elif self.feet and self.feet.id == entobj.id:
-            self.feet = None
-        for idx in range(len(self.hands)):
-            if self.hands[idx] is not None and self.hands[idx].id == entobj.id:
-                self.hands[idx] = None
+        self.empty_slot(entobj)
         self.add_to_bag(entobj) 
 
     def collect(self, ent):
@@ -340,6 +345,14 @@ class Inventory:
                 for idx in range(len(self.hands)):
                     if self.hands[idx] is None:
                         self.hands[idx] = ent
+                        return
+            if itemtype == ItemType.HAND2:
+                for idx in range(len(self.hands)):
+                    if (idx+1 < len(self.hands) and
+                        self.hands[0] is None and 
+                        self.hands[1] is None):
+                        self.hands[0] = ent
+                        self.hands[1] = ability.OccupyHand()
                         return
             if itemtype == ItemType.BODY:
                 if self.body is None:
@@ -360,6 +373,9 @@ class Inventory:
     def add_to_bag(self, entobj):
         '''Handles adding objects directly to the bag'''
 
+        if entobj is None or entobj.typeid == typeid.TID.OCCUPY:
+            return
+
         # check for grouping first before adding to bag
         if hasattr(entobj, 'Group'):
             for ent in self.contents:
@@ -371,9 +387,7 @@ class Inventory:
         # default is add to bag
         self.contents.append(entobj)
 
-    def drop(self, parent, levelmanager, entobj):
-        '''Place an entity to the ground'''
-        self.remove_from_bag(entobj)
+    def empty_slot(self, entobj):
         if self.quiver and self.quiver.id == entobj.id:
             self.quiver = None
         elif self.head and self.head.id == entobj.id:
@@ -382,13 +396,18 @@ class Inventory:
             self.body = None
         elif self.feet and self.feet.id == entobj.id:
             self.feet = None
-
         for idx in range(len(self.hands)):
             if self.hands[idx] is not None and self.hands[idx].id == entobj.id:
+                if (self.hands[idx].ItemTraits.itemtype == ItemType.HAND2 and
+                    idx+1 < len(self.hands)):
+                    self.hands[idx+1] = None
                 self.hands[idx] = None
 
+    def drop(self, parent, levelmanager, entobj):
+        '''Place an entity to the ground'''
+        self.remove_from_bag(entobj)
+        self.empty_slot(entobj)
         levelmanager.place_entity(parent.z, entobj, (parent.row,parent.col))
-
     
     def pickup(self, parent, levelmanager):
         '''Pick up ONE entity from the ground'''
@@ -451,8 +470,8 @@ class Inventory:
 
     def get_apply_info(self, char):
         '''Return the ApplyInfo data for an object'''
-        entobj = self.get_entity_from_key(char)
-        if entobj and hasattr(entobj, 'ApplyInfo'):
+        entobj,valid = self.get_entity_from_key(char)
+        if entobj and valid and hasattr(entobj, 'ApplyInfo'):
             return entobj.ApplyInfo
         return None
 
@@ -552,19 +571,15 @@ class Inventory:
     def roll_melee_attack(self, item, rng, base_accuracy):
         '''Create the attack traits structure based on the roll'''
         attacktraits = AttackTraits()
-        if item:
+        if item and hasattr(item, 'ItemTraits'):
             attacktraits.item = item
             attacktraits.result = AttackResult.FAIL
             roll = rng.randint(1,100)
             if roll <= self.calculate_melee_accuracy(base_accuracy):
                 attacktraits.result = AttackResult.SUCCESS
                 attacktraits.damage, attacktraits.dmgtype = self.get_item_melee_dmg(item)
-                if hasattr(item, 'ItemTraits'):
-                    attacktraits.you_action = item.ItemTraits.melee_you_action
-                    attacktraits.it_action = item.ItemTraits.melee_it_action
-                else:
-                    attacktraits.you_action = 'slap'
-                    attacktraits.it_action = 'slaps'
+                attacktraits.you_action = item.ItemTraits.melee_you_action
+                attacktraits.it_action = item.ItemTraits.melee_it_action
         Logger.info(f'Roll melee attack: {attacktraits}')
         return attacktraits
 
