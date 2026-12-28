@@ -53,7 +53,7 @@ class Buck(entity.Entity):
                                      blockinglayer=layer.Layer.MONSTER_LAYER)
         self.speed = entity.Speed.SLOW
         self.Combat = component.Combat()
-        self.Inventory = inventory.Inventory()
+        self.Inventory = inventory.Inventory(hands=0)
         self.Body = component.Body(item.Corpse(),
                                    self.fg,
                                    self.name,
@@ -105,7 +105,7 @@ class Deer(entity.Entity):
                                      blockinglayer=layer.Layer.MONSTER_LAYER)
         self.speed = entity.Speed.MEDIUM
         self.Combat = component.Combat()
-        self.Inventory = inventory.Inventory()
+        self.Inventory = inventory.Inventory(hands=0)
         self.Body = component.Body(item.Corpse(),
                                    self.fg,
                                    self.name)

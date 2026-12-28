@@ -207,7 +207,8 @@ class MagicRune(entity.Entity):
                 damage = self.ItemTraits.apply_damage
                 if (hasattr(parent, 'Inventory') and
                     self.name in parent.Inventory.SpellLibrary.library):
-                    damage += int(parent.Inventory.SpellLibrary.library[self.name]/10)
+                    runeretent = parent.Inventory.SpellLibrary.library[self.name]
+                    damage += int(runeretent.retention/10)
                 parent.Combat.deal_damage(parent,
                                           self.LevelManager,
                                           self.Messenger,

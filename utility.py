@@ -11,11 +11,14 @@ ONE_LAYER_CIRCLE = [(1,-1),(1,0),(1,1),(0,-1),(0,0),(0,1),(-1,-1),(-1,0),(-1,1)]
 ONE_LAYER_CROSS = [(0,0), (-1,0), (1,0), (0,-1), (0,1)]
 TWO_LAYER_CIRCLE = [(-2,-2),(-2,-1),(-2,0),(-2,1),(-2,2),(-1,-2),(-1,2),(0,-2),(0,2),(1,-2),(1,2),(2,-2),(2,-1),(2,0),(2,1),(2,2)]
 
-def generate_rand_pts(pts, rng):
+def generate_rand_pts(allpts, rng):
     '''Yield random points without repeating values'''
-    allpts = copy.copy(pts)
-    while allpts:
-        yield allpts.pop(rng.randint(0, len(allpts)-1))
+    pts = copy.copy(allpts)
+    while pts:
+        if len(pts) == 1:
+            yield pts.pop()
+        else:
+            yield pts.pop(rng.randint(0, len(pts)-1))
 
 def generate_surrounding_pts(rng):
     '''Yield points starting from one layer and then two layers around'''
@@ -59,7 +62,10 @@ def key_to_direction(key):
 
 def get_max_layer(entitylist):
     '''Returns the highest layer in the entity list'''
-    return max([int(x.layer) for x in entitylist])
+    try:
+        return max([int(x.layer) for x in entitylist])
+    except:
+        return -1
 
 def get_max_entity(entitylist):
     '''Returns the index and the entity with the largest layer'''
@@ -122,7 +128,10 @@ def get_random_pt(rng, allpts, invalidpts=[]):
     '''Get a random pt from an array'''
     invalidpts = set(invalidpts)
     validpts = [pt for pt in allpts if pt not in invalidpts] 
-    return validpts[rng.randint(0, len(validpts)-1)]
+    if len(validpts) == 1:
+        return validpts[0]
+    else:
+        return validpts[rng.randint(0, len(validpts)-1)]
 
 def find_entities_by_typeid(currlevel, pts, typeid):
     '''In a set of FOV points, check if the entity exists'''

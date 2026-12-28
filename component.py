@@ -176,62 +176,69 @@ class Combat:
 
         # INVENTORY
         elif hasattr(parent, 'Inventory'):
+            Logger.info(f'Melee Attacks: {parent.Inventory.hands} {parent.Inventory.ability}')
+            if parent.Inventory.hands:
+                for hand in parent.Inventory.hands:
 
-            # MAINHAND
-            attacktraits = parent.Inventory.roll_mainHand_attack(rng,
-                                                     self.base_melee_accuracy)
-            if attacktraits.result != inventory.AttackResult.INVALID:
-                self.handle_melee_attack(parent,
-                                         levelmanager,
-                                         messenger,
-                                         victim,
-                                         attacktraits,
-                                         rng)
-                # OFFHAND
-                attacktraits = parent.Inventory.roll_offHand_attack(rng,
-                                                        self.base_melee_accuracy)
-                self.handle_melee_attack(parent,
-                                         levelmanager,
-                                         messenger,
-                                         victim,
-                                         attacktraits,
-                                         rng)
+                    hand_or_ability = None
+                    if hand is not None:
+                        hand_or_ability = hand
+                    else:
+                        hand_or_ability = parent.Inventory.ability
+
+                    attacktraits = parent.Inventory.roll_melee_attack(
+                        hand_or_ability, rng, self.base_melee_accuracy
+                    )
+                    if attacktraits.result != inventory.AttackResult.INVALID:
+                        self.handle_melee_attack(parent,
+                                                 levelmanager,
+                                                 messenger,
+                                                 victim,
+                                                 attacktraits,
+                                                 rng)
             else:
-                # ABILITY
-                attacktraits = parent.Inventory.roll_ability_attack(rng,
-                                                        self.base_melee_accuracy)
-                self.handle_melee_attack(parent,
-                                         levelmanager,
-                                         messenger,
-                                         victim,
-                                         attacktraits,
-                                         rng)
+                attacktraits = parent.Inventory.roll_melee_attack(
+                    parent.Inventory.ability, rng, self.base_melee_accuracy
+                )
+                if attacktraits.result != inventory.AttackResult.INVALID:
+                    self.handle_melee_attack(parent,
+                                             levelmanager,
+                                             messenger,
+                                             victim,
+                                             attacktraits,
+                                             rng)
+
 
     def handle_melee_attack(self, parent, levelmanager, messenger, victim, atraits, rng):
         '''Deal with a melee attack based on the attack traits'''
-        # SUCCESS
-        if atraits.result == inventory.AttackResult.SUCCESS:
-            # damage
-            messenger.add_attack_message(parent.z, parent, victim,
-                                atraits.you_action, atraits.it_action)
-            Logger.info(f'Attack Melee: {parent} {victim} MainHand dmg:{atraits.damage}')
-            self.deal_damage(parent,
-                             levelmanager,
-                             messenger,
-                             victim,
-                             atraits.damage,
-                             atraits.dmgtype)
-            Logger.info(f'APPLY: {atraits.item}')
-            # effect
-            if atraits.item:
-                atraits.item.on_apply('',
-                                      parent,
-                                      victim.row,
-                                      victim.col,
-                                      victim.z)
-        # MISS
+        # make sure victim is still there
+        if ((hasattr(victim, 'Health') and victim.Health.alive) or
+            (hasattr(victim, 'Breakable') and not victim.Breakable.broken)):
+            # SUCCESS
+            if atraits.result == inventory.AttackResult.SUCCESS:
+                # damage
+                messenger.add_attack_message(parent.z, parent, victim,
+                                    atraits.you_action, atraits.it_action)
+                Logger.info(f'Attack Melee: {parent} {victim} dmg:{atraits.damage}')
+                self.deal_damage(parent,
+                                 levelmanager,
+                                 messenger,
+                                 victim,
+                                 atraits.damage,
+                                 atraits.dmgtype)
+                Logger.info(f'APPLY: {atraits.item}')
+                # effect
+                if atraits.item:
+                    atraits.item.on_apply('',
+                                          parent,
+                                          victim.row,
+                                          victim.col,
+                                          victim.z)
+            # MISS
+            else:
+                messenger.add_miss_message(parent.z, parent, victim)
         else:
-            messenger.add_miss_message(parent.z, parent, victim)
+            Logger.info(f'Attack Melee: victim already dead')
 
     def deal_damage(self,
                     parent,
@@ -265,7 +272,8 @@ class Combat:
             Logger.info(f'{parent} hitting {victim} : {damage} {damage_type}')
 
             # check for break
-            if victim.Breakable.change_dmg(damage):
+            victim.Breakable.change_dmg(damage)
+            if victim.Breakable.broken:
                 victim.death()
                 messenger.add_break_message(levelmanager.currentz, parent, victim)
 
@@ -290,8 +298,6 @@ class Breakable:
             self.current_dmg = 0
         if self.current_dmg >= self.max_dmg:
             self.broken = True
-            return True
-        return False
 
     def smash(self, levelmanager, pos):
         '''Equivalent to body components dropping corpses'''

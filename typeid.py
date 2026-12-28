@@ -73,3 +73,4 @@ class TID(IntEnum):
     CLAW            = 804
     LICK            = 805
     HEADBUTT        = 806
+    POUNCE          = 807

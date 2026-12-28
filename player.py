@@ -50,6 +50,7 @@ class Player(entity.Entity):
         fist = ability.Fist()
         fist.on_init(*args)
         self.Inventory.equip(fist)
+        Logger.info(self.Inventory)
 
     def update_mental_map(self, curr_level):
         '''Update the mental map of the player'''

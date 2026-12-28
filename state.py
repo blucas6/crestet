@@ -38,7 +38,7 @@ class GameState(enum.Enum):
 class StateMachine:
     def __init__(self):
         self.GameState = GameState.PLAYING
-        self.LastState = GameState.PLAYING
+        self.StateStack = []
         '''Current state of the game'''
         self.callback = None
 
@@ -48,18 +48,18 @@ class StateMachine:
         '''
         if newstate == 'msgQFull' and self.GameState != GameState.END:
             # too many messages to display, block user input until resolved
-            self.LastState = self.GameState
+            self.StateStack.append(self.GameState)
             self.GameState = GameState.PAUSEONMSG
         elif newstate == 'msgQEmpty' and self.GameState == GameState.PAUSEONMSG:
             # if paused and msg queue is cleared, go back to normal
-            self.GameState = GameState.PLAYING
+            self.GameState = self.StateStack.pop()
         elif newstate == 'endgame':
             self.GameState = GameState.END
         elif newstate == 'reset':
             self.GameState = GameState.PLAYING
         elif newstate == 'motion' and self.GameState == GameState.PLAYING:
             # start the key motion
-            self.LastState = self.GameState
+            self.StateStack.append(self.GameState)
             self.GameState = GameState.MOTION
         elif newstate == 'done' and (self.GameState == GameState.MOTION or
                                      self.GameState == GameState.INTERACTING or
@@ -67,7 +67,7 @@ class StateMachine:
                                      self.GameState == GameState.VIEWING or 
                                      self.GameState == GameState.PAUSEONMSG):
             # end the key motion
-            self.GameState = self.LastState
+            self.GameState = self.StateStack.pop()
         elif newstate == 'startrun' and self.GameState == GameState.PLAYING:
             # start the charge
             self.GameState = GameState.CHARGING
@@ -76,17 +76,17 @@ class StateMachine:
             self.GameState = GameState.PLAYING
         elif (newstate == 'interact' and
              (self.GameState == GameState.PLAYING or self.GameState == self.GameState.CHARGING)):
+            self.StateStack.append(self.GameState)
             self.GameState = GameState.INTERACTING
-            self.LastState = GameState.PLAYING
         elif newstate == 'looking' and (self.GameState == GameState.PLAYING or
                                         self.GameState == GameState.END):
-            self.LastState = self.GameState
+            self.StateStack.append(self.GameState)
             self.GameState = GameState.LOOKING
         elif newstate == 'viewing' and (self.GameState == GameState.PLAYING or
                                         self.GameState == GameState.END):
-            self.LastState = self.GameState
+            self.StateStack.append(self.GameState)
             self.GameState = GameState.VIEWING
 
-        Logger.info(f'{newstate}->{self.GameState} ({self.LastState})')
+        Logger.info(f'{newstate}->{self.GameState} ({self.StateStack})')
 
 

@@ -1,14 +1,17 @@
 import entity
 import typeid
 import logging
+import dataclasses
 
 Logger = logging.getLogger(__name__)
 
+EMPTY_UNSEEN_MSG = '_'
+
+@dataclasses.dataclass
 class Notif:
-    def __init__(self, msg, pos, unseen=''):
-        self.msg = msg
-        self.unseen = unseen
-        self.pos = pos
+    msg: str = ''
+    unseen: str = ''
+    pos: tuple[int, int, int, int] = ()
 
 class Messenger:
     '''
@@ -51,7 +54,7 @@ class Messenger:
             if (notif.pos[0],notif.pos[1]) in fovpoints:
                 return notif.msg
             elif notif.unseen:
-                if notif.unseen == '_':
+                if notif.unseen == EMPTY_UNSEEN_MSG:
                     return None
                 else:
                     return notif.unseen
@@ -61,19 +64,19 @@ class Messenger:
     
     def add_text(self, msg):
         '''Add text to the queue, will be shown no matter what'''
-        self.MsgQueue.append(Notif(msg, ()))
+        self.MsgQueue.append(Notif(msg=msg, pos=()))
 
     def add_notif(self, levelz, msg, pos, unseen=''):
         '''
         Adds a message to the queue, filtering out messages based on position
         '''
-        notif = Notif(msg, pos, unseen)
+        notif = Notif(msg=msg, pos=pos, unseen=unseen)
         # no position means it is alert text, always shown
         # or it's on the current level
         if not notif.pos or notif.pos[2] == levelz:
             self.MsgQueue.append(notif)
         else:
-            Logger.info(f'Message filtered: {pos} {msg}')
+            Logger.info(f'Message filtered: z:{levelz} {notif.pos} {notif.msg}')
     
     def add_damage_message(self, levelz, attacker, victim):
         if attacker.typeid == typeid.TID.PLAYER:
@@ -209,7 +212,7 @@ class Messenger:
             pos = entity_defend.pos()
         else:
             msg = f'The {entity_attack.name} misses the {entity_defend.name}.'
-            unseen = '_'
+            unseen = EMPTY_UNSEEN_MSG
             pos = entity_attack.pos()
         self.add_notif(levelz, msg, pos, unseen)
 
@@ -255,7 +258,7 @@ class Messenger:
             unseen = f'You {you_action} the {projectile.name}.'
         else:
             msg = f'The {parent.name} {it_action} the {projectile.name}.'
-            unseen = '_'
+            unseen = EMPTY_UNSEEN_MSG
         self.add_notif(levelz, msg, pos, unseen)
     
     def add_projectile_message(self, levelz, projectile, victim):
@@ -265,7 +268,7 @@ class Messenger:
             unseen = 'Something hits you.'
         else:
             msg = f'The {projectile.name} hits the {victim.name}.'
-            unseen = '_'
+            unseen = EMPTY_UNSEEN_MSG
         self.add_notif(levelz, msg, pos, unseen)
 
     def add_level_clear_message(self, levelz, playerpos):
