@@ -1,4 +1,5 @@
 import unittest
+import weapon
 import inspect
 import typeid
 import entity
@@ -230,7 +231,7 @@ class TestSuite(unittest.TestCase):
         player = TestSuite.LevelManager.Player
         entitylayer = TestSuite.LevelManager.Levels[0].EntityLayer
 
-        dart = item.Dart()
+        dart = weapon.Dart()
         dart.on_init(*TestSuite.Args)
         player.Inventory.equip(dart)
         self.loop('6')
@@ -243,7 +244,7 @@ class TestSuite(unittest.TestCase):
         '''Checks that the player cannot throw an object if not equipped'''
         entitylayer = TestSuite.LevelManager.Levels[0].EntityLayer
 
-        dart = item.Dart()
+        dart = weapon.Dart()
         dart.on_init(*TestSuite.Args)
 
         self.loop('6')
@@ -314,7 +315,7 @@ class TestSuite(unittest.TestCase):
         player.Brain.sightrange = 2
         row = 1
         col = 4
-        TestSuite.LevelManager.add_to_level(item.Dart(), (row,col), 0)
+        TestSuite.LevelManager.add_to_level(weapon.Dart(), (row,col), 0)
         TestSuite.LevelManager.add_to_level(tower.Barrel(), (row,col), 0)
         self.loop('.')
         for _ in range(2):
@@ -348,7 +349,7 @@ class TestSuite(unittest.TestCase):
         row = 1
         col = 4
         r,c = TestSuite.Display.level_to_screen_pos(row, col)
-        TestSuite.LevelManager.add_to_level(item.Dart(), (row,col), 0)
+        TestSuite.LevelManager.add_to_level(weapon.Dart(), (row,col), 0)
         self.loop('.')
         self.assertEqual(')', TestSuite.Display.screenbuffer[r][c])
         player.apply_status(entity.StatusEffect.BLIND)

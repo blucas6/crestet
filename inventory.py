@@ -1,4 +1,5 @@
 import math
+import ability
 import typeid
 import enum
 import logging
@@ -45,12 +46,22 @@ class ItemType(enum.Enum):
     BODY = 2
     FEET = 3
     HAND = 4
-    ABILITY = 5
-    NOEQUIP = 6
+    HAND2 = 5
+    ABILITY = 6
+    NOEQUIP = 7
+
+class AttackRadius:
+    SINGLE = 1
+    CONE = 2
+    WIDE = 3
+    AROUND = 4
+    LANCE = 5
 
 @dataclasses.dataclass
 class ItemTraits:
     itemtype: ItemType
+
+    radius: AttackRadius = AttackRadius.SINGLE
 
     melee_damage: int = 0
     melee_damage_type: DamageType = DamageType.NONE 
@@ -95,6 +106,10 @@ class RuneRetention:
     def calc(self):
         self.retention = round(100 /
                            (1 + math.e ** (-self.w * (self.xstep-self.b))))
+        if self.retention >= 100:
+            self.retention = 99
+        if self.retention <= 0:
+            self.retention = 1
 
     def unlearn(self):
         self.xstep *= 0.9
@@ -121,25 +136,26 @@ class SpellLibrary:
         success = False
         if rune.name not in self.library:
             self.library[rune.name] = RuneRetention()
-        if rng.randint(1,100) <= self.library[rune.name].retention:
+        roll = rng.randint(1,100)
+        retention = self.library[rune.name].retention
+        if roll <= retention:
             success = True
         for rune_name in self.library.keys():
             if rune_name == rune.name:
                 self.library[rune_name].learn()
             else:
                 self.library[rune_name].unlearn()
+        Logger.info(f'use rune: {roll} {retention} {success}')
         return success
 
 class Inventory:
     '''
     Inventory component, for entities that can hold items
     '''
-    def __init__(self, autopickuplist=[]):
+    def __init__(self, autopickuplist=[], hands=2):
         self.quiver = None
         '''Item in quiver'''
-        self.mainHand = None
-        '''Item in main hand'''
-        self.offHand = None
+        self.hands = [None for _ in range(hands)]
         '''Item in off hand'''
         self.head = None
         '''Item on head'''
@@ -162,8 +178,7 @@ class Inventory:
 
     def get_all_items(self, ability=False):
         '''Returns all items, by default does not return the ability'''
-        items = [self.quiver, self.mainHand, self.offHand, self.head, self.body,
-                self.feet] + self.contents
+        items = [self.quiver, self.head, self.body, self.feet] + self.contents + self.hands
         if ability:
             items.append(self.ability)
         return items
@@ -196,17 +211,21 @@ class Inventory:
 
     def __repr__(self):
         '''Print the inventory to logger'''
-        show = 'Inventory\n'
+        show = '\nInventory start\n'
         show += f' Quiver: {self.quiver}\n'
-        show += f' Main Hand: {self.mainHand}\n'
-        show += f' Off Hand: {self.offHand}\n'
+        for idx,hand in enumerate(self.hands):
+            if idx == 0:
+                show += f' Main Hand: {hand}\n'
+            else:
+                show += f' Off Hand: {hand}\n'
         show += f' Head: {self.head}\n'
         show += f' Body: {self.body}\n'
         show += f' Feet: {self.feet}\n'
         show += f' Bag:\n'
         for ent in self.contents:
             show += f'  {ent.name}\n'
-        show += f'Inventory end\n'
+        show += f' Ability: {self.ability}\n'
+        show += f'Inventory end'
         return show
     
     def get_entity_from_key(self, char):
@@ -219,18 +238,20 @@ class Inventory:
         try:
             if char == 'Q':
                 ent = self.quiver
-            elif char == 'M':
-                ent = self.mainHand
-            elif char == 'O':
-                ent = self.offHand
+            elif char == 'M' and self.hands:
+                ent = self.hands[0]
+            elif char == 'O' and len(self.hands) > 1:
+                ent = self.hands[1]
+            elif char == 'P' and len(self.hands) > 2:
+                ent = self.hands[2]
+            elif char == 'I' and len(self.hands) > 3:
+                ent = self.hands[3]
             elif char == 'H':
                 ent = self.head
             elif char == 'B':
                 ent = self.body
             elif char == 'F':
                 ent = self.feet
-            elif char == 'A':
-                ent = self.ability
             else:
                 key = ord(char) - 97
                 Logger.info(f'Inventory key: {key} {char}')
@@ -283,44 +304,49 @@ class Inventory:
                 self.add_to_bag(self.feet)
             self.feet = entobj 
         # MAIN / OFF HAND
-        elif itemtype == ItemType.HAND:
-            # equipping the main hand does nothing
-            # equipping the off hand, send it to the main hand
-            # send the main hand to the bag
-            if self.offHand and self.offHand.id == entobj.id:
-                if self.mainHand:
-                    self.add_to_bag(self.mainHand)
-                self.mainHand = entobj 
-                self.offHand = None
-            # equipping from the bag, send it to the main hand
-            # send the main hand to the off hand
-            elif not self.mainHand or self.mainHand.id != entobj.id:
-                if self.offHand:
-                    self.add_to_bag(self.offHand)
-                if self.mainHand:
-                    self.offHand = self.mainHand
-                self.mainHand = entobj 
+        elif itemtype == ItemType.HAND and len(self.hands) > 0:
+            if not self.item_in_hands(entobj):
+                self.shift_hand_items()
+                self.hands[0] = entobj
+        elif itemtype == ItemType.HAND2 and len(self.hands) > 1:
+            if not self.item_in_hands(entobj):
+                self.shift_hand_items()
+                self.shift_hand_items()
+                self.hands[0] = entobj
+                self.hands[1] = ability.OccupyHand()
         # ABILITY
         elif itemtype == ItemType.ABILITY and (not self.ability or self.ability != entobj.id):
             self.ability = entobj 
+
+    def shift_hand_items(self):
+        Logger.info(f'Before shift:')
+        Logger.info(f'{self}')
+        for idx in range(len(self.hands)-1, -1, -1):
+            if self.hands[idx] is None:
+                continue
+            if idx+1 < len(self.hands):
+                self.hands[idx+1] = self.hands[idx]
+            else:
+                self.add_to_bag(self.hands[idx])
+                if self.hands[idx].typeid == typeid.TID.OCCUPY and idx-1 >= 0:
+                    self.add_to_bag(self.hands[idx-1])
+                    self.hands[idx-1] = None
+            self.hands[idx] = None
+        Logger.info(f'After shift:')
+        Logger.info(f'{self}')
+
+    def item_in_hands(self, entobj):
+        for hand in self.hands:
+            if hand and hand.id == entobj.id:
+                return True
+        return False
     
     def unequip(self, entobj):
         '''
         Pass in an entity and set the corresponding slot to empty and place
         the entity into the bag
         '''
-        if self.quiver and self.quiver.id == entobj.id:
-            self.quiver = None
-        elif self.head and self.head.id == entobj.id:
-            self.head = None
-        elif self.body and self.body.id == entobj.id:
-            self.body = None
-        elif self.feet and self.feet.id == entobj.id:
-            self.feet = None
-        elif self.mainHand and self.mainHand.id == entobj.id:
-            self.mainHand = None
-        elif self.offHand and self.offHand.id == entobj.id:
-            self.offHand = None
+        self.empty_slot(entobj)
         self.add_to_bag(entobj) 
 
     def collect(self, ent):
@@ -333,12 +359,18 @@ class Inventory:
                 if self.add_to_quiver(ent):
                     return
             if itemtype == ItemType.HAND:
-                if self.mainHand is None:
-                    self.mainHand = ent 
-                    return
-                if self.offHand is None:
-                    self.offHand = ent 
-                    return
+                for idx in range(len(self.hands)):
+                    if self.hands[idx] is None:
+                        self.hands[idx] = ent
+                        return
+            if itemtype == ItemType.HAND2:
+                for idx in range(len(self.hands)):
+                    if (idx+1 < len(self.hands) and
+                        self.hands[0] is None and 
+                        self.hands[1] is None):
+                        self.hands[0] = ent
+                        self.hands[1] = ability.OccupyHand()
+                        return
             if itemtype == ItemType.BODY:
                 if self.body is None:
                     self.body = ent 
@@ -358,6 +390,9 @@ class Inventory:
     def add_to_bag(self, entobj):
         '''Handles adding objects directly to the bag'''
 
+        if entobj is None or entobj.typeid == typeid.TID.OCCUPY:
+            return
+
         # check for grouping first before adding to bag
         if hasattr(entobj, 'Group'):
             for ent in self.contents:
@@ -369,9 +404,7 @@ class Inventory:
         # default is add to bag
         self.contents.append(entobj)
 
-    def drop(self, parent, levelmanager, entobj):
-        '''Place an entity to the ground'''
-        self.remove_from_bag(entobj)
+    def empty_slot(self, entobj):
         if self.quiver and self.quiver.id == entobj.id:
             self.quiver = None
         elif self.head and self.head.id == entobj.id:
@@ -380,13 +413,18 @@ class Inventory:
             self.body = None
         elif self.feet and self.feet.id == entobj.id:
             self.feet = None
-        elif self.mainHand and self.mainHand.id == entobj.id:
-            self.mainHand = None
-        elif self.offHand and self.offHand.id == entobj.id:
-            self.offHand = None
+        for idx in range(len(self.hands)):
+            if self.hands[idx] is not None and self.hands[idx].id == entobj.id:
+                if (self.hands[idx].ItemTraits.itemtype == ItemType.HAND2 and
+                    idx+1 < len(self.hands)):
+                    self.hands[idx+1] = None
+                self.hands[idx] = None
 
+    def drop(self, parent, levelmanager, entobj):
+        '''Place an entity to the ground'''
+        self.remove_from_bag(entobj)
+        self.empty_slot(entobj)
         levelmanager.place_entity(parent.z, entobj, (parent.row,parent.col))
-
     
     def pickup(self, parent, levelmanager):
         '''Pick up ONE entity from the ground'''
@@ -449,42 +487,19 @@ class Inventory:
 
     def get_apply_info(self, char):
         '''Return the ApplyInfo data for an object'''
-        entobj = None
-        if char == 'Q':
-            entobj = self.quiver
-        elif char == 'M':
-            entobj = self.mainHand
-        elif char == 'O':
-            entobj = self.offHand
-        elif char == 'H':
-            entobj = self.head
-        elif char == 'B':
-            entobj = self.body
-        elif char == 'F':
-            entobj = self.feet
-        elif char == 'A':
-            entobj = self.ability
-        else:
-            key = ord(char) - 97
-            Logger.info(f'Inventory key: {key} {char}')
-            if key < len(self.contents):
-                entobj = self.contents[key]
-            else:
-                raise
-        if entobj and hasattr(entobj, 'ApplyInfo'):
+        entobj,valid = self.get_entity_from_key(char)
+        if entobj and valid and hasattr(entobj, 'ApplyInfo'):
             return entobj.ApplyInfo
         return None
 
     def get_firing_actions(self, projectile):
         '''Returns the firing action string, defaults to throw'''
-        if self.mainHand and hasattr(self.mainHand, 'ItemTraits'):
-            mtraits = self.mainHand.ItemTraits
-            if projectile.typeid in mtraits.fire_bonus_items:
-                return mtraits.fire_you_action, mtraits.fire_it_action
-            elif self.offHand and hasattr(self.offHand, 'ItemTraits'):
-                otraits = self.offHand.ItemTraits
-                if projectile.typeid in otraits.fire_bonus_items:
-                    return otraits.fire_you_action, otraits.fire_it_action
+        for hand in self.hands:
+            if (hand is not None and
+                hasattr(hand, 'ItemTraits') and
+                projectile.typeid in hand.ItemTraits.fire_bonus_items):
+                    return (hand.ItemTraits.fire_you_action,
+                            hand.ItemTraits.fire_it_action)
         return 'throw', 'throws'
 
     def get_item_melee_dmg(self, item):
@@ -496,16 +511,28 @@ class Inventory:
     def calculate_melee_damage(self):
         '''Get the damage based off of the inventory objects'''
         dmg = 0
-        if self.mainHand:
-            mhdmg,_ = self.get_item_melee_dmg(self.mainHand)
-            dmg += mhdmg
-            if self.offHand:
-                ohdmg,_ = self.get_item_melee_dmg(self.offHand)
-                dmg += ohdmg
-        elif self.ability:
-            admg,_ = self.get_item_melee_dmg(self.ability)
-            dmg += admg
+        if self.hands:
+            for hand in self.hands:
+                if hand is not None:
+                    hand_dmg,_ = self.get_item_melee_dmg(hand)
+                    dmg += hand_dmg
+                else:
+                    ability_dmg,_ = self.get_item_melee_dmg(self.ability)
+                    dmg += ability_dmg
+        else:
+            ability_dmg,_ = self.get_item_melee_dmg(self.ability)
+            dmg += ability_dmg
         return dmg
+
+    def calculate_hand_damage(self, index):
+        if index < len(self.hands):
+            if self.hands[index] is not None:
+                hand_dmg,_ = self.get_item_melee_dmg(self.hands[index])
+                return hand_dmg
+            elif self.ability is not None:
+                hand_dmg,_ = self.get_item_melee_dmg(self.ability)
+                return hand_dmg
+        return 0
 
     def calculate_range_damage(self, projectile):
         '''Get the damage based off projectile and support items'''
@@ -515,21 +542,33 @@ class Inventory:
             dmg += projectile.ItemTraits.throw_damage
             dmgtype = projectile.ItemTraits.throw_damage_type
         if projectile and dmg == 0:
-            dmg += projectile.size * 2
+            dmg += projectile.size
+        if dmgtype == DamageType.NONE:
             dmgtype = DamageType.BLUDGEON
         return dmg,dmgtype
 
     def calculate_melee_accuracy(self, base_accuracy):
         '''Get the total melee accuracy'''
         accuracy = base_accuracy
-        if self.mainHand and hasattr(self.mainHand, 'ItemTraits'):
-            accuracy += self.mainHand.ItemTraits.accuracy
-            if self.offHand and hasattr(self.offHand, 'ItemTraits'):
-                accuracy += self.offHand.ItemTraits.accuracy
-        elif self.ability and hasattr(self.ability, 'ItemTraits'):
+        if self.hands:
+            for hand in self.hands:
+                if (hand is not None and
+                    hasattr(hand, 'ItemTraits')):
+                    accuracy += hand.ItemTraits.accuracy
+        elif self.ability is not None and hasattr(self.ability, 'ItemTraits'):
             accuracy += self.ability.ItemTraits.accuracy
         if self.body and hasattr(self.body, 'ItemTraits'):
             accuracy += self.body.ItemTraits.accuracy
+        return accuracy
+
+    def calculate_hand_accuracy(self, index, combat):
+        accuracy = combat.base_melee_accuracy
+        accuracy -= index * combat.melee_offhand_penalty
+        if index < len(self.hands):
+            if self.hands[index] is not None:
+                accuracy += self.hands[index].ItemTraits.accuracy
+            elif self.ability is not None:
+                accuracy += self.ability.ItemTraits.accuracy
         return accuracy
 
     def calculate_throw_accuracy(self, base_accuracy, projectile):
@@ -537,22 +576,21 @@ class Inventory:
         fire_accuracy_bonus = 0
         accuracy = base_accuracy
         if projectile:
-            if self.mainHand and hasattr(self.mainHand, 'ItemTraits'):
-                accuracy += self.mainHand.ItemTraits.accuracy
-                if projectile.typeid in self.mainHand.ItemTraits.fire_bonus_items:
-                    fire_accuracy_bonus += self.mainHand.ItemTraits.fire_accuracy
-                if self.offHand and hasattr(self.offHand, 'ItemTraits'):
-                    accuracy += self.offHand.ItemTraits.accuracy
-                    if (projectile.typeid in self.offHand.ItemTraits.fire_bonus_items and
-                        fire_accuracy_bonus == 0):
-                        fire_accuracy_bonus += self.offHand.ItemTraits.fire_accuracy
-            elif self.ability and hasattr(self.ability, 'ItemTraits'):
+            if self.hands:
+                for hand in self.hands:
+                    if (hand is not None and
+                        hasattr(hand, 'ItemTraits')):
+                        accuracy += hand.ItemTraits.accuracy
+                        if (projectile.typeid in hand.ItemTraits.fire_bonus_items
+                            and fire_accuracy_bonus == 0):
+                            fire_accuracy_bonus += hand.ItemTraits.fire_accuracy
+            elif self.ability is not None and hasattr(self.ability, 'ItemTraits'):
                 accuracy += self.ability.ItemTraits.accuracy
             if self.body and hasattr(self.body, 'ItemTraits'):
                 accuracy += self.body.ItemTraits.accuracy
         accuracy += fire_accuracy_bonus
-        if accuracy < 0:
-            accuracy = 0
+        if accuracy <= 0:
+            accuracy = 1
         if accuracy >= 100:
             accuracy = 99
         return accuracy
@@ -571,32 +609,17 @@ class Inventory:
     def roll_melee_attack(self, item, rng, base_accuracy):
         '''Create the attack traits structure based on the roll'''
         attacktraits = AttackTraits()
-        if item:
+        if item and hasattr(item, 'ItemTraits'):
             attacktraits.item = item
             attacktraits.result = AttackResult.FAIL
             roll = rng.randint(1,100)
             if roll <= self.calculate_melee_accuracy(base_accuracy):
                 attacktraits.result = AttackResult.SUCCESS
                 attacktraits.damage, attacktraits.dmgtype = self.get_item_melee_dmg(item)
-                if hasattr(item, 'ItemTraits'):
-                    attacktraits.you_action = item.ItemTraits.melee_you_action
-                    attacktraits.it_action = item.ItemTraits.melee_it_action
-                else:
-                    attacktraits.you_action = 'slap'
-                    attacktraits.it_action = 'slaps'
+                attacktraits.you_action = item.ItemTraits.melee_you_action
+                attacktraits.it_action = item.ItemTraits.melee_it_action
+        Logger.info(f'Roll melee attack: {attacktraits}')
         return attacktraits
-
-    def roll_mainHand_attack(self, rng, base_accuracy):
-        '''Wrapper for main hand item'''
-        return self.roll_melee_attack(self.mainHand, rng, base_accuracy)
-
-    def roll_offHand_attack(self, rng, base_accuracy):
-        '''Wrapper for off hand item'''
-        return self.roll_melee_attack(self.offHand, rng, base_accuracy)
-
-    def roll_ability_attack(self, rng, base_accuracy):
-        '''Wrapper for ability'''
-        return self.roll_melee_attack(self.ability, rng, base_accuracy)
 
     def add_to_quiver(self, entobj):
         '''Tries to add an item to the quiver, returns False if it cannot'''

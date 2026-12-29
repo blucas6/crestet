@@ -36,7 +36,7 @@ class TID(IntEnum):
 
     ARROW           = 52
     WOOD            = 53
-    SHORT_SWORD     = 54
+    SHORTSWORD      = 54
     DART            = 55
     GAMBESON        = 56
     SNAIL_SHELL     = 57
@@ -48,6 +48,7 @@ class TID(IntEnum):
     BOW             = 63
     STAFF           = 64
     ANTLER          = 65
+    LONGSWORD       = 66
 
     RAVEN           = 101
     GOBLIN          = 102
@@ -73,3 +74,5 @@ class TID(IntEnum):
     CLAW            = 804
     LICK            = 805
     HEADBUTT        = 806
+    POUNCE          = 807
+    OCCUPY          = 808

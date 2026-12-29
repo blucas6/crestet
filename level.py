@@ -184,13 +184,6 @@ class LevelManager:
         self.RNG = rng
         self.Levels = []
         self.Player = player.Player()
-        self.Player.on_init(self,
-                            self.Generator,
-                            self.RNG,
-                            self.Animator,
-                            self.Messenger,
-                            self.MenuManager,
-                            self.StateMachine)
 
     def place_player(self, playerpos, playerz):
         '''
@@ -336,11 +329,10 @@ class LevelManager:
                     index = 0
                     currlistsize = len(entitylist)
                     while index < currlistsize:
-                        # get the list size at the start of the turn
-                        currlistsize = len(entitylist)
                         try:
                             entity = entitylist[index]
                         except:
+                            Logger.error(f'ERROR: z:{level.z}')
                             Logger.error(f'ERROR: {entitylist}')
                             Logger.error(f'ERROR: idx:{index}')
                             raise
@@ -352,6 +344,8 @@ class LevelManager:
                             index = 0
                         else:
                             index += 1
+                        # get the list size 
+                        currlistsize = len(entitylist)
 
     def update_player(self, event):
         '''Updates the player and returns the energy used'''
@@ -383,7 +377,7 @@ class LevelManager:
 
         timing.Timing.start('Game Loop')
 
-        Logger.info(f'-- TURN:{currentturn} ENERGY: {energy} --')
+        Logger.info(f'-- TURN:{currentturn+1} ENERGY: {energy} --')
 
         for level in self.Levels:
             self.update_level(level,

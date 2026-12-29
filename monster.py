@@ -1,4 +1,6 @@
 import entity
+import weapon
+import armor
 import inventory
 import rune
 import layer
@@ -37,8 +39,8 @@ class Wizard(entity.Entity):
         args = [levelmanager, generator, rng, animator, messenger, menumanager, statemachine]
         super().on_init(*args)
 
-        expertise = self.RNG.randint(50, 80)
-        self.Inventory.SpellLibrary.library['Magic Rune'] = expertise
+        for _ in range(self.RNG.randint(5,8)):
+            self.Inventory.SpellLibrary.use_rune(rune.MagicRune(), self.RNG)
         for _ in range(self.RNG.randint(4,8)):
             mrune = rune.MagicRune()
             mrune.on_init(*args)
@@ -47,7 +49,7 @@ class Wizard(entity.Entity):
         fist = ability.Fist()
         fist.on_init(*args)
         self.Inventory.equip(fist)
-        staff = item.Staff()
+        staff = weapon.Staff()
         staff.on_init(*args)
         self.Inventory.equip(staff)
 
@@ -75,12 +77,15 @@ class Elf(entity.Entity):
     def on_init(self, levelmanager, generator, rng, animator, messenger, menumanager, statemachine):
         args = [levelmanager, generator, rng, animator, messenger, menumanager, statemachine]
         super().on_init(*args)
+        fist = ability.Fist()
+        fist.on_init(*args)
+        self.Inventory.equip(fist)
         for _ in range(rng.randint(10,18)):
-            arrow = item.Arrow()
+            arrow = weapon.Arrow()
             arrow.on_init(*args)
             self.Inventory.collect(arrow)
         if rng.randint(1,10) <= 9:
-            bow = item.Bow()
+            bow = weapon.Bow()
             bow.on_init(*args)
             self.Inventory.equip(bow)
 
@@ -107,8 +112,11 @@ class GoblinLeader(entity.Entity):
     def on_init(self, levelmanager, generator, rng, animator, messenger, menumanager, statemachine):
         args = [levelmanager, generator, rng, animator, messenger, menumanager, statemachine]
         super().on_init(*args)
+        claw = ability.Claw()
+        claw.on_init(*args)
+        self.Inventory.equip(claw)
         if self.RNG.randint(0,1):
-            ssword = item.ShortSword()
+            ssword = weapon.ShortSword()
             ssword.on_init(*args)
             self.Inventory.equip(ssword)
 
@@ -128,7 +136,7 @@ class Snail(entity.Entity):
                                      blockinglayer=layer.Layer.MONSTER_LAYER)
         self.speed = entity.Speed.CRAWLING
         self.Combat = component.Combat()
-        self.Inventory = inventory.Inventory()
+        self.Inventory = inventory.Inventory(hands=0)
         self.Body = component.Body(item.Corpse(),
                                    self.fg,
                                    self.name,
@@ -158,15 +166,15 @@ class Lynx(entity.Entity):
                                      blockinglayer=layer.Layer.MONSTER_LAYER)
         self.speed = entity.Speed.AVERAGE
         self.Combat = component.Combat()
-        self.Inventory = inventory.Inventory()
+        self.Inventory = inventory.Inventory(hands=0)
         self.Body = component.Body(item.Corpse(), self.fg, self.name)
 
     def on_init(self, levelmanager, generator, rng, animator, messenger, menumanager, statemachine):
         args = [levelmanager, generator, rng, animator, messenger, menumanager, statemachine]
         super().on_init(*args)
-        claw = ability.Claw()
-        claw.on_init(*args)
-        self.Inventory.equip(claw)
+        pounce = ability.Pounce()
+        pounce.on_init(*args)
+        self.Inventory.equip(pounce)
 
 class Raven(entity.Entity):
     difficulty = 3
@@ -182,7 +190,8 @@ class Raven(entity.Entity):
         self.Brain = brain.SimpleBrain(sightrange=self.eyes,
                                      blockinglayer=layer.Layer.MONSTER_LAYER)
         self.Combat = component.Combat()
-        self.Inventory = inventory.Inventory(autopickuplist=['Seed'])
+        self.Inventory = inventory.Inventory(autopickuplist=['Seed'],
+                                             hands=0)
         self.speed = entity.Speed.MEDIUM
         self.xp = config.RAVEN_XP
 
@@ -221,22 +230,22 @@ class Goblin(entity.Entity):
     def on_init(self, levelmanager, generator, rng, animator, messenger, menumanager, statemachine):
         args = [levelmanager, generator, rng, animator, messenger, menumanager, statemachine]
         super().on_init(*args)
-        bite = ability.Bite()
-        bite.on_init(*args)
-        self.Inventory.equip(bite)
+        claw = ability.Claw()
+        claw.on_init(*args)
+        self.Inventory.equip(claw)
         darts = rng.randint(3, 7)
         for _ in range(darts):
-            dart = item.Dart()
+            dart = weapon.Dart()
             dart.on_init(*args)
             self.Inventory.collect(dart)
         
         if rng.randint(0,10) < 3:
-            gambeson = item.Gambeson()
+            gambeson = armor.Gambeson()
             gambeson.on_init(*args)
             self.Inventory.equip(gambeson)
 
         if rng.randint(0,10) < 7:
-            blowpipe = item.BlowPipe()
+            blowpipe = weapon.BlowPipe()
             blowpipe.on_init(*args)
             self.Inventory.equip(blowpipe)
 
@@ -269,7 +278,7 @@ class Newt(entity.Entity):
         self.Health = component.Health(health=config.NEWT_HEALTH)
         self.Brain = brain.SimpleBrain(sightrange=self.eyes,
                                      blockinglayer=layer.Layer.MONSTER_LAYER)
-        self.Inventory = inventory.Inventory()
+        self.Inventory = inventory.Inventory(hands=0)
         self.speed = entity.Speed.VERY_SLOW
         self.xp = config.NEWT_XP
         self.Combat = component.Combat()

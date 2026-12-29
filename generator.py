@@ -1,4 +1,6 @@
 import config
+import weapon
+import armor
 import fruit
 import forest
 import layer
@@ -110,49 +112,37 @@ class Generator:
         self.Animator = animator
         self.Messenger = messenger
 
+    def load_module(self, module, attribute=''):
+        '''Helper to load certain classes from a file'''
+        return [
+                obj for name,obj in inspect.getmembers(module, inspect.isclass)
+                if (obj.__module__ == module.__name__ and 
+                        (not attribute or (attribute and hasattr(obj,attribute)))
+                    )
+        ]
+
     def load_classes(self):
         '''Gather all object classes from files'''
-        self.monster_classes = [
-            obj for name,obj in inspect.getmembers(monster, inspect.isclass)
-            if obj.__module__ == monster.__name__ and hasattr(obj, 'difficulty')
-        ]
-        self.wall_classes = [
-            obj for name,obj in inspect.getmembers(wall, inspect.isclass)
-            if obj.__module__ == wall.__name__
-        ]
-        self.spawn_items = [
-            obj for name,obj in inspect.getmembers(item, inspect.isclass)
-            if obj.__module__ == item.__name__ and hasattr(obj, 'spawn')
-        ]
-        self.chest_items = [
-            obj for name,obj in inspect.getmembers(item, inspect.isclass)
-            if obj.__module__ == item.__name__ and hasattr(obj, 'chest_value')
-        ]
-        self.rune_classes = [
-            obj for name,obj in inspect.getmembers(rune, inspect.isclass)
-            if obj.__module__ == rune.__name__
-        ]
+        self.monster_classes = self.load_module(monster, 'difficulty')
+        self.wall_classes = self.load_module(wall)
+        self.spawn_items = self.load_module(item, 'spawn')
+        self.spawn_items += self.load_module(weapon, 'spawn')
+        self.spawn_items += self.load_module(armor, 'spawn')
+        self.chest_items = self.load_module(item, 'chest_value')
+        self.chest_items += self.load_module(weapon, 'chest_value')
+        self.chest_items += self.load_module(armor, 'chest_value')
+        self.chest_items += self.load_module(rune)
+        self.rune_classes = self.load_module(rune)
+        self.forest_mon_classes = self.load_module(forest, 'difficulty')
+        self.plant_classes = self.load_module(fruit)
 
-        for runeclass in self.rune_classes:
-            self.chest_items.append(runeclass)
-
-        self.forest_mon_classes = [
-            obj for name,obj in inspect.getmembers(forest, inspect.isclass)
-            if obj.__module__ == forest.__name__ and hasattr(obj, 'difficulty')
-        ]
-
-        self.plant_classes = [
-            obj for name,obj in inspect.getmembers(fruit, inspect.isclass)
-            if obj.__module__ == fruit.__name__
-        ]
-
-        Logger.info(f'Classes Loaded: {self.monster_classes}')
-        Logger.info(f'Classes Loaded: {self.wall_classes}')
-        Logger.info(f'Classes Loaded: {self.spawn_items}')
-        Logger.info(f'Classes Loaded: {self.chest_items}')
-        Logger.info(f'Classes Loaded: {self.rune_classes}')
-        Logger.info(f'Classes Loaded: {self.forest_mon_classes}')
-        Logger.info(f'Classes Loaded: {self.plant_classes}')
+        Logger.info(f'Monsters Loaded:\n{self.monster_classes}')
+        Logger.info(f'Walls Loaded:\n{self.wall_classes}')
+        Logger.info(f'Items Loaded:\n{self.spawn_items}')
+        Logger.info(f'Chest Items Loaded:\n{self.chest_items}')
+        Logger.info(f'Runes Loaded:\n{self.rune_classes}')
+        Logger.info(f'Forest Mons Loaded:\n{self.forest_mon_classes}')
+        Logger.info(f'Plants Loaded:\n{self.plant_classes}')
 
     def load_config(self, levelrows, levelcols):
         '''Read the config file and load the level layout objects'''
@@ -657,11 +647,17 @@ class Generator:
 
     def generate_items(self, currlevel, item_amount):
         '''Add items to the level'''
+        if len(self.spawn_items) <= 0:
+            Logger.error(f'Generate items empty!')
+            return
         attempt = 0
         while item_amount > 0 and attempt < config.MAX_RETRIES:
             r,c = utility.get_random_pt(self.RNG, self.all_pts)
             new_item = None
-            n = self.RNG.randint(0, len(self.spawn_items)-1)
+            if len(self.spawn_items) == 1:
+                n = 0
+            else:
+                n = self.RNG.randint(0, len(self.spawn_items)-1)
             new_item = self.spawn_items[n]()
             if not self.LevelManager.is_entity_pos_valid(currlevel, new_item, (r,c)):
                 continue

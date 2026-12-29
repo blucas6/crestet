@@ -114,6 +114,7 @@ class Game:
             # load generator and run the generation
             self.Generator.load_config(config.LEVELROWS,
                                        config.LEVELCOLS)
+            self.Generator.generate_tower()
 
             Logger.info(f'Game Settings:')
             Logger.info(f'  Running: {self.running}')
@@ -124,8 +125,6 @@ class Game:
             Logger.info(f'  Player FOV: {self.playerFOV}')
             Logger.info(f'  Timing: {tt.Timing.allowTiming}')
             Logger.info(f'  Total Levels: {self.LevelManager.totallevels}')
-
-            self.Generator.generate_tower()
 
             # menus
             leveling = self.LevelManager.Player.Leveling
@@ -143,7 +142,6 @@ class Game:
             # reset all turn counters
             self.turn = 0
             self.LevelManager.reset_turns(self.turn)
-            self.update_menus()
 
             # add player to the map
             self.LevelManager.place_player(config.PLAYERPOS, config.PLAYERZ)
@@ -151,6 +149,9 @@ class Game:
             self.LevelManager.Player.update_mental_map(
                     self.LevelManager.get_curr_level()
                 )
+
+            # update menus after everything is set
+            self.update_menus()
 
             tt.Timing.end()
 
@@ -427,6 +428,8 @@ class Game:
                 self.Messenger.add_text('Invalid inventory key!')
                 self.StateMachine.new_state('done')
                 return state.Event.CLEAR,event
+
+            Logger.info(f'applyinfo: {applyinfo}')
 
             # direction request
             if applyinfo == component.ApplyInfo.DIRECTION:

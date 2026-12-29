@@ -56,7 +56,6 @@ class Plant(entity.Entity):
             self.advance()
 
     def on_top(self, *_):
-        Logger.info(f'Plant ON TOP HOOK {self} {self.PlantStages[self.CurrentPlant]}')
         # change back to base stage
         if self.CurrentPlant > 0:
             self.nutrients = 0
