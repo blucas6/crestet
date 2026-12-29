@@ -21,6 +21,7 @@ class Combat:
         '''Critical hit'''
         self.base_melee_accuracy = 60
         '''Roll under this number to hit on a melee attack'''
+        self.melee_offhand_penalty = 20
         self.base_throw_accuracy = 40
         '''Roll under this number to hit on a ranged attack'''
         self.resistances = {}
@@ -142,7 +143,7 @@ class Combat:
             if hasattr(parent, 'Inventory'):
                 damage,dmgtype = parent.Inventory.calculate_range_damage(projectile)
             else:
-                damage = projectile.size * 2
+                damage = projectile.size
                 dmgtype = inventory.DamageType.BLUDGEON
 
             Logger.info(f'THROW: {parent}  DMG: {damage} TYPE:{dmgtype}')
@@ -178,8 +179,13 @@ class Combat:
         elif hasattr(parent, 'Inventory'):
             Logger.info(f'Melee Attacks: {parent.Inventory.hands} {parent.Inventory.ability}')
             # HANDS
+            melee_accuracy = self.base_melee_accuracy
             if parent.Inventory.hands:
-                for hand in parent.Inventory.hands:
+                for idx,hand in enumerate(parent.Inventory.hands):
+                    if idx > 0:
+                        melee_accuracy -= self.melee_offhand_penalty
+                        if melee_accuracy <= 0:
+                            melee_accuracy = 1
 
                     # weapon or empty handed
                     hand_or_ability = None
@@ -191,6 +197,9 @@ class Combat:
                     if not hasattr(hand_or_ability, 'ItemTraits'):
                         continue
 
+                    if hand_or_ability.ItemTraits.melee_damage <= 0:
+                        continue
+
                     victim_list = self.get_victim_list(hand_or_ability,
                                                        parent,
                                                        victim,
@@ -200,7 +209,7 @@ class Combat:
                     for vic in victim_list:
                         # roll attack
                         attacktraits = parent.Inventory.roll_melee_attack(
-                            hand_or_ability, rng, self.base_melee_accuracy
+                            hand_or_ability, rng, melee_accuracy
                         )
                         # deal damage
                         if attacktraits.result != inventory.AttackResult.INVALID:
@@ -213,7 +222,8 @@ class Combat:
             # ABILITY
             else:
                 abil = parent.Inventory.ability
-                if hasattr(abil, 'ItemTraits'):
+                if (hasattr(abil, 'ItemTraits') and
+                    abil.ItemTraits.melee_damage > 0):
                     victim_list = self.get_victim_list(abil,
                                                        parent,
                                                        victim,

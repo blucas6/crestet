@@ -114,6 +114,7 @@ class Game:
             # load generator and run the generation
             self.Generator.load_config(config.LEVELROWS,
                                        config.LEVELCOLS)
+            self.Generator.generate_tower()
 
             Logger.info(f'Game Settings:')
             Logger.info(f'  Running: {self.running}')
@@ -124,8 +125,6 @@ class Game:
             Logger.info(f'  Player FOV: {self.playerFOV}')
             Logger.info(f'  Timing: {tt.Timing.allowTiming}')
             Logger.info(f'  Total Levels: {self.LevelManager.totallevels}')
-
-            self.Generator.generate_tower()
 
             # menus
             leveling = self.LevelManager.Player.Leveling

@@ -6,7 +6,7 @@ import component
 import typeid
 
 class LongSword(entity.Entity):
-    spawn = True
+    chest_value = 5
     def __init__(self):
         super().__init__(typeid=typeid.TID.LONGSWORD,
                          name='Long Sword',
@@ -21,7 +21,6 @@ class LongSword(entity.Entity):
                                                melee_it_action='slashes')
 
 class ShortSword(entity.Entity):
-    spawn = True
     chest_value = 2
     def __init__(self):
         super().__init__(typeid=typeid.TID.SHORTSWORD,
@@ -36,7 +35,6 @@ class ShortSword(entity.Entity):
                                                melee_it_action='slashes')
 
 class Arrow(entity.Entity):
-    spawn = True
     chest_value = 1
     def __init__(self):
         super().__init__(typeid=typeid.TID.ARROW,
@@ -55,7 +53,6 @@ class Arrow(entity.Entity):
             )
 
 class Dart(entity.Entity):
-    spawn = True
     chest_value = 1
     def __init__(self):
         super().__init__(typeid=typeid.TID.DART,
@@ -72,8 +69,7 @@ class Dart(entity.Entity):
                                      stack_glyph='≡')
 
 class Staff(entity.Entity):
-    spawn = True
-    chest_value = 5
+    chest_value = 3
     def __init__(self):
         super().__init__(typeid=typeid.TID.STAFF,
                          name='Staff',
@@ -96,8 +92,7 @@ class BlowPipe(entity.Entity):
                          size=entity.Size.SMALL,
                          fg=color.COLOR.RED)
         self.ItemTraits = inventory.ItemTraits(itemtype=inventory.ItemType.HAND,
-                                               melee_damage=1,
-                                               fire_accuracy=40,
+                                               fire_accuracy=20,
                                                fire_bonus_items=[typeid.TID.DART],
                                                fire_you_action='blow',
                                                fire_it_action='blows')
@@ -112,8 +107,7 @@ class Bow(entity.Entity):
                          size=entity.Size.SMALL,
                          fg=color.COLOR.YELLOW)
         self.ItemTraits = inventory.ItemTraits(itemtype=inventory.ItemType.HAND,
-                                               melee_damage=1,
-                                               fire_accuracy=40,
+                                               fire_accuracy=20,
                                                fire_bonus_items=[typeid.TID.ARROW],
                                                fire_you_action='fire',
                                                fire_it_action='fires')

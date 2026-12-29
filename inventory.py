@@ -204,7 +204,7 @@ class Inventory:
 
     def __repr__(self):
         '''Print the inventory to logger'''
-        show = 'Inventory\n'
+        show = '\nInventory start\n'
         show += f' Quiver: {self.quiver}\n'
         for idx,hand in enumerate(self.hands):
             if idx == 0:
@@ -217,7 +217,8 @@ class Inventory:
         show += f' Bag:\n'
         for ent in self.contents:
             show += f'  {ent.name}\n'
-        show += f'Inventory end\n'
+        show += f' Ability: {self.ability}'
+        show += f'Inventory end'
         return show
     
     def get_entity_from_key(self, char):
@@ -524,7 +525,8 @@ class Inventory:
             dmg += projectile.ItemTraits.throw_damage
             dmgtype = projectile.ItemTraits.throw_damage_type
         if projectile and dmg == 0:
-            dmg += projectile.size * 2
+            dmg += projectile.size
+        if dmgtype == DamageType.NONE:
             dmgtype = DamageType.BLUDGEON
         return dmg,dmgtype
 

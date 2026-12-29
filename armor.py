@@ -38,5 +38,5 @@ class Gambeson(entity.Entity):
                          size=entity.Size.SMALL,
                          fg=color.COLOR.WHITE)
         self.ItemTraits = inventory.ItemTraits(itemtype=inventory.ItemType.BODY,
-                                               accuracy=20)
+                                               accuracy=10)
 

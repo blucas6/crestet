@@ -25,7 +25,7 @@ class HeadButt(entity.Entity):
                          size=entity.Size.VERY_SMALL,
                          fg=color.COLOR.PINK)
         self.ItemTraits = inventory.ItemTraits(itemtype=inventory.ItemType.ABILITY,
-                                               melee_damage=4,
+                                               melee_damage=5,
                                                melee_you_action='head butt',
                                                melee_it_action='head butts')
     
@@ -94,7 +94,7 @@ class Fist(entity.Entity):
                          size=entity.Size.VERY_SMALL,
                          fg=color.COLOR.PINK)
         self.ItemTraits = inventory.ItemTraits(itemtype=inventory.ItemType.ABILITY,
-                                               melee_damage=2,
+                                               melee_damage=1,
                                                melee_you_action='punch',
                                                melee_it_action='punches')
 

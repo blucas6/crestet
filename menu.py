@@ -23,17 +23,14 @@ class Menu:
         self.text = [' '*self.cols for _ in range(self.rows)]
 
 class DepthMenu(Menu):
-    '''Displays the level depth information'''
     def __init__(self, origin, size):
         super().__init__(origin, size[0], size[1])
     
     def update(self, z):
-        '''Updates the level index'''
         super().update()
         self.text[0] = f'Floor: {z+1}'
 
 class HealthMenu(Menu):
-    '''Displays the health bar'''
     def __init__(self, origin, row, col):
         super().__init__(origin, row, col)
 
@@ -46,22 +43,15 @@ class HealthMenu(Menu):
         self.text[0] += f' {currenthealth}/{maxhealth}'
 
 class StatusMenu(Menu):
-    '''
-    Display player status
-    '''
     def __init__(self, origin, size, turn, lvl, currxp, nextlv):
         super().__init__(origin, size[0], size[1])
         self.update(turn, lvl, currxp, nextlv)
 
     def update(self, turn, lvl, currxp, nextlv):
-        '''Add the new turn'''
         super().update()
         self.text[0] = f'Turn:{turn} Lv:{lvl} ({currxp}/{nextlv})'
 
 class MessageMenu(Menu):
-    '''
-    Display message queue
-    '''
     def __init__(self, messenger, blocking, origin, size):
         super().__init__(origin, size[0], size[1])
         self.Messenger = messenger 
@@ -69,7 +59,6 @@ class MessageMenu(Menu):
         self.blocking = blocking
 
     def update(self, fovpoints, levelz, status):
-        '''Get the latest message'''
         super().update()
         for notif in self.Messenger.MsgQueue:
             Logger.info(f'{notif.msg}')
@@ -92,7 +81,6 @@ class MessageMenu(Menu):
         self.text[0] = ''
 
 class SpellMenu(Menu):
-    '''Displays rune retention rates'''
     def __init__(self, origin, size):
         super().__init__(origin, size[0], size[1])
         self.bar_size = 10
@@ -115,7 +103,6 @@ class SpellMenu(Menu):
                 idx += 1
 
 class InventoryMenu(Menu):
-    '''Displays the player inventory'''
     def __init__(self, origin, size):
         super().__init__(origin, size[0], size[1])
         self.count = 96
@@ -134,7 +121,6 @@ class InventoryMenu(Menu):
         self.idx += 1
     
     def update(self, inventory):
-        '''Update the current inventory menu'''
         super().update()
         self.idx = 0
         self.count = 96
@@ -195,7 +181,6 @@ class MenuManager:
     '''
     Holds all menus
     '''
-
     def __init__(self):
         self.showinteract = False
         self.show_tab = 0
