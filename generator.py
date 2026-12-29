@@ -113,6 +113,7 @@ class Generator:
         self.Messenger = messenger
 
     def load_module(self, module, attribute=''):
+        '''Helper to load certain classes from a file'''
         return [
                 obj for name,obj in inspect.getmembers(module, inspect.isclass)
                 if (obj.__module__ == module.__name__ and 

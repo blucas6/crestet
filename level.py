@@ -184,15 +184,6 @@ class LevelManager:
         self.RNG = rng
         self.Levels = []
         self.Player = player.Player()
-        '''
-        self.Player.on_init(self,
-                            self.Generator,
-                            self.RNG,
-                            self.Animator,
-                            self.Messenger,
-                            self.MenuManager,
-                            self.StateMachine)
-                            '''
 
     def place_player(self, playerpos, playerz):
         '''

@@ -178,10 +178,8 @@ class CombatMenu(Menu):
             else:
                 self.text[handidx] = f'Off Hand:  {dmg} ({accuracy}%)'
         idx += len(inventory.hands)
-        #dmg = inventory.calculate_melee_damage()
-        #accuracy = inventory.calculate_melee_accuracy(combat.base_melee_accuracy)
-        #self.text[0] = f'Melee: {dmg} ({accuracy}%)'
-        accuracy = inventory.calculate_throw_accuracy(combat.base_throw_accuracy, inventory.quiver)
+        accuracy = inventory.calculate_throw_accuracy(combat.base_throw_accuracy,
+                                                      inventory.quiver)
         dmg,_ = inventory.calculate_range_damage(inventory.quiver)
         self.text[idx] = f'Range: {dmg} ({accuracy}%)'
         idx += 1

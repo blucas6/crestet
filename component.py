@@ -22,6 +22,7 @@ class Combat:
         self.base_melee_accuracy = 60
         '''Roll under this number to hit on a melee attack'''
         self.melee_offhand_penalty = 20
+        '''Each additional hand gets an accuracy penalty'''
         self.base_throw_accuracy = 40
         '''Roll under this number to hit on a ranged attack'''
         self.resistances = {}
@@ -182,10 +183,10 @@ class Combat:
             melee_accuracy = self.base_melee_accuracy
             if parent.Inventory.hands:
                 for idx,hand in enumerate(parent.Inventory.hands):
-                    if idx > 0:
-                        melee_accuracy -= self.melee_offhand_penalty
-                        if melee_accuracy <= 0:
-                            melee_accuracy = 1
+                    # additional hand penalty
+                    melee_accuracy -= idx * self.melee_offhand_penalty
+                    if melee_accuracy <= 0:
+                        melee_accuracy = 1
 
                     # weapon or empty handed
                     hand_or_ability = None
@@ -243,6 +244,7 @@ class Combat:
                                                      rng)
 
     def get_victim_list(self, hand_or_ability, parent, victim, inventory, key, levelmanager):
+        '''Get a list of entities in the attack radius'''
         victim_list = []
         if hand_or_ability.ItemTraits.radius == inventory.AttackRadius.SINGLE:
             victim_list.append(victim)
