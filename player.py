@@ -1,4 +1,5 @@
 import brain
+import rune
 import inventory
 import layer
 import ability
@@ -50,10 +51,16 @@ class Player(entity.Entity):
         fist = ability.Fist()
         fist.on_init(*args)
         self.Inventory.equip(fist)
+        ember = rune.EmberRune()
+        ember.on_init(*args)
+        self.Inventory.collect(ember)
+        for _ in range(7):
+            self.Inventory.SpellLibrary.use_rune(rune.EmberRune(), self.RNG)
 
     def update_mental_map(self, curr_level):
         '''Update the mental map of the player'''
         self.Brain.update_mental_map(curr_level, self.row, self.col, self.status)
+        Logger.info(f'update mental map: {self.Inventory}')
 
     def take_turn(self):
         pass

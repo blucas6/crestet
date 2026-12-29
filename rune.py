@@ -60,8 +60,7 @@ class SnowRune(entity.Entity):
             if hasattr(parent, 'Combat'):
                 parent.Combat.deal_damage(parent,
                                           self.LevelManager,
-                                          self.Messenger,
-                                          victim,
+                                          self.Messenger, victim,
                                           self.ItemTraits.apply_damage,
                                           inventory.DamageType.SNOW)
             victim.apply_status(entity.StatusEffect.FROZEN)
@@ -85,23 +84,29 @@ class EmberRune(entity.Entity):
         self.Messenger.add_notif(self.LevelManager.currentz, 'Flames shoot out!', parent.pos())
 
         entitylayer = self.LevelManager.Levels[z].EntityLayer
-        objr,objc = utility.find_last_position(cmd[0],
-                                               row,
-                                               col,
-                                               entitylayer)
-
-        grid,pts = utility.get_path_pts(entitylayer, row, col, objr, objc)
+        
+        pts = utility.get_cone_from_key(int(cmd[0]))
+        pts += utility.get_cone_from_key2(int(cmd[0]))
+        realpts = []
+        for pt in pts:
+            r = row+pt[0]
+            c = col+pt[1]
+            if utility.inbounds(entitylayer, r, c):
+                realpts.append((r,c))
 
         # create the animation
-        pts = pts[1:]
         frames = []
         delays = []
-        for idx,pt in enumerate(pts):
-            frame = [['' for _ in row] for row in grid]
-            for jdx,pt in enumerate(pts[:idx+1]):
-                frame[pt[0]][pt[1]] = '*'
+        for x in range(4):
+            if x % 2 == 0:
+                glyph = ':'
+            else:
+                glyph = '*'
+            frame = [['' for _ in row] for row in entitylayer]
+            for jdx,pt in enumerate(realpts):
+                frame[pt[0]][pt[1]] = glyph
             frames.append(frame)
-            delays.append(config.THROW_ANIM_DELAY)
+            delays.append(config.FIRE_ANIM_DELAY)
         origin = [0, 0, parent.z, parent.idx]
         anim = animation.Animation(pos=origin,
                                    frames=frames,
@@ -110,14 +115,15 @@ class EmberRune(entity.Entity):
         self.Animator.queueUp(self.LevelManager, anim)
 
         # deal damage
-        for victim in entitylayer[objr][objc]:
-            if hasattr(parent, 'Combat'):
-                parent.Combat.deal_damage(parent,
-                                          self.LevelManager,
-                                          self.Messenger,
-                                          victim,
-                                          self.ItemTraits.apply_damage,
-                                          inventory.DamageType.FIRE)
+        for pt in realpts:
+            for victim in entitylayer[pt[0]][pt[1]]:
+                if hasattr(parent, 'Combat'):
+                    parent.Combat.deal_damage(parent,
+                                              self.LevelManager,
+                                              self.Messenger,
+                                              victim,
+                                              self.ItemTraits.apply_damage,
+                                              inventory.DamageType.FIRE)
         return False
 
 class DashRune(entity.Entity):

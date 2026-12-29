@@ -142,7 +142,6 @@ class Game:
             # reset all turn counters
             self.turn = 0
             self.LevelManager.reset_turns(self.turn)
-            self.update_menus()
 
             # add player to the map
             self.LevelManager.place_player(config.PLAYERPOS, config.PLAYERZ)
@@ -150,6 +149,9 @@ class Game:
             self.LevelManager.Player.update_mental_map(
                     self.LevelManager.get_curr_level()
                 )
+
+            # update menus after everything is set
+            self.update_menus()
 
             tt.Timing.end()
 

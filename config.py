@@ -25,6 +25,7 @@ DASH_ANIM_DELAY = 0.2
 '''Dash rune animation'''
 ANGER_ANIM_DELAY = 0.3
 '''New aggressor animation'''
+FIRE_ANIM_DELAY = 0.1
 
 ### LEVEL
 LEVELORIGIN = (2,2)

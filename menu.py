@@ -169,13 +169,23 @@ class CombatMenu(Menu):
 
     def update(self, combat, inventory):
         super().update()
-        dmg = inventory.calculate_melee_damage()
-        accuracy = inventory.calculate_melee_accuracy(combat.base_melee_accuracy)
-        self.text[0] = f'Melee: {dmg} ({accuracy}%)'
+        idx = 0
+        for handidx in range(len(inventory.hands)):
+            dmg = inventory.calculate_hand_damage(handidx)
+            accuracy = inventory.calculate_hand_accuracy(handidx, combat)
+            if handidx == 0:
+                self.text[handidx] = f'Main Hand: {dmg} ({accuracy}%)'
+            else:
+                self.text[handidx] = f'Off Hand:  {dmg} ({accuracy}%)'
+        idx += len(inventory.hands)
+        #dmg = inventory.calculate_melee_damage()
+        #accuracy = inventory.calculate_melee_accuracy(combat.base_melee_accuracy)
+        #self.text[0] = f'Melee: {dmg} ({accuracy}%)'
         accuracy = inventory.calculate_throw_accuracy(combat.base_throw_accuracy, inventory.quiver)
         dmg,_ = inventory.calculate_range_damage(inventory.quiver)
-        self.text[1] = f'Range: {dmg} ({accuracy}%)'
-        self.text[2] = f'Armor: {-1*inventory.calculate_armor()}'
+        self.text[idx] = f'Range: {dmg} ({accuracy}%)'
+        idx += 1
+        self.text[idx] = f'Armor: {-1*inventory.calculate_armor()}'
 
 class MenuManager:
     '''

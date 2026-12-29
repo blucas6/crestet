@@ -106,6 +106,10 @@ class RuneRetention:
     def calc(self):
         self.retention = round(100 /
                            (1 + math.e ** (-self.w * (self.xstep-self.b))))
+        if self.retention >= 100:
+            self.retention = 99
+        if self.retention <= 0:
+            self.retention = 1
 
     def unlearn(self):
         self.xstep *= 0.9
@@ -132,13 +136,16 @@ class SpellLibrary:
         success = False
         if rune.name not in self.library:
             self.library[rune.name] = RuneRetention()
-        if rng.randint(1,100) <= self.library[rune.name].retention:
+        roll = rng.randint(1,100)
+        retention = self.library[rune.name].retention
+        if roll <= retention:
             success = True
         for rune_name in self.library.keys():
             if rune_name == rune.name:
                 self.library[rune_name].learn()
             else:
                 self.library[rune_name].unlearn()
+        Logger.info(f'use rune: {roll} {retention} {success}')
         return success
 
 class Inventory:
@@ -217,7 +224,7 @@ class Inventory:
         show += f' Bag:\n'
         for ent in self.contents:
             show += f'  {ent.name}\n'
-        show += f' Ability: {self.ability}'
+        show += f' Ability: {self.ability}\n'
         show += f'Inventory end'
         return show
     
@@ -517,6 +524,16 @@ class Inventory:
             dmg += ability_dmg
         return dmg
 
+    def calculate_hand_damage(self, index):
+        if index < len(self.hands):
+            if self.hands[index] is not None:
+                hand_dmg,_ = self.get_item_melee_dmg(self.hands[index])
+                return hand_dmg
+            elif self.ability is not None:
+                hand_dmg,_ = self.get_item_melee_dmg(self.ability)
+                return hand_dmg
+        return 0
+
     def calculate_range_damage(self, projectile):
         '''Get the damage based off projectile and support items'''
         dmg = 0
@@ -542,6 +559,16 @@ class Inventory:
             accuracy += self.ability.ItemTraits.accuracy
         if self.body and hasattr(self.body, 'ItemTraits'):
             accuracy += self.body.ItemTraits.accuracy
+        return accuracy
+
+    def calculate_hand_accuracy(self, index, combat):
+        accuracy = combat.base_melee_accuracy
+        accuracy -= index * combat.melee_offhand_penalty
+        if index < len(self.hands):
+            if self.hands[index] is not None:
+                accuracy += self.hands[index].ItemTraits.accuracy
+            elif self.ability is not None:
+                accuracy += self.ability.ItemTraits.accuracy
         return accuracy
 
     def calculate_throw_accuracy(self, base_accuracy, projectile):
