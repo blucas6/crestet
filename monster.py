@@ -166,6 +166,7 @@ class Lynx(entity.Entity):
                                      blockinglayer=layer.Layer.MONSTER_LAYER)
         self.speed = entity.Speed.AVERAGE
         self.Combat = component.Combat()
+        self.Combat.evade = 20
         self.Inventory = inventory.Inventory(hands=0)
         self.Body = component.Body(item.Corpse(), self.fg, self.name)
 
@@ -307,6 +308,7 @@ class Jelly(entity.Entity):
         self.splashdamage = config.JELLY_SPLASHDMG
         self.xp = 2
         self.Combat = component.Combat()
+        self.Combat.evade = 0
 
     def death(self):
         '''

@@ -323,4 +323,19 @@ class Messenger:
             unseen = f"You hear splashing."
         self.add_notif(levelz, msg, pos, unseen)
 
+    def add_evade_message(self, levelz, parent, victim):
+        if victim.typeid == typeid.TID.PLAYER:
+            msg = f"You dodge the {parent.name}!"
+            unseen = f"You miraculously don't get hit!"
+            pos = victim.pos()
+        elif parent.typeid == typeid.TID.PLAYER:
+            msg = f"The {victim.name} dodges you!"
+            unseen = f"Your attack doesn't land."
+            pos = parent.pos()
+        else:
+            msg = f"The {victim.name} dodges the {parent.name}"
+            unseen = EMPTY_UNSEEN_MSG
+            pos = victim.pos()
+        self.add_notif(levelz, msg, pos, unseen)
+
 

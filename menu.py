@@ -34,13 +34,14 @@ class HealthMenu(Menu):
     def __init__(self, origin, row, col):
         super().__init__(origin, row, col)
 
-    def update(self, healthcomponent):
+    def update(self, healthcomponent, leveling):
         super().update()
         currenthealth = healthcomponent.currenthealth
         maxhealth = healthcomponent.maxhealth
         amount = round(config.HEALTHMENU_BAR * currenthealth / maxhealth)
         self.text[0] = '[' + amount*'\u2588' + (config.HEALTHMENU_BAR-amount)*' ' + ']'
         self.text[0] += f' {currenthealth}/{maxhealth}'
+        self.text[0] += f' (+{leveling.health_gain()})'
 
 class StatusMenu(Menu):
     def __init__(self, origin, size, turn, lvl, currxp, nextlv):
@@ -184,6 +185,8 @@ class CombatMenu(Menu):
         self.text[idx] = f'Range: {dmg} ({accuracy}%)'
         idx += 1
         self.text[idx] = f'Armor: {-1*inventory.calculate_armor()}'
+        idx += 1
+        self.text[idx] = f'Evade: {inventory.calculate_evade(combat.evade)}%'
 
 class MenuManager:
     '''

@@ -79,6 +79,8 @@ class ItemTraits:
 
     apply_damage: int = 0 
 
+    evade: int = 0
+
     fire_damage: int = 0
     fire_accuracy: int = 0
     fire_bonus_items: list[typeid.TID] = dataclasses.field(default_factory=list)
@@ -604,7 +606,26 @@ class Inventory:
             reduction += self.body.ItemTraits.armor
         if self.feet and hasattr(self.feet, 'ItemTraits'):
             reduction += self.feet.ItemTraits.armor
+        for hand in self.hands:
+            if hand and hasattr(hand, 'ItemTraits'):
+                reduction += hand.ItemTraits.armor
         return reduction
+
+    def calculate_evade(self, base_evade):
+        if self.head and hasattr(self.head, 'ItemTraits'):
+            base_evade += self.head.ItemTraits.evade
+        if self.body and hasattr(self.body, 'ItemTraits'):
+            base_evade += self.body.ItemTraits.evade
+        if self.feet and hasattr(self.feet, 'ItemTraits'):
+            base_evade += self.feet.ItemTraits.evade
+        for hand in self.hands:
+            if hand and hasattr(hand, 'ItemTraits'):
+                base_evade += hand.ItemTraits.evade
+        if base_evade <= 0:
+            base_evade = 1
+        if base_evade >= 100:
+            base_evade = 99
+        return base_evade
 
     def roll_melee_attack(self, item, rng, base_accuracy):
         '''Create the attack traits structure based on the roll'''

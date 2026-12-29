@@ -30,13 +30,20 @@ class Combat:
         self.evade = 10
         '''Roll under this to evade the attack'''
 
-    def take_damage(self, inventory, damage):
+    def after_armor(self, inventory, damage):
         '''Return the damage actually taken after subtracting for armor and resistances'''
         if damage > 0:
             damage -= inventory.calculate_armor()
             if damage <= 0:
                 return 1
         return damage
+
+    def victim_evaded(self, victim, rng):
+        if hasattr(victim, 'Inventory') and hasattr(victim, 'Combat'):
+            evade = victim.Inventory.calculate_evade(victim.Combat.evade)
+            if rng.randint(1,100) <= evade:
+                return True
+        return False
 
     def throw(self,
               levelmanager,
@@ -154,13 +161,17 @@ class Combat:
             # apply damage
             for victim in levelmanager.Levels[z].EntityLayer[objr][objc]:
                 if hasattr(victim, 'Health') or hasattr(victim, 'Breakable'):
-                    messenger.add_projectile_message(victim.z, projectile, victim)
-                self.deal_damage(parent,
-                                 levelmanager,
-                                 messenger,
-                                 victim,
-                                 attacktraits.damage,
-                                 attacktraits.dmgtype)
+                    # check for evade
+                    if self.victim_evaded(victim, rng):
+                        messenger.add_evade_message(parent.z, projectile, victim)
+                    else:
+                        messenger.add_projectile_message(victim.z, projectile, victim)
+                        self.deal_damage(parent,
+                                         levelmanager,
+                                         messenger,
+                                         victim,
+                                         attacktraits.damage,
+                                         attacktraits.dmgtype)
 
     def attack_melee(self, parent, levelmanager, messenger, victim, rng, key):
         '''Attack the entity passed in'''
@@ -274,24 +285,30 @@ class Combat:
             (hasattr(victim, 'Breakable') and not victim.Breakable.broken)):
             # SUCCESS
             if atraits.result == inventory.AttackResult.SUCCESS:
-                # damage
-                messenger.add_attack_message(parent.z, parent, victim,
+
+                # check for evade
+                if self.victim_evaded(victim, rng):
+                    messenger.add_evade_message(parent.z, parent, victim)
+                    Logger.info(f'Attack Melee: {parent} {victim} evaded!')
+                else:
+                    messenger.add_attack_message(parent.z, parent, victim,
                                     atraits.you_action, atraits.it_action)
-                Logger.info(f'Attack Melee: {parent} {victim} dmg:{atraits.damage}')
-                self.deal_damage(parent,
-                                 levelmanager,
-                                 messenger,
-                                 victim,
-                                 atraits.damage,
-                                 atraits.dmgtype)
-                Logger.info(f'APPLY: {atraits.item}')
-                # effect
-                if atraits.item:
-                    atraits.item.on_apply('',
-                                          parent,
-                                          victim.row,
-                                          victim.col,
-                                          victim.z)
+                    Logger.info(f'Attack Melee: {parent} {victim} dmg:{atraits.damage}')
+                    # damage
+                    self.deal_damage(parent,
+                                     levelmanager,
+                                     messenger,
+                                     victim,
+                                     atraits.damage,
+                                     atraits.dmgtype)
+
+                    # effect
+                    if atraits.item:
+                        atraits.item.on_apply('',
+                                              parent,
+                                              victim.row,
+                                              victim.col,
+                                              victim.z)
             # MISS
             else:
                 messenger.add_miss_message(parent.z, parent, victim)
@@ -312,7 +329,7 @@ class Combat:
 
             # calculate damage after opponent defense
             if hasattr(victim, 'Combat') and hasattr(victim, 'Inventory'):
-                damage = victim.Combat.take_damage(victim.Inventory, damage)
+                damage = victim.Combat.after_armor(victim.Inventory, damage)
 
             Logger.info(f'{parent} dealing damage to {victim}: {damage} {damage_type.name}')
 
@@ -373,17 +390,18 @@ class Leveling:
         '''Amount of experience points for the next level'''
         self.scale_factor = 2
         '''How much the next level will increase by'''
+        self.health_scale = 0
 
     def level_up(self, parent_entity, messenger, levelmanager):
         '''Activates when the entity goes to the next level'''
-        self.curr_level += 1
         messenger.add_level_up_message(levelmanager.currentz, parent_entity)
         # increase max health
         if hasattr(parent_entity, 'Health'):
-            parent_entity.Health.maxhealth += 1
+            parent_entity.Health.maxhealth += self.health_gain()
         # health restore
         if hasattr(parent_entity, 'Health'):
             parent_entity.Health.restore_max_health()
+        self.curr_level += 1
 
     def gain_xp(self, xp, parent_entity, messenger, levelmanager):
         '''Send experience points to the component'''
@@ -392,6 +410,9 @@ class Leveling:
             self.xp -= self.nextlv
             self.nextlv *= self.scale_factor
             self.level_up(parent_entity, messenger, levelmanager)
+
+    def health_gain(self):
+        return self.curr_level + self.health_scale
 
 class Interact:
     def __init__(self):

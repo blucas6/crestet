@@ -280,7 +280,7 @@ class Game:
         self.MenuManager.StatusMenu.update(self.turn, lvl, currxp, nextlv)
 
         # update health menu
-        self.MenuManager.HealthMenu.update(player.Health)
+        self.MenuManager.HealthMenu.update(player.Health, player.Leveling)
 
         # update menu z level
         self.MenuManager.DepthMenu.update(self.LevelManager.currentz)
