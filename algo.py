@@ -1,4 +1,5 @@
 import heapq
+import enum
 import heapq
 import logging
 
@@ -55,6 +56,13 @@ def calculate_h_value(row, col, dest):
     '''
     return ((row - dest[0]) ** 2 + (col - dest[1]) ** 2) ** 0.5
 
+class ASTAR(enum.IntEnum):
+    FAIL = 0
+    SUCCESS = 1
+    INVALID = 2
+    ARRIVED = 3
+    PARTIAL = 4
+
 def trace_path(cell_details, dest):
     '''
     Trace the path from source to destination
@@ -67,16 +75,14 @@ def trace_path(cell_details, dest):
     while not (cell_details[row][col].parent_i == row 
                and cell_details[row][col].parent_j == col):
         path.append((row, col))
-        temp_row = cell_details[row][col].parent_i
-        temp_col = cell_details[row][col].parent_j
-        row = temp_row
-        col = temp_col
+        celld = cell_details[row][col]
+        row,col = celld.parent_i, celld.parent_j
 
     # Add the source cell to the path
     path.append((row, col))
     # Reverse the path to get the path from source to destination
     path.reverse()
-    return 1, path
+    return ASTAR.SUCCESS, path
 
 def astar(grid, src, dest, debug=False):
     '''
@@ -88,8 +94,8 @@ def astar(grid, src, dest, debug=False):
         1 = success
         -1 = failure
         2 = invalid source/dest
-        3 = blocked source/dest
-        4 = already at destination
+        3 = already at destination
+        4 = source/dest blocked, partial path returned
     '''
 
     # Check if the source and destination are valid
@@ -97,20 +103,13 @@ def astar(grid, src, dest, debug=False):
         not is_valid(grid, dest[0], dest[1])):
         if debug:
             debugGrid(grid, [])
-        return 2, []
-
-    # Check if the source and destination are unblocked
-    if (not is_unblocked(grid, src[0], src[1]) or not
-        is_unblocked(grid, dest[0], dest[1])):
-        if debug:
-            debugGrid(grid, [])
-        return 3, []
+        return ASTAR.INVALID, []
 
     # Check if we are already at the destination
     if is_destination(src[0], src[1], dest):
         if debug:
             debugGrid(grid, [])
-        return 4, []
+        return ASTAR.ARRIVED, []
 
     # Initialize the closed list (visited cells)
     closed_list = [[False for _ in row] for row in grid]
@@ -130,6 +129,9 @@ def astar(grid, src, dest, debug=False):
     open_list = []
     heapq.heappush(open_list, (0.0, i, j))
 
+    best = src
+    best_value = (calculate_h_value(src[0], src[1], dest), 0)
+
     # Main loop of A* search algorithm
     while len(open_list) > 0:
         # Pop the cell with the smallest f value from the open list
@@ -140,12 +142,20 @@ def astar(grid, src, dest, debug=False):
         j = p[2]
         closed_list[i][j] = True
 
+        # Keep track of best cell
+        candidate = (calculate_h_value(i, j, dest), cell_details[i][j].g)
+        if debug:
+            print(f'{i,j} Candidate: {candidate} best: {best_value}')
+        if candidate < best_value:
+            best = [i,j]
+            best_value = candidate
+
         # For each direction, check the successors
         directions = [(0, 1), (0, -1), (1, 0), (-1, 0),
                       (1, 1), (1, -1), (-1, 1), (-1, -1)]
-        for dir in directions:
-            new_i = i + dir[0]
-            new_j = j + dir[1]
+        for diff in directions:
+            new_i = i + diff[0]
+            new_j = j + diff[1]
 
             # If the successor is valid, unblocked, and not visited
             if (is_valid(grid, new_i, new_j) and
@@ -168,8 +178,10 @@ def astar(grid, src, dest, debug=False):
                     h_new = calculate_h_value(new_i, new_j, dest)
                     f_new = g_new + h_new
 
-                    # If the cell is not in the open list or the new f value is smaller
-                    if cell_details[new_i][new_j].f == float('inf') or cell_details[new_i][new_j].f > f_new:
+                    # If the cell is not in the open list or
+                    # the new f value is smaller
+                    if (cell_details[new_i][new_j].f == float('inf') or
+                        cell_details[new_i][new_j].f > f_new):
                         # Add the cell to the open list
                         heapq.heappush(open_list, (f_new, new_i, new_j))
                         # Update the cell details
@@ -178,14 +190,21 @@ def astar(grid, src, dest, debug=False):
                         cell_details[new_i][new_j].h = h_new
                         cell_details[new_i][new_j].parent_i = i
                         cell_details[new_i][new_j].parent_j = j
+                        if debug:
+                            print(f'{i,j} update f {f_new}')
 
     # If the destination is not found after visiting all cells
-    return -1, []
+    #return -1, []
+    code, points = trace_path(cell_details, best)
+    if len(points) > 1:
+        return ASTAR.PARTIAL, points
+    else:
+        return ASTAR.FAIL, []
 
 def testAStar():
     grid = [
         [0, 0, 1, 1, 1, 1, 0, 1, 1, 1],
-        [1, 1, 0, 0, 1, 1, 1, 0, 1, 1],
+        [1, 1, 1, 0, 1, 1, 1, 0, 1, 1],
         [1, 1, 1, 0, 1, 1, 0, 1, 0, 1],
         [0, 0, 1, 0, 1, 0, 0, 0, 0, 1],
         [1, 1, 1, 0, 1, 1, 1, 0, 1, 0],
@@ -202,15 +221,14 @@ def testAStar():
                 print('S', end='')
             elif [r,c] == dest:
                 print('D', end='')
+            elif grid[r][c] == 1:
+                print('0', end='')
             else:
-                print(grid[r][c], end='')
+                print('.', end='')
         print()
     print('-----------')
     code, points = astar(grid, src, dest)
-    if code == 1:
-        print('Found destination')
-    else:
-        print(f'Failed -> {code}')
+    print(f'astar code: {code.name}')
     print(points)
     for r,row in enumerate(grid):
         for c,col in enumerate(row):
@@ -220,8 +238,10 @@ def testAStar():
                 print('D', end='')
             elif tuple([r,c]) in points:
                 print('x', end='')
+            elif grid[r][c] == 1:
+                print('0', end='')
             else:
-                print(grid[r][c], end='')
+                print('.', end='')
         print()
 
 def dijkstra(grid: list, start: tuple, end: tuple, diagonals=True, debug=False):

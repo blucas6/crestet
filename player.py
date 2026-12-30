@@ -55,7 +55,6 @@ class Player(entity.Entity):
     def update_mental_map(self, curr_level):
         '''Update the mental map of the player'''
         self.Brain.update_mental_map(curr_level, self.row, self.col, self.status)
-        Logger.info(f'update mental map: {self.Inventory}')
 
     def take_turn(self):
         pass

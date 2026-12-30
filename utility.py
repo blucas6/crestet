@@ -136,19 +136,23 @@ def find_last_position(direction_key, start_row, start_col, entitylayer,
 
 def entitylayer_to_grid(entitylayer, max_layer):
     '''Get a 0,1 grid from an layer.Layer'''
-    grid = [[1 if get_max_layer(elist) > max_layer
+    return [[1 if get_max_layer(elist) > max_layer
              else 0
             for elist in row]
             for row in entitylayer]
-    return grid
+
+def soft_entitylayer_to_grid(entitylayer):
+    return [[20 if get_max_layer(elist) == layer.Layer.WALL_LAYER
+             else get_max_layer(elist)
+             for elist in row] for row in entitylayer]
 
 def get_path_pts(entitylayer, start_row, start_col, end_row, end_col):
     '''Return a boolean grid and a pts list for the path from start to end'''
     # construct a grid of [0-1] (makes sure path to end point is valid)
     grid = entitylayer_to_grid(entitylayer, layer.Layer.MONSTER_LAYER)
     returncode, pts = algo.astar(grid, (start_row,start_col), (end_row,end_col))
-    if returncode != 1:
-        Logger.error(f'Error: failed to find path -> {returncode}')
+    if returncode != algo.ASTAR.SUCCESS:
+        Logger.error(f'Error: failed to find path -> {returncode.name}')
         return grid, []
     return grid, pts
 

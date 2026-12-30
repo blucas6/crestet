@@ -17,6 +17,53 @@ import brain
 
 Logger = logging.getLogger(__name__)
 
+class ForestOrc(entity.Entity):
+    difficulty = 1
+    pack = 2
+    packtype = ['ForestOrc']
+    def __init__(self):
+        super().__init__(typeid=typeid.TID.FORESTORC,
+                         name='Forest Orc',
+                         glyph='o',
+                         layer=layer.Layer.MONSTER_LAYER,
+                         size=entity.Size.MEDIUM,
+                         fg=color.COLOR.BRIGHT_GREEN)
+        self.Health = component.Health(health=10)
+        self.eyes = 8
+        self.xp = 4
+        self.Brain = brain.OrcBrain(sightrange=self.eyes,
+                                     blockinglayer=layer.Layer.MONSTER_LAYER)
+        self.speed = entity.Speed.SLOW
+        self.Combat = component.Combat()
+        self.Inventory = inventory.Inventory(autopickuplist=['Arrow'])
+
+    def on_init(self, levelmanager, generator, rng, animator, messenger, menumanager, statemachine):
+        args = [levelmanager, generator, rng, animator, messenger, menumanager, statemachine]
+        super().on_init(*args)
+        fist = ability.Fist()
+        fist.on_init(*args)
+        self.Inventory.equip(fist)
+        arrows = rng.randint(3, 7)
+        for _ in range(arrows):
+            arrow = weapon.Arrow()
+            arrow.on_init(*args)
+            self.Inventory.collect(arrow)
+        
+        if rng.randint(0,10) < 3:
+            arm = armor.Brigandine()
+            arm.on_init(*args)
+            self.Inventory.equip(arm)
+
+        if rng.randint(0,10) < 7:
+            bow = weapon.Bow()
+            bow.on_init(*args)
+            self.Inventory.equip(bow)
+
+        if rng.randint(0,10) < 8:
+            sword = weapon.ShortSword()
+            sword.on_init(*args)
+            self.Inventory.equip(sword)
+
 class Wizard(entity.Entity):
     difficulty = 10
     def __init__(self):

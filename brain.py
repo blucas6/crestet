@@ -158,17 +158,35 @@ class SimpleBrain(Brain):
         d = self.move_towards_pt(mypos, playerpos)
         return 't' + str(d)
 
-    def find_path(self, grid, mypos, dest):
+    def find_path(self, grid, mypos, dest, partialok=False):
         '''Finds a path using A* to the player position'''
+        if mypos is None or dest is None:
+            Logger.error(f'FIND PATH missing SOURCE or DEST!')
         # set the source/dest positions to open
         grid[mypos[0]][mypos[1]] = 0
         grid[dest[0]][dest[1]] = 0
         # call A* to get a set of pts
         returncode, pts = algo.astar(grid, mypos, dest)
-        if returncode != 1:
-            Logger.error(f'Error: brain failed to find path -> {returncode}')
-            return None
-        return self.move_towards_pt(mypos, pts[1])
+        if (returncode == algo.ASTAR.SUCCESS or
+            (partialok and algo.ASTAR.PARTIAL)):
+            return self.move_towards_pt(mypos, pts[1])
+        Logger.error(f'Error: brain failed to find path -> {returncode}')
+        return None
+    
+    def find_best_path(self, grid, mypos, dest, currlevel):
+        '''Get a path even if the destination is blocked off'''
+        pts = algo.dijkstra(grid, tuple(mypos), tuple(dest))
+        if pts is not None and len(pts) > 1:
+            # path found
+            entitylist = currlevel.EntityLayer[pts[1][0]][pts[1][1]]
+            _,max_entity = utility.get_max_entity(entitylist)
+            # only attack player
+            if (max_entity.layer < layer.Layer.BARREL_LAYER or
+                max_entity.typeid == typeid.TID.PLAYER):
+                return self.move_towards_pt(mypos, pts[1])
+            # wait until path is clear
+            return '.'
+        return None
     
     def move_towards_pt(self, mypos, otherpos):
         '''Moves towards a point on the map'''
@@ -192,6 +210,66 @@ class SimpleBrain(Brain):
             elif otherpos[1] < mypos[1]:
                 return '4'
         return '.'
+
+class OrcBrain(SimpleBrain):
+    def __init__(self, sightrange, blockinglayer):
+        super().__init__(sightrange, blockinglayer)
+        self.help_pos = None
+
+    def get_action(self, currlevel, mypos, energy, rng, speed, status, inventory=None):
+        '''Returns an action'''
+
+        action = self.check_for_energy(energy, speed)
+        if action:
+            return action
+
+        fovpts = self.getFOV(currlevel, mypos, status)
+
+        action = self.check_for_player(currlevel, mypos,
+                                       inventory, status, fovpts)
+        if action:
+            self.help_pos = None
+            return action
+
+        if self.help_pos:
+            Logger.info(f'Orc following: {self.help_pos}')
+            grid = utility.soft_entitylayer_to_grid(currlevel.EntityLayer)
+            action = self.find_best_path(grid, mypos, self.help_pos, currlevel)
+            if action:
+                return action
+
+        action = self.random_move(currlevel, mypos, rng)
+        if action:
+            return action
+
+        return '.'
+
+    def check_for_player(self, currlevel, mypos, inventory, status, fovpoints):
+        '''Try to find player in fov'''
+        players = utility.find_entities_by_typeid(currlevel, fovpoints,
+                                                  typeid.TID.PLAYER)
+        playerpos = None
+        if players:
+            playerpos = players[0]
+
+        # if the player is near, try to attack
+        if playerpos:
+            self.tell_others(playerpos, currlevel)
+            if self.throw_attack_possible(mypos, playerpos, inventory, currlevel.EntityLayer):
+                return self.throw_attack(mypos, playerpos)
+            else:
+                grid = utility.entitylayer_to_grid(currlevel.EntityLayer,
+                                                   layer.Layer.OBJECT_LAYER)
+                return self.find_path(grid, mypos, playerpos)
+        return None
+
+    def tell_others(self, player_pos, currlevel):
+        for row in currlevel.EntityLayer:
+            for entitylist in row:
+                for ent in entitylist:
+                    if (ent.typeid == typeid.TID.FORESTORC or 
+                        ent.typeid == typeid.TID.ORCSHAMAN):
+                        ent.Brain.help_pos = player_pos
 
 class BuckBrain(SimpleBrain):
     def __init__(self, sightrange, blockinglayer):

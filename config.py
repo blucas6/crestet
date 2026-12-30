@@ -50,7 +50,7 @@ PLAYERZ = 0
 '''Starting player z index'''
 PLAYERFOV = 20
 '''Player FOV range'''
-PLAYERHEALTH = 10
+PLAYERHEALTH = 100
 '''Player health amount'''
 
 MONS_IDLE = [0,4]

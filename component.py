@@ -65,24 +65,29 @@ class Combat:
         # figure out where it lands
         while True:
             r,c = objr + direction[0], objc + direction[1]
-            if r < 0 or c < 0 or r >= len(entitylayer) or c >= len(entitylayer[0]):
+            if (r < 0 or c < 0 or r >= len(entitylayer) or
+                c >= len(entitylayer[0])):
                 break
             if entitylayer:
-                maxlayer = utility.get_max_layer(entitylayer[r][c])
-                if (maxlayer == layer.Layer.MONSTER_LAYER or
-                    maxlayer == layer.Layer.BARREL_LAYER):
+                idx,hit_entity = utility.get_max_entity(entitylayer[r][c])
+                if (hit_entity.layer == layer.Layer.MONSTER_LAYER or
+                    hit_entity.layer == layer.Layer.BARREL_LAYER):
                     objr, objc = r, c
                     # stop only if it passes the accuracy check
                     rng_throw = rng.randint(1,100)
                     throw_accuracy = self.base_throw_accuracy
                     if hasattr(parent, 'Inventory'):
-                        throw_accuracy = parent.Inventory.calculate_throw_accuracy(
-                                self.base_throw_accuracy, projectile)
+                        pinvent = parent.Inventory
+                        throw_accuracy = pinvent.calculate_throw_accuracy(
+                                self.base_throw_accuracy, projectile
+                            )
                     Logger.info(f'THROW: {parent}  RNG:{rng_throw} <= ACC:{throw_accuracy}')
                     if rng_throw <= throw_accuracy:
-                        success = inventory.AttackResult.SUCCESS
-                        break
-                elif maxlayer == layer.Layer.WALL_LAYER:
+                        # check for evade
+                        if not self.victim_evaded(hit_entity, rng):
+                            success = inventory.AttackResult.SUCCESS
+                            break
+                elif hit_entity.layer == layer.Layer.WALL_LAYER:
                     break
             objr, objc = r, c
 
@@ -161,17 +166,13 @@ class Combat:
             # apply damage
             for victim in levelmanager.Levels[z].EntityLayer[objr][objc]:
                 if hasattr(victim, 'Health') or hasattr(victim, 'Breakable'):
-                    # check for evade
-                    if self.victim_evaded(victim, rng):
-                        messenger.add_evade_message(parent.z, projectile, victim)
-                    else:
-                        messenger.add_projectile_message(victim.z, projectile, victim)
-                        self.deal_damage(parent,
-                                         levelmanager,
-                                         messenger,
-                                         victim,
-                                         attacktraits.damage,
-                                         attacktraits.dmgtype)
+                    messenger.add_projectile_message(victim.z, projectile, victim)
+                    self.deal_damage(parent,
+                                     levelmanager,
+                                     messenger,
+                                     victim,
+                                     attacktraits.damage,
+                                     attacktraits.dmgtype)
 
     def attack_melee(self, parent, levelmanager, messenger, victim, rng, key):
         '''Attack the entity passed in'''

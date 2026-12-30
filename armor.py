@@ -8,7 +8,7 @@ import typeid
 class WingedSandals(entity.Entity):
     chest_value = 4
     def __init__(self):
-        super().__init__(typeid=typeid.TID.CHAINMAIL,
+        super().__init__(typeid=typeid.TID.WINGEDSANDALS,
                          name='Winged Sandals',
                          glyph=']',
                          layer=layer.Layer.OBJECT_LAYER,

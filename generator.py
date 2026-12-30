@@ -553,7 +553,6 @@ class Generator:
 
     def generate_mons(self, spawn_classes, currlevel, starting_difficulty, level_difficulty):
         '''Add monsters to the level'''
-
         all_mons = [m for m in spawn_classes if m.difficulty <= level_difficulty]
         if len(all_mons) <= 0:
             Logger.error(f'Level:{currlevel.z} Monster spawner empty!')
