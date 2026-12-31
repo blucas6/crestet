@@ -268,7 +268,8 @@ class OrcBrain(SimpleBrain):
             for entitylist in row:
                 for ent in entitylist:
                     if (ent.typeid == typeid.TID.FORESTORC or 
-                        ent.typeid == typeid.TID.ORCSHAMAN):
+                        ent.typeid == typeid.TID.ORCSHAMAN or
+                        ent.typeid == typeid.TID.HILLORC):
                         ent.Brain.help_pos = player_pos
 
 class BuckBrain(SimpleBrain):

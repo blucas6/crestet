@@ -50,6 +50,7 @@ class TID(IntEnum):
     ANTLER          = 65
     LONGSWORD       = 66
     WINGEDSANDALS   = 67
+    CUDGEL          = 68
 
     RAVEN           = 101
     GOBLIN          = 102
@@ -65,6 +66,7 @@ class TID(IntEnum):
     BUCK            = 112
     FORESTORC       = 113
     ORCSHAMAN       = 114
+    HILLORC         = 115
 
     EMBER           = 501
     SNOW            = 502

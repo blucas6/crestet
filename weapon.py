@@ -5,6 +5,20 @@ import color
 import component
 import typeid
 
+class Cudgel(entity.Entity):
+    chest_value = 3
+    def __init__(self):
+        super().__init__(typeid=typeid.TID.CUDGEL,
+                         name='Long Sword',
+                         glyph='/',
+                         layer=layer.Layer.OBJECT_LAYER,
+                         size=entity.Size.SMALL,
+                         fg=color.COLOR.YELLOW)
+        self.ItemTraits = inventory.ItemTraits(itemtype=inventory.ItemType.HAND,
+                                               melee_damage=2,
+                                               melee_you_action='beat',
+                                               melee_it_action='beats')
+
 class LongSword(entity.Entity):
     chest_value = 5
     def __init__(self):
@@ -21,7 +35,7 @@ class LongSword(entity.Entity):
                                                melee_it_action='slashes')
 
 class ShortSword(entity.Entity):
-    chest_value = 2
+    chest_value = 3
     def __init__(self):
         super().__init__(typeid=typeid.TID.SHORTSWORD,
                          name='Short Sword',

@@ -17,6 +17,44 @@ import brain
 
 Logger = logging.getLogger(__name__)
 
+class HillOrc(entity.Entity):
+    difficulty = 1
+    pack = 2
+    packtype = ['HillOrc']
+    def __init__(self):
+        super().__init__(typeid=typeid.TID.HILLORC,
+                         name='Hill Orc',
+                         glyph='o',
+                         layer=layer.Layer.MONSTER_LAYER,
+                         size=entity.Size.MEDIUM,
+                         fg=color.COLOR.BRIGHT_CYAN)
+        self.Health = component.Health(health=12)
+        self.eyes = 8
+        self.xp = 4
+        self.Brain = brain.OrcBrain(sightrange=self.eyes,
+                                     blockinglayer=layer.Layer.MONSTER_LAYER)
+        self.speed = entity.Speed.SLOW
+        self.Combat = component.Combat()
+        self.Inventory = inventory.Inventory(autopickuplist=['Short Sword'])
+
+    def on_init(self, levelmanager, generator, rng, animator, messenger, menumanager, statemachine):
+        args = [levelmanager, generator, rng, animator, messenger, menumanager, statemachine]
+        super().on_init(*args)
+        fist = ability.Fist()
+        fist.on_init(*args)
+        self.Inventory.equip(fist)
+
+        if rng.randint(0,10) < 3:
+            arm = armor.ChainMail()
+            arm.on_init(*args)
+            self.Inventory.equip(arm)
+
+        if rng.randint(0,10) < 8:
+            sword = weapon.ShortSword()
+            sword.on_init(*args)
+            self.Inventory.equip(sword)
+
+
 class ForestOrc(entity.Entity):
     difficulty = 1
     pack = 2
@@ -35,7 +73,8 @@ class ForestOrc(entity.Entity):
                                      blockinglayer=layer.Layer.MONSTER_LAYER)
         self.speed = entity.Speed.SLOW
         self.Combat = component.Combat()
-        self.Inventory = inventory.Inventory(autopickuplist=['Arrow'])
+        self.Inventory = inventory.Inventory(autopickuplist=['Arrow', 'Short Sword'])
+
 
     def on_init(self, levelmanager, generator, rng, animator, messenger, menumanager, statemachine):
         args = [levelmanager, generator, rng, animator, messenger, menumanager, statemachine]
@@ -43,6 +82,7 @@ class ForestOrc(entity.Entity):
         fist = ability.Fist()
         fist.on_init(*args)
         self.Inventory.equip(fist)
+
         arrows = rng.randint(3, 7)
         for _ in range(arrows):
             arrow = weapon.Arrow()
@@ -60,9 +100,9 @@ class ForestOrc(entity.Entity):
             self.Inventory.equip(bow)
 
         if rng.randint(0,10) < 8:
-            sword = weapon.ShortSword()
-            sword.on_init(*args)
-            self.Inventory.equip(sword)
+            cudgel = weapon.Cudgel()
+            cudgel.on_init(*args)
+            self.Inventory.equip(cudgel)
 
 class Wizard(entity.Entity):
     difficulty = 10
