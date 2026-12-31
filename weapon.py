@@ -9,8 +9,8 @@ class Cudgel(entity.Entity):
     chest_value = 3
     def __init__(self):
         super().__init__(typeid=typeid.TID.CUDGEL,
-                         name='Long Sword',
-                         glyph='/',
+                         name='Cudgel',
+                         glyph='\\',
                          layer=layer.Layer.OBJECT_LAYER,
                          size=entity.Size.SMALL,
                          fg=color.COLOR.YELLOW)

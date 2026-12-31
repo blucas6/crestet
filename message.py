@@ -93,7 +93,10 @@ class Messenger:
             unseen = 'You hear fighting.'
         self.add_notif(levelz, msg, pos, unseen)
 
-    def add_attack_message(self, levelz, attacker, victim, you_action, it_action):
+    def add_attack_message(self, levelz, attacker, victim, you_action, it_action, crit=False):
+        if crit:
+            you_action = you_action.upper()
+            it_action = it_action.upper()
         if attacker.typeid == typeid.TID.PLAYER:
             pos = attacker.pos()
             msg = f'You {you_action} the {victim.name}.'
@@ -261,13 +264,16 @@ class Messenger:
             unseen = EMPTY_UNSEEN_MSG
         self.add_notif(levelz, msg, pos, unseen)
     
-    def add_projectile_message(self, levelz, projectile, victim):
+    def add_projectile_message(self, levelz, projectile, victim, crit=False):
+        action = 'hits'
+        if crit:
+            action = action.upper()
         pos = victim.pos()
         if victim.typeid == typeid.TID.PLAYER: 
-            msg = f'The {projectile.name} hits you.'
+            msg = f'The {projectile.name} {action} you.'
             unseen = 'Something hits you.'
         else:
-            msg = f'The {projectile.name} hits the {victim.name}.'
+            msg = f'The {projectile.name} {action} the {victim.name}.'
             unseen = EMPTY_UNSEEN_MSG
         self.add_notif(levelz, msg, pos, unseen)
 

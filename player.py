@@ -43,6 +43,7 @@ class Player(entity.Entity):
         self.Inventory = inventory.Inventory(autopickuplist=['Dart', 'Arrow', 'Rune', 'Key'])
         '''Inventory component'''
         self.Combat = component.Combat()
+        self.Combat.critical = 80
         self.Body = component.Body(item.Corpse(), self.fg, self.name)
 
     def on_init(self, levelmanager, generator, rng, animator, messenger, menumanager, statemachine):

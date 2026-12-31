@@ -22,14 +22,6 @@ class Menu:
         '''Clears the text array before it gets generated'''
         self.text = [' '*self.cols for _ in range(self.rows)]
 
-class DepthMenu(Menu):
-    def __init__(self, origin, size):
-        super().__init__(origin, size[0], size[1])
-    
-    def update(self, z):
-        super().update()
-        self.text[0] = f'Floor: {z+1}'
-
 class HealthMenu(Menu):
     def __init__(self, origin, row, col):
         super().__init__(origin, row, col)
@@ -44,13 +36,13 @@ class HealthMenu(Menu):
         self.text[0] += f' (+{leveling.health_scale})'
 
 class StatusMenu(Menu):
-    def __init__(self, origin, size, turn, lvl, currxp, nextlv):
+    def __init__(self, origin, size, z, turn, lvl, currxp, nextlv):
         super().__init__(origin, size[0], size[1])
-        self.update(turn, lvl, currxp, nextlv)
+        self.update(z, turn, lvl, currxp, nextlv)
 
-    def update(self, turn, lvl, currxp, nextlv):
+    def update(self, z, turn, lvl, currxp, nextlv):
         super().update()
-        self.text[0] = f'Turn:{turn} Lv:{lvl} ({currxp}/{nextlv})'
+        self.text[0] = f'Foor: {z+1} Turn:{turn} Lv:{lvl} ({currxp}/{nextlv})'
 
 class MessageMenu(Menu):
     def __init__(self, messenger, blocking, origin, size):
@@ -173,7 +165,9 @@ class CombatMenu(Menu):
         idx = 0
         for handidx in range(len(inventory.hands)):
             dmg = inventory.calculate_hand_damage(handidx)
-            accuracy = inventory.calculate_hand_accuracy(handidx, combat)
+            accuracy = inventory.calculate_melee_accuracy(combat.base_melee_accuracy)
+            accuracy -= handidx * combat.melee_offhand_penalty
+            #accuracy = inventory.calculate_hand_accuracy(handidx, combat)
             if handidx == 0:
                 self.text[handidx] = f'Main Hand: {dmg} ({accuracy}%)'
             else:
@@ -187,6 +181,8 @@ class CombatMenu(Menu):
         self.text[idx] = f'Armor: {-1*inventory.calculate_armor()}'
         idx += 1
         self.text[idx] = f'Evade: {inventory.calculate_evade(combat.evade)}%'
+        idx += 1
+        self.text[idx] = f'Crit:  {inventory.calculate_critical(combat.critical)}%'
 
 class MenuManager:
     '''
@@ -196,18 +192,16 @@ class MenuManager:
         self.showinteract = False
         self.show_tab = 0
 
-    def init(self, messenger, blocking, turn, lvl, currxp, nextlv):
+    def init(self, messenger, blocking, turn, lvl, currxp, nextlv, z):
         self.StatusMenu = StatusMenu(config.STATUSMENU_ORIGIN,
                                      config.STATUSMENU_SZ,
-                                     turn, lvl, currxp, nextlv)
+                                     z, turn, lvl, currxp, nextlv)
         self.MessageMenu = MessageMenu(messenger,
                                        blocking,
                                        config.MESSAGEMENU_ORIGIN,
                                        config.MESSAGEMENU_SZ)
         self.HealthMenu = HealthMenu(config.HEALTHMENU_ORIGIN,
                                      1, config.HEALTHMENU_BAR+2)
-        self.DepthMenu = DepthMenu(config.DEPTHMENU_ORIGIN,
-                                   config.DEPTHMENU_SZ)
         self.InventoryMenu = InventoryMenu(config.INVENTORYMENU_ORIGIN,
                                            config.INVENTORYMENU_SZ)
         self.InteractMenu = InteractMenu(config.INTERACTMENU_ORIGIN,
@@ -220,7 +214,6 @@ class MenuManager:
         self.menulist = [self.StatusMenu,
                     self.MessageMenu,
                     self.HealthMenu,
-                    self.DepthMenu,
                     self.tablist[self.show_tab],
                     self.CombatMenu]
 
@@ -228,7 +221,6 @@ class MenuManager:
         self.menulist = [self.StatusMenu,
                     self.MessageMenu,
                     self.HealthMenu,
-                    self.DepthMenu,
                     self.tablist[self.show_tab],
                     self.CombatMenu]
         if self.showinteract:

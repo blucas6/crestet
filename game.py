@@ -133,7 +133,8 @@ class Game:
             nextlv = leveling.nextlv
             self.MenuManager.init(self.Messenger,
                                   self.messageblocking,
-                                  self.turn, lvl, xp, nextlv)
+                                  self.turn, lvl, xp, nextlv,
+                                  self.LevelManager.currentz)
 
             # run loop a bunch
             for _ in range(config.PRE_LOOPS):
@@ -277,13 +278,11 @@ class Game:
         lvl = player.Leveling.curr_level
         currxp = player.Leveling.xp
         nextlv = player.Leveling.nextlv
-        self.MenuManager.StatusMenu.update(self.turn, lvl, currxp, nextlv)
+        self.MenuManager.StatusMenu.update(self.LevelManager.currentz,
+                                           self.turn, lvl, currxp, nextlv)
 
         # update health menu
         self.MenuManager.HealthMenu.update(player.Health, player.Leveling)
-
-        # update menu z level
-        self.MenuManager.DepthMenu.update(self.LevelManager.currentz)
 
         # update inventory menu
         self.MenuManager.InventoryMenu.update(player.Inventory)

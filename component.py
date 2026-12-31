@@ -45,6 +45,13 @@ class Combat:
                 return True
         return False
 
+    def parent_crit(self, parent, rng):
+        if hasattr(parent, 'Inventory') and hasattr(parent, 'Combat'):
+            crit = parent.Inventory.calculate_critical(parent.Combat.critical)
+            if rng.randint(1,100) <= crit:
+                return True
+        return False
+
     def throw(self,
               levelmanager,
               parent,
@@ -166,7 +173,14 @@ class Combat:
             # apply damage
             for victim in levelmanager.Levels[z].EntityLayer[objr][objc]:
                 if hasattr(victim, 'Health') or hasattr(victim, 'Breakable'):
-                    messenger.add_projectile_message(victim.z, projectile, victim)
+                    crit = False
+                    if self.parent_crit(parent, rng):
+                        attacktraits.damage *= 2
+                        crit = True
+                    messenger.add_projectile_message(victim.z,
+                                                     projectile,
+                                                     victim,
+                                                     crit)
                     self.deal_damage(parent,
                                      levelmanager,
                                      messenger,
@@ -180,7 +194,10 @@ class Combat:
         # CHARGE
         if hasattr(parent, 'Charge') and parent.Charge.charging:
             damage, dmgtype = parent.Charge.end()
-            messenger.add_attack_message(parent.z, parent, victim, 'charge', 'charges')
+            messenger.add_attack_message(parent.z,
+                                         parent,
+                                         victim,
+                                         'charge', 'charges')
             self.deal_damage(parent,
                              levelmanager,
                              messenger,
@@ -292,9 +309,19 @@ class Combat:
                     messenger.add_evade_message(parent.z, parent, victim)
                     Logger.info(f'Attack Melee: {parent} {victim} evaded!')
                 else:
-                    messenger.add_attack_message(parent.z, parent, victim,
-                                    atraits.you_action, atraits.it_action)
+                    # check for crit
+                    crit = False
+                    if self.parent_crit(parent, rng):
+                        atraits.damage *= 2
+                        crit = True
+                    messenger.add_attack_message(parent.z,
+                                                 parent,
+                                                 victim,
+                                                 atraits.you_action,
+                                                 atraits.it_action,
+                                                 crit)
                     Logger.info(f'Attack Melee: {parent} {victim} dmg:{atraits.damage}')
+
                     # damage
                     self.deal_damage(parent,
                                      levelmanager,

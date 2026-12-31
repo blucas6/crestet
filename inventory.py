@@ -81,6 +81,8 @@ class ItemTraits:
 
     evade: int = 0
 
+    critical: int = 0
+
     fire_damage: int = 0
     fire_accuracy: int = 0
     fire_bonus_items: list[typeid.TID] = dataclasses.field(default_factory=list)
@@ -549,19 +551,30 @@ class Inventory:
             dmgtype = DamageType.BLUDGEON
         return dmg,dmgtype
 
-    def calculate_melee_accuracy(self, base_accuracy):
-        '''Get the total melee accuracy'''
-        accuracy = base_accuracy
+    def calculate_critical(self, base_critical):
         if self.hands:
             for hand in self.hands:
                 if (hand is not None and
                     hasattr(hand, 'ItemTraits')):
-                    accuracy += hand.ItemTraits.accuracy
+                    base_critical += hand.ItemTraits.critical
         elif self.ability is not None and hasattr(self.ability, 'ItemTraits'):
-            accuracy += self.ability.ItemTraits.accuracy
+            base_critical += self.ability.ItemTraits.critical
         if self.body and hasattr(self.body, 'ItemTraits'):
-            accuracy += self.body.ItemTraits.accuracy
-        return accuracy
+            base_critical += self.body.ItemTraits.critical
+        return base_critical
+
+    def calculate_melee_accuracy(self, base_accuracy):
+        '''Get the total melee accuracy'''
+        if self.hands:
+            for hand in self.hands:
+                if (hand is not None and
+                    hasattr(hand, 'ItemTraits')):
+                    base_accuracy += hand.ItemTraits.accuracy
+        elif self.ability is not None and hasattr(self.ability, 'ItemTraits'):
+            base_accuracy += self.ability.ItemTraits.accuracy
+        if self.body and hasattr(self.body, 'ItemTraits'):
+            base_accuracy += self.body.ItemTraits.accuracy
+        return base_accuracy
 
     def calculate_hand_accuracy(self, index, combat):
         accuracy = combat.base_melee_accuracy
@@ -571,6 +584,10 @@ class Inventory:
                 accuracy += self.hands[index].ItemTraits.accuracy
             elif self.ability is not None:
                 accuracy += self.ability.ItemTraits.accuracy
+        if accuracy <= 0:
+            accuracy = 1
+        if accuracy >= 100:
+            accuracy = 99
         return accuracy
 
     def calculate_throw_accuracy(self, base_accuracy, projectile):
