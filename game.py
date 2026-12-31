@@ -445,6 +445,7 @@ class Game:
             if (applyinfo == component.ApplyInfo.DIRECTION and 
                 (not event.isdigit() or event == '5')):
                 self.Messenger.add_text('Invalid direction!')
+                self.StateMachine.new_state('done')
                 return state.Event.CLEAR,event
             else:
                 # additional info event from apply received

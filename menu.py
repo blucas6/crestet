@@ -41,7 +41,7 @@ class HealthMenu(Menu):
         amount = round(config.HEALTHMENU_BAR * currenthealth / maxhealth)
         self.text[0] = '[' + amount*'\u2588' + (config.HEALTHMENU_BAR-amount)*' ' + ']'
         self.text[0] += f' {currenthealth}/{maxhealth}'
-        self.text[0] += f' (+{leveling.health_gain()})'
+        self.text[0] += f' (+{leveling.health_scale})'
 
 class StatusMenu(Menu):
     def __init__(self, origin, size, turn, lvl, currxp, nextlv):

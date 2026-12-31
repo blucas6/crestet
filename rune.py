@@ -77,7 +77,7 @@ class EmberRune(entity.Entity):
                          fg=color.COLOR.RED)
         self.ItemTraits = inventory.ItemTraits(
                 itemtype=inventory.ItemType.NOEQUIP,
-                apply_damage=2)
+                apply_damage=5)
         self.ApplyInfo = component.ApplyInfo.DIRECTION
 
     def on_apply(self, cmd, parent, row, col, z):
@@ -85,8 +85,9 @@ class EmberRune(entity.Entity):
 
         entitylayer = self.LevelManager.Levels[z].EntityLayer
         
-        pts = utility.get_cone_from_key(int(cmd[0]))
-        pts += utility.get_cone_from_key2(int(cmd[0]))
+        pts = utility.get_cone_from_key(int(cmd[0]), utility.ONE_LAYER_CONE)
+        pts += utility.get_cone_from_key(int(cmd[0]), utility.TWO_LAYER_CONE)
+        pts += utility.get_cone_from_key(int(cmd[0]), utility.THREE_LAYER)
         realpts = []
         for pt in pts:
             r = row+pt[0]

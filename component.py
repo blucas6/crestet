@@ -261,7 +261,7 @@ class Combat:
         if hand_or_ability.ItemTraits.radius == inventory.AttackRadius.SINGLE:
             victim_list.append(victim)
         elif hand_or_ability.ItemTraits.radius == inventory.AttackRadius.CONE:
-            pts = utility.get_cone_from_key(key)
+            pts = utility.get_cone_from_key(key, utility.ONE_LAYER_CONE)
             if pts:
                 entitylayer = levelmanager.Levels[parent.z].EntityLayer
                 for pt in pts:

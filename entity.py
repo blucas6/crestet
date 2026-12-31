@@ -26,11 +26,11 @@ class StatusEffect(enum.Enum):
         if self == StatusEffect.NONE:
             return 0, None
         elif self == StatusEffect.FROZEN:
-            return 8, color.COLOR.BLUE
+            return config.FROZEN_TURNS, color.COLOR.BLUE
         elif self == StatusEffect.BLIND:
-            return 18, None
+            return config.BLIND_TURNS, None
         elif self == StatusEffect.POISON:
-            return 4, None
+            return config.POISON_TURNS, None
         return 0, None
 
 class MoveAction(enum.Enum):

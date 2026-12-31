@@ -56,6 +56,10 @@ PLAYERHEALTH = 100
 MONS_IDLE = [0,4]
 '''Likeliness of brain transition'''
 
+FROZEN_TURNS = 10
+BLIND_TURNS = 18
+POISON_TURNS = 4
+
 ## NEWT
 NEWT_HEALTH = 5
 NEWT_SIGHTRANGE = 6

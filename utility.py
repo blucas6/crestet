@@ -35,15 +35,21 @@ TWO_LAYER_CONE = {
         9: [(-2,0),(0,2)]
 }
 
-def get_cone_from_key(key):
-    try:
-        return ONE_LAYER_CONE[key]
-    except:
-        return []
+THREE_LAYER = {
+        1: [(1,-2),(2,-1)],
+        2: [(3,-1),(3,0),(3,1)],
+        3: [(2,1),(1,2)],
+        4: [(-1,-3),(0,-3),(1,-3)],
+        5: [],
+        6: [(-1,3),(0,3),(1,3)],
+        7: [(-1,-2),(-2,-1)],
+        8: [(-3,-1),(-3,0),(-3,1)],
+        9: [(-2,1),(-1,2)]
+}
 
-def get_cone_from_key2(key):
+def get_cone_from_key(key, cone):
     try:
-        return TWO_LAYER_CONE[key]
+        return cone[key]
     except:
         return []
 

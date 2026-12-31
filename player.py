@@ -51,6 +51,10 @@ class Player(entity.Entity):
         fist = ability.Fist()
         fist.on_init(*args)
         self.Inventory.equip(fist)
+        for _ in range(8):
+            ember = rune.EmberRune()
+            ember.on_init(*args)
+            self.Inventory.collect(ember)
 
     def update_mental_map(self, curr_level):
         '''Update the mental map of the player'''
